@@ -197,6 +197,15 @@ def every_state(folder):
             "night_commits": [{"night": 1, "date": "2026-12-16", "commit": "aaaaaaa"}],
             "same_commit_jobs": [],
             "removed_jobs": ["gone-job"],
+            "marks": {
+                "count": 1,
+                "list": [
+                    {"metric": "run_s", "job": "hil", "name": HOSTILE, "value": 3, "median": 1}
+                    | {"low": 1, "high": 1}
+                ],
+            },
+            "judged": 1,
+            "not_judged": 0,
             "compare_url": None,
             "tests": {"new": none, "repaired": none, "newly_failed": none}
             | {"missing": {"count": 1, "list": [test | {"last_date": "2026-12-16"}]}},

@@ -4,11 +4,10 @@
 
 import dataclasses
 import datetime
-import json
 
 from cidashboard import changes, nights, site
 
-from .test_nights import BRIDLE, fixture
+from .test_nights import BRIDLE, fixture, later
 from .test_site import read, store
 
 NOW = datetime.datetime(2027, 1, 10, tzinfo=datetime.UTC)
@@ -143,20 +142,6 @@ def test_the_files_have_the_changes(tmp_path):
     problem = entry["problems"]["samples"]
     assert problem["run_url"].startswith("https://github.com/tiacsys/bridle/actions/runs/")
     assert problem["logs_until"] >= "2027-01-01"
-
-
-def later(runs, days, commit=None):
-    """A copy of the stored runs of a night, some days later."""
-    copy = json.loads(json.dumps(runs))
-    move = datetime.timedelta(days=days)
-    for run in copy:
-        run["run"] += days * 10**9
-        run["commit"] = commit or run["commit"]
-        for key in ("created", "ended", "planned"):
-            if key in run:
-                time = datetime.datetime.fromisoformat(run[key]) + move
-                run[key] = time.strftime("%Y-%m-%dT%H:%M:%SZ")
-    return copy
 
 
 GOOD = fixture("after-gap")  # 30 November, commit 9f6ac848

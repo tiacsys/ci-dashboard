@@ -95,4 +95,35 @@ with `event: push`, the good pushes of the last 7 days count, and at least 7.
   this is true. A job with a failed test that did not fail in that first night is not one of them.
   The cause is then probably outside of the repo, for example a runner, a server, or a dependency
   that follows a branch.
-- Times are shown for both nights, without a mark. A mark for unusual values comes later.
+- Times are shown for both nights. Which of them are unusual says the next part.
+
+## Unusual times and sizes
+
+A time or a size gets a **mark** if it is outside the usual range of the 30 nights before it, and
+differs from their median by at least 10 % (times) or 1 % (flash, RAM). A time must also differ by a
+least amount:
+
+| Value | Least difference |
+|---|---|
+| waiting time | 60 s |
+| CI time of a job | 3 min |
+| run time and build time of a test | 5 s |
+| start delay | 30 min |
+| flash, RAM | none |
+
+All three must be true. The limits are one table, `LIMITS` in `usual.py`. A mark is information: it
+never changes a state.
+
+- The usual range is the middle half of the values, plus 1.5 times its width on both sides.
+- With fewer than 10 earlier nights that have the value, nothing is marked. `judged` and `not_judged`
+  count the values that could be judged and those that could not: a night or job without `marks` and
+  with `not_judged` was not judged in full.
+- Marked: the start delay of the night, waiting time and CI time of a job, and build time, run time,
+  flash and RAM of a test.
+- CI time counts only if the job or its test step is green: a job that stopped early is not faster.
+  It is also not judged if clearly fewer tests ran than usual: less than 90 % of the median of the
+  30 nights before. Without a report, the number is not known and the CI time is judged.
+- The values of a test count if it passed or was built, in a green job or in a job that is red
+  because of tests. A copied job does not count.
+- **A slow change over many nights is not marked**: the usual range moves with it. A rise of 0.5 to
+  5 % a night gets no mark. Look at the curve.

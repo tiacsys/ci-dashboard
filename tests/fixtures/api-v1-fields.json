@@ -200,6 +200,69 @@
 ],
 "required": false
 },
+"index.projects.items.changes|0.judged": {
+"required": true,
+"type": "integer"
+},
+"index.projects.items.changes|0.marks": {
+"required": true,
+"type": "object"
+},
+"index.projects.items.changes|0.marks.count": {
+"required": true,
+"type": "integer"
+},
+"index.projects.items.changes|0.marks.list": {
+"required": true,
+"type": "array"
+},
+"index.projects.items.changes|0.marks.list.items": {
+"type": "object"
+},
+"index.projects.items.changes|0.marks.list.items.file": {
+"required": false,
+"type": "string"
+},
+"index.projects.items.changes|0.marks.list.items.high": {
+"required": true,
+"type": "number"
+},
+"index.projects.items.changes|0.marks.list.items.job": {
+"required": false,
+"type": "string"
+},
+"index.projects.items.changes|0.marks.list.items.low": {
+"required": true,
+"type": "number"
+},
+"index.projects.items.changes|0.marks.list.items.median": {
+"required": true,
+"type": "number"
+},
+"index.projects.items.changes|0.marks.list.items.metric": {
+"enum": [
+"start_delay_s",
+"wait_s",
+"ci_s",
+"build_s",
+"run_s",
+"flash_b",
+"ram_b"
+],
+"required": true
+},
+"index.projects.items.changes|0.marks.list.items.name": {
+"required": false,
+"type": "string"
+},
+"index.projects.items.changes|0.marks.list.items.platform": {
+"required": false,
+"type": "string"
+},
+"index.projects.items.changes|0.marks.list.items.value": {
+"required": true,
+"type": "number"
+},
 "index.projects.items.changes|0.night_commits": {
 "required": true,
 "type": "array"
@@ -217,6 +280,10 @@
 "type": "string"
 },
 "index.projects.items.changes|0.night_commits.items.night": {
+"required": true,
+"type": "integer"
+},
+"index.projects.items.changes|0.not_judged": {
 "required": true,
 "type": "integer"
 },
@@ -890,6 +957,69 @@
 ],
 "required": false
 },
+"latest.changes|0.judged": {
+"required": true,
+"type": "integer"
+},
+"latest.changes|0.marks": {
+"required": true,
+"type": "object"
+},
+"latest.changes|0.marks.count": {
+"required": true,
+"type": "integer"
+},
+"latest.changes|0.marks.list": {
+"required": true,
+"type": "array"
+},
+"latest.changes|0.marks.list.items": {
+"type": "object"
+},
+"latest.changes|0.marks.list.items.file": {
+"required": false,
+"type": "string"
+},
+"latest.changes|0.marks.list.items.high": {
+"required": true,
+"type": "number"
+},
+"latest.changes|0.marks.list.items.job": {
+"required": false,
+"type": "string"
+},
+"latest.changes|0.marks.list.items.low": {
+"required": true,
+"type": "number"
+},
+"latest.changes|0.marks.list.items.median": {
+"required": true,
+"type": "number"
+},
+"latest.changes|0.marks.list.items.metric": {
+"enum": [
+"start_delay_s",
+"wait_s",
+"ci_s",
+"build_s",
+"run_s",
+"flash_b",
+"ram_b"
+],
+"required": true
+},
+"latest.changes|0.marks.list.items.name": {
+"required": false,
+"type": "string"
+},
+"latest.changes|0.marks.list.items.platform": {
+"required": false,
+"type": "string"
+},
+"latest.changes|0.marks.list.items.value": {
+"required": true,
+"type": "number"
+},
 "latest.changes|0.night_commits": {
 "required": true,
 "type": "array"
@@ -907,6 +1037,10 @@
 "type": "string"
 },
 "latest.changes|0.night_commits.items.night": {
+"required": true,
+"type": "integer"
+},
+"latest.changes|0.not_judged": {
 "required": true,
 "type": "integer"
 },
@@ -1479,6 +1613,61 @@
 "required": false,
 "type": "string"
 },
+"nights.nights.items.jobs.additionalProperties.judged": {
+"required": false,
+"type": "integer"
+},
+"nights.nights.items.jobs.additionalProperties.marks": {
+"required": false,
+"type": "array"
+},
+"nights.nights.items.jobs.additionalProperties.marks.items": {
+"type": "object"
+},
+"nights.nights.items.jobs.additionalProperties.marks.items.file": {
+"required": false,
+"type": "string"
+},
+"nights.nights.items.jobs.additionalProperties.marks.items.high": {
+"required": true,
+"type": "number"
+},
+"nights.nights.items.jobs.additionalProperties.marks.items.low": {
+"required": true,
+"type": "number"
+},
+"nights.nights.items.jobs.additionalProperties.marks.items.median": {
+"required": true,
+"type": "number"
+},
+"nights.nights.items.jobs.additionalProperties.marks.items.metric": {
+"enum": [
+"start_delay_s",
+"wait_s",
+"ci_s",
+"build_s",
+"run_s",
+"flash_b",
+"ram_b"
+],
+"required": true
+},
+"nights.nights.items.jobs.additionalProperties.marks.items.name": {
+"required": false,
+"type": "string"
+},
+"nights.nights.items.jobs.additionalProperties.marks.items.platform": {
+"required": false,
+"type": "string"
+},
+"nights.nights.items.jobs.additionalProperties.marks.items.value": {
+"required": true,
+"type": "number"
+},
+"nights.nights.items.jobs.additionalProperties.not_judged": {
+"required": false,
+"type": "integer"
+},
 "nights.nights.items.jobs.additionalProperties.not_run": {
 "required": false,
 "type": "integer"
@@ -1513,8 +1702,51 @@
 "required": false,
 "type": "integer"
 },
+"nights.nights.items.judged": {
+"required": false,
+"type": "integer"
+},
+"nights.nights.items.marks": {
+"required": false,
+"type": "array"
+},
+"nights.nights.items.marks.items": {
+"type": "object"
+},
+"nights.nights.items.marks.items.high": {
+"required": true,
+"type": "number"
+},
+"nights.nights.items.marks.items.low": {
+"required": true,
+"type": "number"
+},
+"nights.nights.items.marks.items.median": {
+"required": true,
+"type": "number"
+},
+"nights.nights.items.marks.items.metric": {
+"enum": [
+"start_delay_s",
+"wait_s",
+"ci_s",
+"build_s",
+"run_s",
+"flash_b",
+"ram_b"
+],
+"required": true
+},
+"nights.nights.items.marks.items.value": {
+"required": true,
+"type": "number"
+},
 "nights.nights.items.night": {
 "required": true,
+"type": "integer"
+},
+"nights.nights.items.not_judged": {
+"required": false,
 "type": "integer"
 },
 "nights.nights.items.start_delay_s": {

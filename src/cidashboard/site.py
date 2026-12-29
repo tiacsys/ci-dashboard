@@ -24,6 +24,7 @@ from .changes import changes, shorten
 from .collect import COLLECTED
 from .projects import Project
 from .text import clean
+from .usual import judge_nights, newest_marks
 
 VERSION = "v1"
 DOCS = "https://github.com/tiacsys/ci-dashboard/blob/main/docs/api.md"
@@ -234,7 +235,14 @@ def _project(
         name = f"{project.name}/runs/{run['run']}-{run['attempt']}.json"
         _save(root, name, "run", _published(run))
 
-    rows = [_night_row(night, last) for night in found]
+    judged = judge_nights(found, last)
+    for jobs in judged.values():
+        for marks, *_ in jobs.values():
+            for mark in marks:
+                if "name" in mark:
+                    file = history_file(mark["name"], mark.get("platform", ""))
+                    mark["file"] = f"tests/{file}"
+    rows = [_night_row(night, last, judged.get(night.night)) for night in found]
     missing = [str(date) for date in nights.missing(project, found, until)]
     head = {"format": 1, "project": project.name, "repo": project.repo, "generated": _text(now)}
     all_nights = head | {"nights": rows, "missing_dates": missing}
@@ -290,6 +298,8 @@ def _project(
         for listed_tests in (found_changes or {}).get("tests", {}).values():
             for test in listed_tests:
                 test["file"] = f"tests/{history_file(test['name'], test.get('platform', ''))}"
+        if found_changes:
+            found_changes |= newest_marks(judged[newest.night])
         latest["changes"] = shorten(found_changes, CHANGED)
     _save(root, f"{project.name}/latest.json", "latest", latest)
 
@@ -370,7 +380,11 @@ def _job_values(job: dict[str, Any], stored: nights.Run | None) -> dict[str, Any
     return values
 
 
-def _night_row(night: nights.Night, last: dict[int, nights.Run]) -> dict[str, Any]:
+def _night_row(
+    night: nights.Night,
+    last: dict[int, nights.Run],
+    judged: dict[str, tuple[list[dict[str, Any]], int, int]] | None,
+) -> dict[str, Any]:
     row = _head(night) | {
         "state": night.state or "running",
         "jobs": {
@@ -382,6 +396,11 @@ def _night_row(night: nights.Night, last: dict[int, nights.Run]) -> dict[str, An
     if "planned" in lead:
         delay = night.started - datetime.datetime.fromisoformat(lead["planned"])
         row["start_delay_s"] = int(delay.total_seconds())
+    for name, (marks, count, not_judged) in (judged or {}).items():
+        where = row["jobs"][name] if name else row
+        where |= {"judged": count, "not_judged": not_judged}
+        if marks:
+            where["marks"] = marks
     return row
 
 

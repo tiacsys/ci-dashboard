@@ -101,7 +101,10 @@
          "compare_url",
          "removed_jobs",
          "tests",
-         "jobs"
+         "jobs",
+         "marks",
+         "judged",
+         "not_judged"
         ],
         "properties": {
          "base": {
@@ -532,6 +535,75 @@
             }
            }
           }
+         },
+         "marks": {
+          "type": "object",
+          "required": [
+           "count",
+           "list"
+          ],
+          "properties": {
+           "count": {
+            "type": "integer"
+           },
+           "list": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "required": [
+              "metric",
+              "value",
+              "median",
+              "low",
+              "high"
+             ],
+             "properties": {
+              "job": {
+               "type": "string"
+              },
+              "metric": {
+               "enum": [
+                "start_delay_s",
+                "wait_s",
+                "ci_s",
+                "build_s",
+                "run_s",
+                "flash_b",
+                "ram_b"
+               ]
+              },
+              "value": {
+               "type": "number"
+              },
+              "median": {
+               "type": "number"
+              },
+              "low": {
+               "type": "number"
+              },
+              "high": {
+               "type": "number"
+              },
+              "name": {
+               "type": "string"
+              },
+              "platform": {
+               "type": "string"
+              },
+              "file": {
+               "type": "string"
+              }
+             }
+            },
+            "maxItems": 5
+           }
+          }
+         },
+         "judged": {
+          "type": "integer"
+         },
+         "not_judged": {
+          "type": "integer"
          }
         }
        },

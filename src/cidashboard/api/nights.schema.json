@@ -71,6 +71,50 @@
      "start_delay_s": {
       "type": "integer"
      },
+     "marks": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "metric",
+        "value",
+        "median",
+        "low",
+        "high"
+       ],
+       "properties": {
+        "metric": {
+         "enum": [
+          "start_delay_s",
+          "wait_s",
+          "ci_s",
+          "build_s",
+          "run_s",
+          "flash_b",
+          "ram_b"
+         ]
+        },
+        "value": {
+         "type": "number"
+        },
+        "median": {
+         "type": "number"
+        },
+        "low": {
+         "type": "number"
+        },
+        "high": {
+         "type": "number"
+        }
+       }
+      }
+     },
+     "judged": {
+      "type": "integer"
+     },
+     "not_judged": {
+      "type": "integer"
+     },
      "jobs": {
       "type": "object",
       "additionalProperties": {
@@ -128,6 +172,59 @@
         },
         "run_s": {
          "type": "number"
+        },
+        "marks": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "required": [
+           "metric",
+           "value",
+           "median",
+           "low",
+           "high"
+          ],
+          "properties": {
+           "metric": {
+            "enum": [
+             "start_delay_s",
+             "wait_s",
+             "ci_s",
+             "build_s",
+             "run_s",
+             "flash_b",
+             "ram_b"
+            ]
+           },
+           "value": {
+            "type": "number"
+           },
+           "median": {
+            "type": "number"
+           },
+           "low": {
+            "type": "number"
+           },
+           "high": {
+            "type": "number"
+           },
+           "name": {
+            "type": "string"
+           },
+           "platform": {
+            "type": "string"
+           },
+           "file": {
+            "type": "string"
+           }
+          }
+         }
+        },
+        "judged": {
+         "type": "integer"
+        },
+        "not_judged": {
+         "type": "integer"
         }
        }
       }

@@ -14,7 +14,7 @@ from cidashboard import cli, nights, site
 from cidashboard.github import GitHubError
 
 from .conftest import FIXTURES, ROOT
-from .test_nights import AFFIRMATRIX, BRIDLE, fixture
+from .test_nights import AFFIRMATRIX, BRIDLE, fixture, later
 
 NOW = datetime.datetime(2027, 1, 10, tzinfo=datetime.UTC)
 # The fields of v1: of the schemas, and of real files. Add new ones with UPDATE_API=1.
@@ -143,7 +143,15 @@ def rich(tmp_path):
     apps["tests"][0]["build_s"] = 1.0
     lead = json.loads(json.dumps(good[0])) | {"run": 7, "created": "2027-01-09T09:00:00Z"}
     lead |= {"ended": "2027-01-09T10:00:00Z", "planned": "2027-01-09T01:00:00Z"}
-    store(tmp_path / "data", [*runs, lead])
+    # Enough nights for the usual range, then a night with unusual values.
+    earlier = [run for days in range(-14, -2) for run in later(good, days)]
+    last_runs = [run for run in runs if run["created"].startswith("2026-12-22")]
+    jobs = {job["job"]: job for run in last_runs for job in run["jobs"]}
+    jobs["hil"]["ci_s"] *= 3
+    jobs["hil"]["wait_s"] = 100_000
+    jobs["hil"]["tests"][1]["run_s"] *= 5
+    next(run for run in last_runs if "planned" in run)["planned"] = "2026-12-20T01:00:00Z"
+    store(tmp_path / "data", [*earlier, *runs, lead])
     times = {"bridle": "2027-01-09T23:00:00Z"}
     (tmp_path / "data" / "collected.json").write_text(json.dumps(times))
     now = datetime.datetime(2027, 1, 10, tzinfo=datetime.UTC)
@@ -230,7 +238,7 @@ def test_time_of_collection_and_of_the_good_night(tmp_path):
     for values in (latest, project):
         assert values["collected"] == "2027-01-09T23:00:00Z"
         assert values["last_good_date"] == "2026-12-17"
-    assert len(read(root / "bridle" / "nights-30.json")["nights"]) == 4
+    assert len(read(root / "bridle" / "nights-30.json")["nights"]) == 16
 
 
 def test_tests_that_differ_in_case_get_their_own_files(tmp_path, monkeypatch):

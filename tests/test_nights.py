@@ -30,6 +30,20 @@ def at(text: str) -> datetime.datetime:
     return datetime.datetime.fromisoformat(text)
 
 
+def later(runs, days, commit=None):
+    """A copy of the stored runs of a night, some days later."""
+    copy = json.loads(json.dumps(runs))
+    move = datetime.timedelta(days=days)
+    for run in copy:
+        run["run"] += days * 10**9
+        run["commit"] = commit or run["commit"]
+        for key in ("created", "ended", "planned"):
+            if key in run:
+                time = datetime.datetime.fromisoformat(run[key]) + move
+                run[key] = time.strftime("%Y-%m-%dT%H:%M:%SZ")
+    return copy
+
+
 def states(night: nights.Night) -> dict[str, str]:
     return {name: job["state"] for name, job in night.jobs.items()}
 

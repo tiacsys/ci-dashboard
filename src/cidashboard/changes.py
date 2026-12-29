@@ -123,11 +123,15 @@ def shorten(found: dict[str, Any] | None, most: int) -> dict[str, Any] | None:
     """With the number of tests of each kind, and only the first `most` of them."""
     if found is None:
         return None
-    tests = {
-        kind: {"count": len(listed), "list": listed[:most]}
-        for kind, listed in found["tests"].items()
+    short = found | {
+        "tests": {
+            kind: {"count": len(listed), "list": listed[:most]}
+            for kind, listed in found["tests"].items()
+        }
     }
-    return found | {"tests": tests}
+    if "marks" in found:
+        short["marks"] = {"count": len(found["marks"]), "list": found["marks"][:most]}
+    return short
 
 
 def _head(night: nights.Night) -> dict[str, Any]:
