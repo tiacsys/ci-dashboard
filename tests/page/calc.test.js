@@ -192,6 +192,9 @@ const changes = (more) => ({
   tests: Object.fromEntries(["new", "missing", "newly_failed", "repaired"].map((k) => [k, { count: 0, list: [] }])),
   jobs: { hil: { compared: true }, samples: { compared: false } },
   removed_jobs: [],
+  marks: { count: 0, list: [] },
+  judged: 3,
+  not_judged: 0,
   same_commit: null,
   same_commit_jobs: [],
   ...more,
@@ -239,6 +242,30 @@ test("the commit is named as the cause only for the jobs that had it", () => {
   assert.match(cause(true, ["samples"]), /^The problem started without a new commit in this repo\./);
   assert.match(cause(false, ["samples"]), /^In samples, the problem started without/);
   assert.match(cause(false, ["apps", "hil", "samples"]), /^In apps, hil and samples, the/);
+});
+
+test("unusual values in words, and that some are not judged", () => {
+  const mark = (more) => ({ value: 7200, median: 3600, low: 0, high: 4000, ...more });
+  const marked = project("a", { changes: changes({ marks: { count: 5, list: [
+    mark({ metric: "start_delay_s" }),
+    mark({ metric: "ci_s", job: "samples" }),
+    mark({ metric: "run_s", job: "hil", name: "uart", platform: "b", value: 15.55, median: 7.2 }),
+    mark({ metric: "flash_b", job: "hil", name: "uart", value: 81000, median: 80000 }),
+  ] } }) });
+  assert.equal(calc.showChanges(marked), true);
+  assert.deepEqual(calc.markLines(marked), [
+    "Start delay 2 h 0 min, usually about 1 h 0 min.",
+    "samples: CI time 2 h 0 min, usually about 1 h 0 min.",
+    "hil: uart (b), run time 15.6 s, usually about 7.2 s.",
+    "hil: uart, flash 81,000 bytes, usually about 80,000 bytes.",
+    "1 more unusual value.",
+  ]);
+  const judged = (judged, not_judged, all) =>
+    calc.judgedText(project("a", { changes: changes({ judged, not_judged }) }), all);
+  assert.equal(judged(5, 0, true), null);
+  assert.match(judged(0, 4), /cannot be marked yet/);
+  assert.equal(judged(5, 4), null);
+  assert.match(judged(5, 4, true), /^4 of 9 times and sizes are not judged/);
 });
 
 test("times, logs and links", () => {

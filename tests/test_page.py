@@ -265,6 +265,7 @@ def test_page_with_each_state(tmp_path, serve):
     assert "old" in old["f-old"] and "old" in old["g-unknown"]
     assert f"1 test missing: hil: {HOSTILE}, last on 16 Dec." in page["text"]
     assert "No longer in projects.yaml: gone-job." in page["text"]
+    assert f"hil: {HOSTILE}, run time 3 s, usually about 1 s." in page["text"]
     assert "hil: the depth in projects.yaml went from run to build." in page["text"]
     assert "Run of the last good night, 16 Dec" in page["all"]
     assert "Since the good night before" in page["text"]

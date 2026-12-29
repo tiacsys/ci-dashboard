@@ -162,12 +162,16 @@
   // Only what is not empty is always there. The rest opens on request.
   function changesPart(project, now) {
     const changed = calc.testLines(project);
+    const marks = calc.markLines(project);
+    const judged = calc.judgedText(project, true);
     const cause = calc.causeText(project);
     const { base, first_bad: bad } = project.changes;
     const unit = calc.unit(project);
     return h("section", { class: "changes" }, [
       changed.length ? h("ul", {}, changed.map((line) => h("li", {}, line))) : null,
       cause ? h("p", {}, h("strong", {}, cause)) : null,
+      marks.length ? h("p", {}, `Unusual in this ${unit}:`) : null,
+      marks.length ? h("ul", {}, marks.map((line) => h("li", {}, line))) : null,
       h("details", {}, [
         h("summary", {}, [calc.changesTitle(project), of(project.project)]),
         base.good
@@ -178,6 +182,7 @@
           ...commitLines(project),
           runLine(project, base, base.good ? `last good ${unit}` : `${unit} before`, now),
           runLine(project, bad, `first ${unit} that was not good`, now),
+          judged ? h("li", {}, judged) : null,
         ]),
         times(project),
       ]),
@@ -244,6 +249,9 @@
           : `No test results in this ${unit}.`)
         : null,
       calc.showChanges(project) ? changesPart(project, now) : null,
+      project.changes && !calc.showChanges(project) && calc.judgedText(project)
+        ? h("p", { class: "muted" }, calc.judgedText(project))
+        : null,
       // The changes say it themselves.
       // With a good night, the title of the changes names it.
       project.state && project.state !== "passed" && !(calc.showChanges(project) && project.changes.base.good)
@@ -342,6 +350,8 @@
                 h("span", { class: "box s-failed later", "aria-hidden": "true" }, calc.state("failed").symbol),
                 "A later push of the day passed",
               ])] : [])),
+            h("p", {}, "A time or size is unusual if it is outside the usual range of the 30 nights before, and differs from "
+              + "their middle value by at least 10 % (times) or 1 % (flash, RAM). A time must also differ by 1 minute (waiting), 3 minutes (CI), 5 seconds (a test) or 30 minutes (start). With fewer than 10 nights, nothing is marked. A slow change over many nights is not marked. Look at the curve."),
             h("p", {}, "“Ran”: the test ran. “Built”: it was built, maybe not run. “Only configured”: it was not built."),
             h("p", {}, h("a", { href: "api/v1/index.json" }, "All data as JSON")),
           ]),

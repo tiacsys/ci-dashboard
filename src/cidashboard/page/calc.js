@@ -219,7 +219,7 @@
     const changes = project.changes;
     if (!changes) return false;
     return project.state !== "passed" || KINDS.some(([kind]) => changes.tests[kind].count > 0)
-      || lostLines(project).length > 0;
+      || changes.marks.count > 0 || lostLines(project).length > 0;
   }
 
   function changesTitle(project) {
@@ -248,6 +248,39 @@
       return `${several(count, "test")} ${word}: ${list.map(testName).join("; ")}${more}.`;
     });
     return [...lines, ...lostLines(project)];
+  }
+
+  const METRICS = {
+    start_delay_s: "start delay", wait_s: "waiting time", ci_s: "CI time", build_s: "build time",
+    run_s: "run time", flash_b: "flash", ram_b: "RAM",
+  };
+
+  function amount(metric, value) {
+    if (metric.endsWith("_b")) return `${Math.round(value).toLocaleString("en-US")} bytes`;
+    return value < 60 ? `${Math.round(value * 10) / 10} s` : duration(value);
+  }
+
+  // Times and sizes of the newest night that are outside the usual range.
+  function markLines(project) {
+    const { count, list } = project.changes.marks;
+    const lines = list.map((mark) => {
+      const what = METRICS[mark.metric] || mark.metric;
+      const where = mark.name ? `${testName(mark)}, ${what}` : mark.job ? `${mark.job}: ${what}` : what;
+      const start = where[0].toUpperCase() === where[0] || mark.job ? where : where[0].toUpperCase() + where.slice(1);
+      return `${start} ${amount(mark.metric, mark.value)}, usually about ${amount(mark.metric, mark.median)}.`;
+    });
+    if (count > list.length) lines.push(`${several(count - list.length, "more unusual value")}.`);
+    return lines;
+  }
+
+  // As long as nothing can be judged, "no mark" says nothing: say so.
+  function judgedText(project, all) {
+    const { judged: values, not_judged: not } = project.changes;
+    if (!not) return null;
+    if (!values) return "Unusual times and sizes cannot be marked yet: that needs 10 earlier nights.";
+    if (!all) return null;
+    return `${not} of ${values + not} times and sizes are not judged: fewer than 10 earlier nights have them, `
+      + "or fewer tests ran than usual.";
   }
 
   // What could not be compared, and that the rest has no change. Say first what was
@@ -321,7 +354,7 @@
 
   const calc = {
     state, stateWord, stoppedSince, day, age, freshness, hasProblem, rank, order, unit, several,
-    days, dayText, rows, curves, passedParts, problemText, showChanges, changesTitle, testLines, comparedLines, causeText,
+    days, dayText, rows, curves, passedParts, problemText, showChanges, changesTitle, testLines, comparedLines, causeText, markLines, judgedText,
     duration, logsText, githubUrl, problems, runUrl, OLD_AFTER_H, hours,
   };
   if (typeof module === "object" && module.exports) module.exports = calc;
