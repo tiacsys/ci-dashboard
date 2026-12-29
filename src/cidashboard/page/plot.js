@@ -7,6 +7,10 @@
 (function (root) {
   const { h, ref, watch, onMounted, onBeforeUnmount } = Vue;
 
+  const COLORS = 8; // --series-0 and so on
+  // Two curves differ also without their colour.
+  const DASHES = [[], [6, 3], [3, 3], [10, 3, 3, 3], [14, 4]];
+
   Chart.defaults.animation = false;
   Chart.defaults.font.size = 12;
   Chart.defaults.maintainAspectRatio = false;
@@ -38,6 +42,8 @@
         chart = new Chart(canvas.value, config);
         chart.data.datasets.forEach((set, i) => chart.setDatasetVisibility(i, visible(set.label)));
         chart.update();
+        // For the test of the time to open.
+        document.documentElement.dataset.drawn = Math.round(performance.now());
       }
 
       function toggle(name) {
@@ -67,7 +73,7 @@
           h("li", {}, h("button", {
             type: "button", "aria-pressed": String(visible(series.name)), onClick: () => toggle(series.name),
           }, [
-            h("span", { class: `swatch c-${series.color}`, "aria-hidden": "true" }), series.name,
+            h("span", { class: ["swatch", `c-${series.color}`, series.dash === undefined ? null : `line dash-${series.dash}`], "aria-hidden": "true" }), series.name,
           ]))))) : null,
       ]);
     },
@@ -76,10 +82,10 @@
   // An axis with its unit as the description, from calc.timeAxis.
   function axis(found, title) {
     return {
-      min: 0, max: found.max, title: { display: true, text: title || found.unit },
+      min: found.min || 0, max: found.max, title: { display: true, text: title || found.unit },
       ticks: { stepSize: found.step, maxRotation: 0 },
     };
   }
 
-  root.plot = { Plot, axis };
+  root.plot = { Plot, axis, COLORS, DASHES };
 })(globalThis);

@@ -108,7 +108,8 @@
 
   function view(project, now) {
     return [
-      h(pulls.Details, { key: project.project, project }),
+      h(pulls.Details, { key: `prs of ${project.project}`, project }),
+      h(nightviews.Details, { key: `nights of ${project.project}`, project }),
       h("h2", {}, `The newest ${calc.unit(project)}`),
       part(() => newest(project, now)),
       project.changes ? part(() => changes(project, now)) : null,
@@ -120,7 +121,7 @@
   const Details = {
     props: ["project", "now"],
     setup(props) {
-      const ready = () => pulls.ready(props.project);
+      const ready = () => pulls.ready(props.project) && nightviews.ready(props.project);
       const reveal = () => { if (ready()) ui.reveal(); };
       onMounted(reveal);
       watch(() => [ui.route.value, ready()], reveal, { flush: "post" });

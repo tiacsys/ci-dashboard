@@ -412,9 +412,9 @@
     const params = new URLSearchParams(query);
     const view = params.get("view");
     return {
-      project: params.get("project"), view: VIEWS.includes(view) ? view : params.has("pr") ? "details" : "summary",
+      project: params.get("project"), view: VIEWS.includes(view) ? view : params.has("pr") || params.has("night") ? "details" : "summary",
       unknown: VIEWS.includes(view) ? null : view, // a view that does not exist
-      pr: params.get("pr"), at: String(hash || "").slice(1),
+      pr: params.get("pr"), night: params.get("night"), range: params.get("range"), at: String(hash || "").slice(1),
     };
   }
 
@@ -424,7 +424,9 @@
     if (to.project && to.view === "details") {
       params.set("view", "details");
       if (to.pr != null) params.set("pr", to.pr);
+      if (to.night != null) params.set("night", to.night);
     }
+    if (to.project && to.range != null && to.range !== "30") params.set("range", to.range);
     const text = params.toString();
     return (text ? `./?${text}` : "./") + (to.at ? `#${to.at}` : "");
   }
@@ -449,9 +451,34 @@
     return seconds > hoursFrom ? ["hours", 3600] : seconds > 180 ? ["minutes", 60] : ["seconds", 1];
   }
 
+  // Without "...": a call cannot have the values of many years.
+  function largest(values) {
+    return values.reduce((most, value) => (Number.isFinite(value) && value > most ? value : most), 0);
+  }
+
+  // An axis that starts near the lowest value, or null if the values fill one from 0 on.
+  // Then a small change is visible. `whole`: only whole steps.
+  function nearAxis(values, size, whole) {
+    const known = values.filter(Number.isFinite).map((value) => value / size);
+    if (!known.length) return null;
+    const [low, high] = known.reduce(([a, b], value) => [Math.min(a, value), Math.max(b, value)], [known[0], known[0]]);
+    if (low < high / 2) return null;
+    const step = roundStep(Math.max(high - low, high * 0.02, whole ? 4 : 0.001) / 4);
+    const round = (count) => Number((count * step).toPrecision(12));
+    const min = round(Math.ceil(low / step - 1e-9) - 1);
+    return min > 0 ? { step, min, max: round(Math.floor(high / step + 1e-9) + 1) } : null;
+  }
+
+  // The axis of a chart of numbers: from 0 on, in whole round steps.
+  function countAxis(values, parts = 6) {
+    const most = largest(values);
+    const step = Math.max(1, roundStep(Math.max(most, 1) / parts));
+    return { step, max: Math.max(Math.ceil(most / step), 1) * step };
+  }
+
   // The axis of a chart of times: a unit that fits, from 0 on, with at most `parts` round steps.
   function timeAxis(values, parts = 8) {
-    const most = Math.max(0, ...values.filter(Number.isFinite));
+    const most = largest(values);
     const [unit, size] = timeUnit(most);
     const step = roundStep(Math.max(most / size, 1) / parts);
     return { unit, size, step, max: Math.max(Math.ceil(most / size / step - 1e-9), 1) * step };
@@ -459,7 +486,7 @@
 
   const calc = {
     text, state, stateWord, stoppedSince, day, age, freshness, rank, order, unit, several,
-    days, dayText, passedParts, problemLine, notes, goodText, compared, tiles, route, address, file, roundStep, timeUnit, timeAxis, problemText, changesTitle, testLines, comparedLines, causeText, markLines, judgedText,
+    days, dayText, passedParts, problemLine, notes, goodText, compared, tiles, route, address, file, roundStep, timeUnit, timeAxis, countAxis, nearAxis, problemText, changesTitle, testLines, comparedLines, causeText, markLines, judgedText,
     duration, logsText, githubUrl, problems, runUrl, pullUrl, OLD_AFTER_H, hours,
   };
   if (typeof module === "object" && module.exports) module.exports = calc;

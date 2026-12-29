@@ -301,10 +301,11 @@ test("a key number has its usual value, and is not there without data", () => {
 });
 
 test("an address opens the same view", () => {
-  const none = { project: null, view: "summary", unknown: null, pr: null, at: "" };
+  const none = { project: null, view: "summary", unknown: null, pr: null, night: null, range: null, at: "" };
   assert.deepEqual(calc.route("?project=a%2Fb&view=details"), { ...none, project: "a/b", view: "details" });
   assert.deepEqual(calc.route("?view=x"), { ...none, unknown: "x" });
   assert.deepEqual(calc.route("?pr=5"), { ...none, view: "details", pr: "5" });
+  assert.deepEqual(calc.route("?night=5"), { ...none, view: "details", night: "5" });
   assert.equal(calc.address({}), "./");
   assert.equal(calc.address({ project: "a b" }), "./?project=a+b");
   for (const to of [{ project: "a&b", view: "details" }, { project: "c", view: "summary" }]) {

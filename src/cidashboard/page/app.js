@@ -113,7 +113,7 @@
   function problem(project) {
     const line = calc.problemLine(project);
     if (!line) return null;
-    const to = { project: project.project, view: "details" };
+    const to = { project: project.project, view: "details", range: route.value.range, at: "night" };
     return alert([
       line,
       ...(route.value.view === "details" ? [] : [" ", link(to, {}, ["Details", hidden(" of the problem")])]),
@@ -126,7 +126,7 @@
     const fresh = calc.freshness(project, now);
     const state = shownState(project);
     const tab = (name, text) => link(
-      { project: project.project, view: name }, { "aria-current": view === name ? "page" : null }, text);
+      { project: project.project, view: name, range: route.value.range }, { "aria-current": view === name ? "page" : null }, text);
     return [
       h("header", {}, [
         h("h1", { tabindex: "-1" }, project.project),
@@ -156,7 +156,8 @@
         h("b", { class: tile.worse ? "worse" : null }, [...worse(tile.worse, tile.sign, tile.meaning), tile.text]),
         ...tile.notes.map((note) => h("em", {}, note)),
       ]))) : null,
-      h(pulls.Summary, { key: project.project, project }),
+      h(pulls.Summary, { key: `prs of ${project.project}`, project }),
+      h(nightviews.Summary, { key: `nights of ${project.project}`, project }),
     ];
   }
 

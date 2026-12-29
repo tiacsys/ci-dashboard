@@ -411,7 +411,8 @@ def test_page_with_each_state(tmp_path, serve):
 
     def project(name, view="details"):
         page = show(f"{address}?project={name}&view={view}")
-        assert page["errors"] == [], name
+        # These projects have no other files.
+        assert all("404" in error for error in page["errors"]), name
         return page
 
     stopped = project("i-stopped")["badges"][0]
@@ -657,3 +658,260 @@ def test_few_pull_requests(tmp_path, serve):
     page = show(f"{serve(folder)}?project=bridle")
     assert "Fewer than 5 earlier PRs: no comparison. Dots: the last 3, " in page["text"]
     assert "Where the time went, last 3 PRs" in page["text"]
+
+
+def click_night(number: int, label: str) -> dict:
+    """A click in a chart of the nights, at the night with this label."""
+    return {
+        "click": f"(() => {{ const c = {chart(number)};"
+        " c.canvas.scrollIntoView({ block: 'center' });"
+        " const at = c.canvas.getBoundingClientRect();"
+        f" const x = c.scales.x.getPixelForValue(c.data.labels.indexOf({json.dumps(label)}));"
+        " return [at.left + x, at.top + c.chartArea.top + 5]; })()"
+    }
+
+
+def stored_jobs(folder) -> dict[str, dict]:
+    """The nights of the site by date."""
+    rows = read(folder / "api" / "v1" / "bridle" / "nights.json")["nights"]
+    return {row["date"]: row for row in rows}
+
+
+@needs_browser
+def test_charts_of_the_nights(tmp_path, serve):
+    runs = fixture("before-gap", "after-gap", "good", "no-test")
+    folder = built(tmp_path, runs)
+    address = serve(folder)
+    data = f"(() => {{ const c = {chart(1)}; return [c.data.labels, c.data.datasets.map("
+    data += "(d) => [d.label, d.data, d.pointStyle]), c.scales.y.options.title.text]; })()"
+    last = f"{chart(1)}.data.labels.length - 1"
+    steps = [
+        "[...document.querySelectorAll('.plot canvas')].map((c) => c.ariaLabel.split('.')[0])",
+        data,
+        {"move": element(1, f"0).data[{last}]")},
+        popup(1),
+        {"click": center(".grid .panel:nth-child(2) .keys button")},
+        f"{chart(1)}.isDatasetVisible(0)",
+        {"move": element(3, f"0).data[{last}]")},
+        popup(3),
+        {"click": center("input[value=all] + span")},
+        [HERE, f"{chart(1)}.data.labels", f"{chart(1)}.isDatasetVisible(0)"],
+        # The curve has a gap at a missing night.
+        f"(() => {{ const c = {chart(1)}, i = c.data.datasets.findIndex((d) => d.label === 'hil');"
+        " return [c.data.datasets[i].data[c.data.labels.indexOf('20 Dec 2026')],"
+        " c.getDatasetMeta(i).dataset.segments.length]; })()",
+        click_night(1, "20 Dec 2026"),  # no night: nothing opens
+        HERE,
+        click_night(1, "17 Dec 2026"),
+        HERE,
+        "document.activeElement.id",
+    ]
+    steps[9] = f"[{', '.join(steps[9])}]"
+    page = show(f"{address}?project=bridle", steps=steps)
+    assert page["errors"] == []
+    done = page["steps"]
+    assert done[0] == [
+        "Tests that passed",
+        "Run time of each job",
+        "Start delay",
+        "Longest wait for a runner",
+    ]
+    labels, sets, unit = done[1]
+    assert labels[-1] == "22 Dec" and "20 Dec" in labels and unit in ("hours", "minutes")
+    # Each value of the curves is the time of the stored run.
+    size = {"hours": 3600, "minutes": 60}[unit]
+    stored = {(run["run"], job["job"]): job for run in runs for job in run["jobs"]}
+    rows, compared = stored_jobs(folder), 0
+    for name, values, signs in sets:
+        for label, value, sign in zip(labels, values, signs, strict=True):
+            job = rows.get(f"2026-12-{int(label.split()[0]):02}", {"jobs": {}})["jobs"].get(name)
+            if "Dec" not in label or not job or "ci_s" not in job:
+                assert value is None or "Nov" in label
+                continue
+            assert round(value * size) == stored[job["run"], name]["ci_s"]
+            assert (sign == "crossRot") is (job["state"] == "no-test-ran")
+            compared += 1
+    assert compared >= 8
+    assert done[3][0] == "22 Dec: No test ran" and " samples: 8 min, stopped early" in done[3]
+    assert done[5] is False
+    assert done[7][0] == "22 Dec: No test ran" and len(done[7]) == 6
+    # A curve that is off stays off in another range.
+    query, years, visible = done[9]
+    assert query == "?project=bridle&range=all" and visible is False
+    assert years[0].endswith(" 2026") and years[-1] == "22 Dec 2026"
+    assert done[10][0] is None and done[10][1] > 1
+    assert done[12] == query
+    assert done[14] == "?project=bridle&view=details&night=49995986839&range=all#night"
+    assert done[15] == "night" and "Night of 17 Dec: Passed" in page["text"]
+
+
+@needs_browser
+def test_nights_with_the_keyboard_and_the_table(tmp_path, serve):
+    folder = built(tmp_path, fixture("after-gap", "good", "no-test"))
+    cells = "[...document.querySelectorAll('.numbers tbody tr')].map("
+    cells += "(r) => [...r.children].map((c) => c.textContent))"
+    steps = [
+        "document.querySelector('input[value=\"30\"]').focus()",
+        {"key": "Tab"},
+        "document.activeElement.classList.contains('scroll')",
+        "document.querySelector('.numbers summary').focus()",
+        {"key": "Enter"},
+        cells,
+        {"key": "Tab"},
+        {"key": "Tab"},
+        {"key": "Enter"},
+        HERE,
+    ]
+    page = show(f"{serve(folder)}?project=bridle", 360, "dark", steps=steps)
+    rows = page["steps"][5]
+    assert rows[0][:2] == ["22 Dec", "No test ran"] and rows[0][8] == "samples, upstream"
+    assert rows[2][:2] == ["20 Dec", "No night"]
+    assert page["steps"][9] == "?project=bridle&view=details&night=50999048427#night"
+    assert page["errors"] == [] and page["overflow"] <= 0
+
+
+@needs_browser
+def test_nights_that_do_not_fit(tmp_path, serve):
+    folder = built(tmp_path, fixture("before-gap", "good", "no-test"))
+    address = serve(folder)
+    root = folder / "api" / "v1" / "bridle"
+    details = f"{address}?project=bridle&view=details"
+
+    # A date opens its night. An older night opens also if the charts show 30 days.
+    assert "Night of 17 Dec: Passed" in show(f"{details}&night=2026-12-17")["text"]
+    old = read(root / "nights.json")["nights"][0]
+    short = read(root / "nights-30.json")
+    short["nights"] = short["nights"][1:]
+    (root / "nights-30.json").write_text(json.dumps(short))
+    page = show(f"{details}&night={old['night']}")
+    assert old["date"] < "2026-11-22" and "Night of 30 Oct" in page["text"]
+    # What does not exist gives a message, and no other night.
+    for night, said in [
+        ("2026-12-20", "There is no night on 2026-12-20."),
+        ("5", "There is no night “5” in the data."),
+        ("x", "There is no night “x” in the data."),
+    ]:
+        page = show(f"{details}&night={night}")
+        assert said in page["alerts"] and "Night of" not in page["all"], night
+        assert "Choose a night" in page["all"] and page["errors"] == []
+    page = show(f"{address}?project=bridle&range=7")
+    assert "There is no time range “7”. This shows 30 days." in page["alerts"]
+
+    # A file that does not load, and nights that are broken.
+    (root / "nights.json").unlink()
+    page = show(f"{address}?project=bridle&range=365")
+    assert any("Not all nights load." in a and "only the last" in a for a in page["alerts"])
+    assert page["canvases"] == 4
+    page = show(f"{details}&night=5")
+    assert "Night of" not in page["all"]
+    short["nights"] += [None, {"date": "2026-12-30"}]
+    short["nights"][-3]["jobs"]["hil"]["marks"] = None
+    (root / "nights-30.json").write_text(json.dumps(short))
+    page = show(f"{address}?project=bridle")
+    assert "2 nights cannot be shown: the data is broken." in page["alerts"]
+    assert page["canvases"] == 4 and page["errors"] == []
+    # Only broken nights: it is not known that there is none.
+    short["nights"] = [None]
+    (root / "nights-30.json").write_text(json.dumps(short))
+    for view in ("summary", "details"):
+        page = show(f"{address}?project=bridle&view={view}")
+        assert "1 night cannot be shown: the data is broken." in page["alerts"]
+        assert "There is no night" not in page["text"] and page["errors"] == []
+    (root / "nights-30.json").write_text('{"format": 1}')
+    page = show(f"{address}?project=bridle")
+    assert any("(unknown format)" in a or "(HTTP 404)" in a for a in page["alerts"])
+    assert "There is no night" not in page["text"]
+    (root / "nights-30.json").write_text("null")
+    page = show(f"{address}?project=bridle")
+    assert page["tiles"] and any("Not all nights load." in a for a in page["alerts"])
+
+
+@needs_browser
+def test_the_axis_fits_the_visible_curves(tmp_path, serve):
+    folder = built(tmp_path, fixture("before-gap", "after-gap", "good", "no-test"))
+
+    def flat(content):
+        for n, row in enumerate(content["nights"]):
+            row["jobs"] = {
+                "hil": {"state": "passed", "depth": "run", "passed": 32 + n % 2, "ci_s": 8000 + n},
+                "samples": {"state": "passed", "depth": "build", "passed": 769, "ci_s": 100},
+            }
+
+    change(folder / "api" / "v1" / "bridle" / "nights-30.json", flat)
+    axis = "(() => {{ const c = {}; return [c.scales.y.min, c.scales.y.max,"
+    axis += " c.canvas.closest('.panel').querySelector('p')?.textContent ?? '']; }})()"
+    built_off = {"click": center(".grid .panel:nth-child(1) li:nth-child(2) button")}
+    samples = "[...document.querySelectorAll('.grid .panel:nth-child(2) button')]"
+    samples += ".find((b) => b.textContent === 'samples').click()"
+    steps = [axis.format(chart(0)), built_off, axis.format(chart(0)), built_off]
+    steps += [axis.format(chart(0)), samples, axis.format(chart(1))]
+    page = show(f"{serve(folder)}?project=bridle", steps=steps)
+    assert page["errors"] == []
+    before, _, fitted, _, again, _, time = page["steps"]
+    assert before == again == [0, 800, ""]
+    assert fitted == [31, 34, "The scale starts at 31, not at 0"]
+    assert 2 < time[0] < 8000 / 3600 < time[1] < 2.4 and "The scale starts at 2 h " in time[2]
+
+
+@needs_browser
+def test_a_day_with_several_nights(tmp_path, serve):
+    folder = built(tmp_path, fixture("good", "no-test"))
+
+    def twice(content):
+        first = next(n for n in content["nights"] if n["date"] == "2026-12-17")
+        first["started"] = "2026-12-17T08:34:46Z"
+        at = content["nights"].index(first)
+        content["nights"].insert(at + 1, first | {"night": 7, "started": "2026-12-17T19:05:00Z"})
+
+    for name in ("nights.json", "nights-30.json"):
+        change(folder / "api" / "v1" / "bridle" / name, twice)
+    address = f"{serve(folder)}?project=bridle&night="
+    options = ["[...document.querySelectorAll('#night ~ .pick option')].map((o) => o.textContent)"]
+    page = show(address + "2026-12-17", steps=options)
+    said = (
+        "There are 2 nights on 17 Dec. This is the newest, 19:05 UTC. The others are in the list."
+    )
+    assert said in page["text"] and "Night of 17 Dec, 19:05 UTC: Passed" in page["text"]
+    assert "17 Dec 2026, 08:34 UTC: Passed" in page["steps"][0]
+    assert "17 Dec 2026, 19:05 UTC: Passed" in page["steps"][0]
+    assert "22 Dec 2026: No test ran" in page["steps"][0]
+    # The number of a night is clear.
+    assert "There are 2 nights" not in show(address + "7")["text"]
+
+
+@needs_browser
+def test_a_range_without_data(tmp_path, serve):
+    folder = built(tmp_path, fixture("good"))
+
+    def later(content):
+        content["generated"] = "2027-03-01T00:00:00Z"
+        content["missing_dates"] = []
+
+    for name in ("nights.json", "nights-30.json"):
+        change(folder / "api" / "v1" / "bridle" / name, later)
+    address = serve(folder)
+    page = show(f"{address}?project=bridle")
+    assert "There is no night in this time range." in page["text"] and page["canvases"] == 0
+    assert show(f"{address}?project=bridle&range=90")["canvases"] == 4
+
+
+@needs_browser
+def test_three_years_open_fast(tmp_path, serve):
+    folder = built(tmp_path, fixture("good"))
+    path = folder / "api" / "v1" / "bridle" / "nights.json"
+    first = datetime.date(2023, 12, 24)
+
+    def many(content):
+        row = content["nights"][-1]
+        content["missing_dates"] = []
+        content["nights"] = [
+            row | {"night": n + 1, "date": str(first + datetime.timedelta(days=n))}
+            for n in range(1095)
+        ]
+
+    change(path, many)
+    # When the last chart was drawn, in ms since the page was asked for.
+    steps = ["Number(document.documentElement.dataset.drawn)", f"{chart(1)}.data.labels.length"]
+    page = show(f"{serve(folder)}?project=bridle&range=all", steps=steps)
+    drawn, count = page["steps"]
+    assert page["errors"] == [] and count == 1095 and 0 < drawn < 2000
