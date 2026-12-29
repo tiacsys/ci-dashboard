@@ -107,9 +107,9 @@ def nights(
             elif run is None and waits:
                 running = True
             elif run is None and entry.workflow in first_workflow:
-                jobs[entry.name] = {"state": NO_TEST}
+                jobs[entry.name] = {"state": NO_TEST, "depth": entry.depth}
             else:
-                jobs[entry.name] = {"state": NO_FIT}
+                jobs[entry.name] = {"state": NO_FIT, "depth": entry.depth}
         state = None if running else _worst(job["state"] for job in jobs.values())
         result.append(Night(lead["run"], started, lead["commit"], state, jobs, date))
     return result
@@ -161,10 +161,10 @@ def job_result(entry: Job, job: Run) -> dict[str, Any]:
     A job can be `failed` with 0 failed tests. Then the step says why.
     """
     depth = job["depth"]  # of the time of the run
-    rows = _rows(job)
+    rows = rows_of(job)
     bad = sum(row["state"] in BAD for row in rows.values())
-    reached = {key for key, row in rows.items() if _reached(row, depth, job.get("report", ""))}
-    good = len(reached)
+    done = {key for key, row in rows.items() if reached(row, depth, job.get("report", ""))}
+    good = len(done)
     skipped = {
         (name, platform)
         for by_platform in job.get("skipped", {}).values()
@@ -174,9 +174,9 @@ def job_result(entry: Job, job: Run) -> dict[str, Any]:
     skipped -= {key for key, row in rows.items() if row["state"] != "skipped"}
 
     not_run = sum(
-        key not in reached and row["state"] not in (*BAD, "skipped") for key, row in rows.items()
+        key not in done and row["state"] not in (*BAD, "skipped") for key, row in rows.items()
     )
-    result: dict[str, Any] = {"state": _job_state(job, bad, good)}
+    result: dict[str, Any] = {"state": _job_state(job, bad, good), "depth": depth}
     if "tests" in job:
         result |= {"passed": good, "failed": bad, "skipped": len(skipped), "not_run": not_run}
     if job.get("failed_step"):
@@ -202,7 +202,7 @@ def _job_state(job: Run, bad: int, good: int) -> str:
     return PASSED if good else NO_TEST
 
 
-def _rows(job: Run) -> dict[tuple[str, str], Run]:
+def rows_of(job: Run) -> dict[tuple[str, str], Run]:
     """One row for each test and platform: failed wins, then the greatest depth."""
 
     def rank(row: Run) -> tuple[bool, bool, bool, bool]:
@@ -221,7 +221,7 @@ def _rows(job: Run) -> dict[tuple[str, str], Run]:
     return rows
 
 
-def _reached(row: Run, depth: str, report: str) -> bool:
+def reached(row: Run, depth: str, report: str) -> bool:
     """Did the test pass at the depth that the job must reach?"""
     if depth == "run":
         # Another tool than twister has no platforms, and gives no time for a fast test.

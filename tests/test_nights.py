@@ -56,6 +56,7 @@ def test_night_without_a_test():
     assert night.state == "no-test-ran"
     assert night.jobs["samples"] == {
         "state": "no-test-ran",
+        "depth": "build",
         "failed_step": "Fetch binary blobs",
         "run": 51003128682,
     }

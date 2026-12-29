@@ -1,0 +1,303 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "CI dashboard API v1: index",
+ "type": "object",
+ "required": [
+  "format",
+  "version",
+  "generated",
+  "about",
+  "warning",
+  "depths",
+  "docs",
+  "schemas",
+  "files",
+  "states",
+  "projects"
+ ],
+ "properties": {
+  "format": {
+   "const": 1
+  },
+  "version": {
+   "const": "v1"
+  },
+  "generated": {
+   "type": "string",
+   "format": "date-time"
+  },
+  "about": {
+   "type": "string"
+  },
+  "warning": {
+   "type": "string"
+  },
+  "docs": {
+   "type": "string"
+  },
+  "schemas": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string"
+   }
+  },
+  "files": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string"
+   }
+  },
+  "states": {
+   "type": "array",
+   "items": {
+    "enum": [
+     "failed",
+     "no-test-ran",
+     "entry-does-not-fit",
+     "no-report",
+     "passed"
+    ]
+   }
+  },
+  "projects": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "project",
+     "repo",
+     "state",
+     "night",
+     "date",
+     "started",
+     "running",
+     "problems",
+     "last_good_night",
+     "last_good_date",
+     "collected",
+     "incomplete",
+     "latest",
+     "nights",
+     "nights_30",
+     "tests",
+     "recent"
+    ],
+    "properties": {
+     "started": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "problems": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "object",
+       "required": [
+        "state",
+        "depth"
+       ],
+       "properties": {
+        "state": {
+         "enum": [
+          "failed",
+          "no-test-ran",
+          "entry-does-not-fit",
+          "no-report",
+          "passed"
+         ]
+        },
+        "depth": {
+         "enum": [
+          "configure",
+          "build",
+          "run"
+         ]
+        },
+        "failed_step": {
+         "type": "string"
+        },
+        "failed": {
+         "type": "integer"
+        },
+        "since_night": {
+         "type": "integer"
+        },
+        "since_date": {
+         "type": "string",
+         "format": "date"
+        },
+        "nights_in_state": {
+         "type": "integer"
+        }
+       }
+      }
+     },
+     "project": {
+      "type": "string"
+     },
+     "repo": {
+      "type": "string"
+     },
+     "state": {
+      "anyOf": [
+       {
+        "enum": [
+         "failed",
+         "no-test-ran",
+         "entry-does-not-fit",
+         "no-report",
+         "passed"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "night": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "date": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "running": {
+      "type": "boolean"
+     },
+     "last_good_night": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "last_good_date": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "collected": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "incomplete": {
+      "type": "boolean"
+     },
+     "latest": {
+      "type": "string"
+     },
+     "nights": {
+      "type": "string"
+     },
+     "nights_30": {
+      "type": "string"
+     },
+     "tests": {
+      "type": "string"
+     },
+     "recent": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "night",
+        "date",
+        "state",
+        "passed"
+       ],
+       "properties": {
+        "night": {
+         "type": "integer"
+        },
+        "date": {
+         "type": "string",
+         "format": "date"
+        },
+        "state": {
+         "enum": [
+          "failed",
+          "no-test-ran",
+          "entry-does-not-fit",
+          "no-report",
+          "passed",
+          "running"
+         ]
+        },
+        "passed": {
+         "type": "object",
+         "required": [],
+         "properties": {
+          "configure": {
+           "type": "integer"
+          },
+          "build": {
+           "type": "integer"
+          },
+          "run": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "depths": {
+   "type": "object",
+   "required": [
+    "configure",
+    "build",
+    "run"
+   ],
+   "properties": {
+    "configure": {
+     "type": "string"
+    },
+    "build": {
+     "type": "string"
+    },
+    "run": {
+     "type": "string"
+    }
+   }
+  }
+ }
+}

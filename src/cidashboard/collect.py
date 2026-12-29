@@ -24,6 +24,8 @@ from .runs import BRANCH, all_items, repo_problem, runs_since
 from .text import clean
 
 FORMAT = 1
+# When the runs of each project were read the last time: {project: time}.
+COLLECTED = "collected.json"
 MAX_FAILURES = 5  # in a row, then the collector stops for this project
 # A run that still cannot be stored after this time is an error, not a warning.
 LATE = datetime.timedelta(days=1)
@@ -51,8 +53,10 @@ def collect(projects: list[Project], github: GitHub, data: Path, since: datetime
     result = Result()
     for project in projects:
         result.stored[project.name] = 0
+        start = datetime.datetime.now(datetime.UTC)
         try:
-            _collect_project(project, github, data, since, result)
+            if _collect_project(project, github, data, since, result):
+                _collected(data, project.name, start)
         except RateLimited as error:
             result.errors.append(f"{project.name}: {clean(error, 300)}. The next start continues")
             break  # the other projects would fail too
@@ -61,6 +65,12 @@ def collect(projects: list[Project], github: GitHub, data: Path, since: datetime
         except Exception as error:  # a fault in one project must not stop the others
             result.errors.append(f"{project.name}: {_fault(error)}")
     return result
+
+
+def _collected(data: Path, project: str, time: datetime.datetime) -> None:
+    path = data / COLLECTED
+    times = json.loads(path.read_text("utf-8")) if path.exists() else {}
+    _write(data, path, times | {project: _text(time)})
 
 
 def _fault(error: Exception) -> str:
@@ -75,19 +85,22 @@ def _fault(error: Exception) -> str:
 
 def _collect_project(
     project: Project, github: GitHub, data: Path, since: datetime.date, result: Result
-) -> None:
+) -> bool:
+    """Store the new runs. Return true if all lists of runs were read."""
     problem = repo_problem(github, project.repo)
     if problem:
         result.errors.append(f"{project.name}: {problem}")
-        return
+        return False
     _convert_again(project, github, data, result)
 
     found: list[tuple[str, dict[str, Any]]] = []
+    complete = True
     for workflow in dict.fromkeys([project.night.workflow, *(j.workflow for j in project.jobs)]):
         try:
             runs, cut = runs_since(github, project.repo, workflow, since)
         except NotFound:
             result.errors.append(f"{project.name}: no workflow '{workflow}'")
+            complete = False
             continue
         if cut:
             result.warnings.append(
@@ -121,10 +134,11 @@ def _collect_project(
                     result.errors.append(
                         f"{project.name}: {MAX_FAILURES} failures in a row, stopped"
                     )
-                    return
+                    return False
             else:
                 failures = 0
                 result.stored[project.name] += 1
+    return complete
 
 
 def _is_late(run: dict[str, Any]) -> bool:

@@ -1,0 +1,139 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "CI dashboard API v1: nights",
+ "type": "object",
+ "required": [
+  "format",
+  "project",
+  "repo",
+  "generated",
+  "nights",
+  "missing_dates"
+ ],
+ "properties": {
+  "format": {
+   "const": 1
+  },
+  "project": {
+   "type": "string"
+  },
+  "repo": {
+   "type": "string"
+  },
+  "generated": {
+   "type": "string",
+   "format": "date-time"
+  },
+  "missing_dates": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "format": "date"
+   }
+  },
+  "nights": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "night",
+     "date",
+     "started",
+     "commit",
+     "state",
+     "jobs"
+    ],
+    "properties": {
+     "night": {
+      "type": "integer"
+     },
+     "date": {
+      "type": "string",
+      "format": "date"
+     },
+     "started": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "commit": {
+      "type": "string"
+     },
+     "state": {
+      "enum": [
+       "failed",
+       "no-test-ran",
+       "entry-does-not-fit",
+       "no-report",
+       "passed",
+       "running"
+      ]
+     },
+     "start_delay_s": {
+      "type": "integer"
+     },
+     "jobs": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "object",
+       "required": [
+        "state",
+        "depth"
+       ],
+       "properties": {
+        "state": {
+         "enum": [
+          "failed",
+          "no-test-ran",
+          "entry-does-not-fit",
+          "no-report",
+          "passed"
+         ]
+        },
+        "depth": {
+         "enum": [
+          "configure",
+          "build",
+          "run"
+         ]
+        },
+        "passed": {
+         "type": "integer"
+        },
+        "failed": {
+         "type": "integer"
+        },
+        "skipped": {
+         "type": "integer"
+        },
+        "not_run": {
+         "type": "integer"
+        },
+        "failed_step": {
+         "type": "string"
+        },
+        "run": {
+         "type": "integer"
+        },
+        "wait_s": {
+         "type": "integer"
+        },
+        "ci_s": {
+         "type": "integer"
+        },
+        "copied": {
+         "type": "boolean"
+        },
+        "build_s": {
+         "type": "number"
+        },
+        "run_s": {
+         "type": "number"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

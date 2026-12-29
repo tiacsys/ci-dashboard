@@ -1,0 +1,107 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "CI dashboard API v1: test",
+ "type": "object",
+ "required": [
+  "format",
+  "project",
+  "repo",
+  "generated",
+  "name",
+  "nights"
+ ],
+ "properties": {
+  "format": {
+   "const": 1
+  },
+  "project": {
+   "type": "string"
+  },
+  "repo": {
+   "type": "string"
+  },
+  "generated": {
+   "type": "string",
+   "format": "date-time"
+  },
+  "name": {
+   "type": "string"
+  },
+  "platform": {
+   "type": "string"
+  },
+  "nights": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "night",
+     "date",
+     "job",
+     "depth",
+     "run",
+     "attempt",
+     "commit",
+     "state"
+    ],
+    "properties": {
+     "night": {
+      "type": "integer"
+     },
+     "date": {
+      "type": "string",
+      "format": "date"
+     },
+     "job": {
+      "type": "string"
+     },
+     "depth": {
+      "enum": [
+       "configure",
+       "build",
+       "run"
+      ]
+     },
+     "run": {
+      "type": "integer"
+     },
+     "attempt": {
+      "type": "integer"
+     },
+     "commit": {
+      "type": "string"
+     },
+     "state": {
+      "enum": [
+       "passed",
+       "failed",
+       "error",
+       "blocked",
+       "not run",
+       "skipped",
+       "unknown"
+      ]
+     },
+     "reason": {
+      "type": "string"
+     },
+     "build_s": {
+      "type": "number"
+     },
+     "run_s": {
+      "type": "number"
+     },
+     "flash_b": {
+      "type": "integer"
+     },
+     "ram_b": {
+      "type": "integer"
+     },
+     "retries": {
+      "type": "integer"
+     }
+    }
+   }
+  }
+ }
+}

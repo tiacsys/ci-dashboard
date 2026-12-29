@@ -7,11 +7,12 @@ import datetime
 import os
 from pathlib import Path
 
-from . import nights, projects
+from . import nights, projects, site
 from .check import check
 from .collect import collect
 from .github import GitHub, GitHubError
 from .localcopy import LocalCopy
+from .runs import repo_problem
 from .text import clean
 
 
@@ -140,6 +141,52 @@ def _nights(args: argparse.Namespace) -> int:
     return 0
 
 
+def _site(args: argparse.Namespace) -> int:
+    entries = _load(args)
+    if entries is None:
+        return 1
+    if not (args.data / "runs").is_dir():
+        _report("error", f"no folder 'runs' in {clean(args.data)}")
+        return 1
+    # Never mix with old files, and never delete a folder.
+    if args.out.exists() and any(args.out.iterdir()):
+        _report("error", f"{clean(args.out)} is not empty")
+        return 1
+    exclude = args.projects.with_name("exclude.yaml")
+    hidden = projects.load_exclusions(exclude, entries) if exclude.exists() else {}
+    if args.ask_visibility:
+        entries = _public(entries)
+        if entries is None:
+            return 1
+    now = datetime.datetime.now(datetime.UTC)
+    built = site.build(entries, args.data, args.out, now, hidden)
+    for name, count in built.nights.items():
+        print(f"{name}: {count} nights")
+    for problem in built.problems:
+        _report("error", problem)
+    # 2: the site is there, without some data. Publish it, then end red.
+    return 2 if built.problems else 0
+
+
+def _public(entries: list[projects.Project]) -> list[projects.Project] | None:
+    """The projects whose repo is public today, or None if GitHub cannot say it."""
+    github = _client()
+    if github is None:
+        return None
+    public = []
+    for project in entries:
+        try:
+            problem = repo_problem(github, project.repo)
+        except GitHubError as error:
+            _report("error", f"{project.name}: {clean(error, 300)}. Nothing is made")
+            return None
+        if problem:
+            _report("warning", f"{project.name} is left out: {problem}")
+        else:
+            public.append(project)
+    return public
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="cidashboard", description=__doc__)
     commands = parser.add_subparsers(required=True)
@@ -162,6 +209,14 @@ def main(argv: list[str] | None = None) -> int:
     command.add_argument("--data", type=Path, required=True, help="folder of the branch data")
     command.add_argument("--last", type=int, default=30, help="how many nights (default: 30)")
     command.set_defaults(run=_nights)
+
+    command = commands.add_parser("site", parents=[common], help="make the files of the API")
+    command.add_argument("--data", type=Path, required=True, help="folder of the branch data")
+    command.add_argument("--out", type=Path, required=True, help="new or empty folder")
+    command.add_argument(
+        "--ask-visibility", action="store_true", help="leave out repos that are not public"
+    )
+    command.set_defaults(run=_site)
 
     args = parser.parse_args(argv)
     return args.run(args)

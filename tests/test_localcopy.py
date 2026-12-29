@@ -23,7 +23,7 @@ REPO = "/repos/tiacsys/bridle"
 def stored(data) -> dict[str, dict]:
     return {
         str(path.relative_to(data)): json.loads(path.read_text("utf-8"))
-        for path in data.rglob("*.json")
+        for path in (data / "runs").rglob("*.json")
     }
 
 

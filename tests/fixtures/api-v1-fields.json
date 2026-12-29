@@ -1,0 +1,1045 @@
+{
+"index": {
+"type": "object"
+},
+"index.about": {
+"required": true,
+"type": "string"
+},
+"index.depths": {
+"required": true,
+"type": "object"
+},
+"index.depths.build": {
+"required": true,
+"type": "string"
+},
+"index.depths.configure": {
+"required": true,
+"type": "string"
+},
+"index.depths.run": {
+"required": true,
+"type": "string"
+},
+"index.docs": {
+"required": true,
+"type": "string"
+},
+"index.files": {
+"required": true,
+"type": "object"
+},
+"index.files.additionalProperties": {
+"type": "string"
+},
+"index.format": {
+"const": 1,
+"required": true
+},
+"index.generated": {
+"format": "date-time",
+"required": true,
+"type": "string"
+},
+"index.projects": {
+"required": true,
+"type": "array"
+},
+"index.projects.items": {
+"type": "object"
+},
+"index.projects.items.collected": {
+"required": true
+},
+"index.projects.items.collected|0": {
+"format": "date-time",
+"type": "string"
+},
+"index.projects.items.collected|1": {
+"type": "null"
+},
+"index.projects.items.date": {
+"required": true
+},
+"index.projects.items.date|0": {
+"format": "date",
+"type": "string"
+},
+"index.projects.items.date|1": {
+"type": "null"
+},
+"index.projects.items.incomplete": {
+"required": true,
+"type": "boolean"
+},
+"index.projects.items.last_good_date": {
+"required": true
+},
+"index.projects.items.last_good_date|0": {
+"format": "date",
+"type": "string"
+},
+"index.projects.items.last_good_date|1": {
+"type": "null"
+},
+"index.projects.items.last_good_night": {
+"required": true
+},
+"index.projects.items.last_good_night|0": {
+"type": "integer"
+},
+"index.projects.items.last_good_night|1": {
+"type": "null"
+},
+"index.projects.items.latest": {
+"required": true,
+"type": "string"
+},
+"index.projects.items.night": {
+"required": true
+},
+"index.projects.items.nights": {
+"required": true,
+"type": "string"
+},
+"index.projects.items.nights_30": {
+"required": true,
+"type": "string"
+},
+"index.projects.items.night|0": {
+"type": "integer"
+},
+"index.projects.items.night|1": {
+"type": "null"
+},
+"index.projects.items.problems": {
+"required": true,
+"type": "object"
+},
+"index.projects.items.problems.additionalProperties": {
+"type": "object"
+},
+"index.projects.items.problems.additionalProperties.depth": {
+"enum": [
+"configure",
+"build",
+"run"
+],
+"required": true
+},
+"index.projects.items.problems.additionalProperties.failed": {
+"required": false,
+"type": "integer"
+},
+"index.projects.items.problems.additionalProperties.failed_step": {
+"required": false,
+"type": "string"
+},
+"index.projects.items.problems.additionalProperties.nights_in_state": {
+"required": false,
+"type": "integer"
+},
+"index.projects.items.problems.additionalProperties.since_date": {
+"format": "date",
+"required": false,
+"type": "string"
+},
+"index.projects.items.problems.additionalProperties.since_night": {
+"required": false,
+"type": "integer"
+},
+"index.projects.items.problems.additionalProperties.state": {
+"enum": [
+"failed",
+"no-test-ran",
+"entry-does-not-fit",
+"no-report",
+"passed"
+],
+"required": true
+},
+"index.projects.items.project": {
+"required": true,
+"type": "string"
+},
+"index.projects.items.recent": {
+"required": true,
+"type": "array"
+},
+"index.projects.items.recent.items": {
+"type": "object"
+},
+"index.projects.items.recent.items.date": {
+"format": "date",
+"required": true,
+"type": "string"
+},
+"index.projects.items.recent.items.night": {
+"required": true,
+"type": "integer"
+},
+"index.projects.items.recent.items.passed": {
+"required": true,
+"type": "object"
+},
+"index.projects.items.recent.items.passed.build": {
+"required": false,
+"type": "integer"
+},
+"index.projects.items.recent.items.passed.configure": {
+"required": false,
+"type": "integer"
+},
+"index.projects.items.recent.items.passed.run": {
+"required": false,
+"type": "integer"
+},
+"index.projects.items.recent.items.state": {
+"enum": [
+"failed",
+"no-test-ran",
+"entry-does-not-fit",
+"no-report",
+"passed",
+"running"
+],
+"required": true
+},
+"index.projects.items.repo": {
+"required": true,
+"type": "string"
+},
+"index.projects.items.running": {
+"required": true,
+"type": "boolean"
+},
+"index.projects.items.started": {
+"required": true
+},
+"index.projects.items.started|0": {
+"format": "date-time",
+"type": "string"
+},
+"index.projects.items.started|1": {
+"type": "null"
+},
+"index.projects.items.state": {
+"required": true
+},
+"index.projects.items.state|0": {
+"enum": [
+"failed",
+"no-test-ran",
+"entry-does-not-fit",
+"no-report",
+"passed"
+]
+},
+"index.projects.items.state|1": {
+"type": "null"
+},
+"index.projects.items.tests": {
+"required": true,
+"type": "string"
+},
+"index.schemas": {
+"required": true,
+"type": "object"
+},
+"index.schemas.additionalProperties": {
+"type": "string"
+},
+"index.states": {
+"required": true,
+"type": "array"
+},
+"index.states.items": {
+"enum": [
+"failed",
+"no-test-ran",
+"entry-does-not-fit",
+"no-report",
+"passed"
+]
+},
+"index.version": {
+"const": "v1",
+"required": true
+},
+"index.warning": {
+"required": true,
+"type": "string"
+},
+"latest": {
+"type": "object"
+},
+"latest.collected": {
+"required": true
+},
+"latest.collected|0": {
+"format": "date-time",
+"type": "string"
+},
+"latest.collected|1": {
+"type": "null"
+},
+"latest.commit": {
+"required": false,
+"type": "string"
+},
+"latest.date": {
+"format": "date",
+"required": false,
+"type": "string"
+},
+"latest.docs": {
+"required": true,
+"type": "string"
+},
+"latest.format": {
+"const": 1,
+"required": true
+},
+"latest.generated": {
+"format": "date-time",
+"required": true,
+"type": "string"
+},
+"latest.incomplete": {
+"required": true,
+"type": "boolean"
+},
+"latest.jobs": {
+"required": false,
+"type": "object"
+},
+"latest.jobs.additionalProperties": {
+"type": "object"
+},
+"latest.jobs.additionalProperties.build_s": {
+"required": false,
+"type": "number"
+},
+"latest.jobs.additionalProperties.ci_s": {
+"required": false,
+"type": "integer"
+},
+"latest.jobs.additionalProperties.copied": {
+"required": false,
+"type": "boolean"
+},
+"latest.jobs.additionalProperties.depth": {
+"enum": [
+"configure",
+"build",
+"run"
+],
+"required": true
+},
+"latest.jobs.additionalProperties.failed": {
+"required": false,
+"type": "integer"
+},
+"latest.jobs.additionalProperties.failed_step": {
+"required": false,
+"type": "string"
+},
+"latest.jobs.additionalProperties.failures": {
+"required": false,
+"type": "array"
+},
+"latest.jobs.additionalProperties.failures.items": {
+"type": "object"
+},
+"latest.jobs.additionalProperties.failures.items.file": {
+"required": true,
+"type": "string"
+},
+"latest.jobs.additionalProperties.failures.items.name": {
+"required": true,
+"type": "string"
+},
+"latest.jobs.additionalProperties.failures.items.platform": {
+"required": false,
+"type": "string"
+},
+"latest.jobs.additionalProperties.failures.items.reason": {
+"required": false,
+"type": "string"
+},
+"latest.jobs.additionalProperties.failures.items.state": {
+"enum": [
+"passed",
+"failed",
+"error",
+"blocked",
+"not run",
+"skipped",
+"unknown"
+],
+"required": true
+},
+"latest.jobs.additionalProperties.logs_until": {
+"format": "date",
+"required": false,
+"type": "string"
+},
+"latest.jobs.additionalProperties.nights_in_state": {
+"required": false,
+"type": "integer"
+},
+"latest.jobs.additionalProperties.not_run": {
+"required": false,
+"type": "integer"
+},
+"latest.jobs.additionalProperties.passed": {
+"required": false,
+"type": "integer"
+},
+"latest.jobs.additionalProperties.run": {
+"required": false,
+"type": "integer"
+},
+"latest.jobs.additionalProperties.run_file": {
+"required": false,
+"type": "string"
+},
+"latest.jobs.additionalProperties.run_s": {
+"required": false,
+"type": "number"
+},
+"latest.jobs.additionalProperties.run_url": {
+"required": false,
+"type": "string"
+},
+"latest.jobs.additionalProperties.since_date": {
+"format": "date",
+"required": false,
+"type": "string"
+},
+"latest.jobs.additionalProperties.since_night": {
+"required": false,
+"type": "integer"
+},
+"latest.jobs.additionalProperties.skipped": {
+"required": false,
+"type": "integer"
+},
+"latest.jobs.additionalProperties.state": {
+"enum": [
+"failed",
+"no-test-ran",
+"entry-does-not-fit",
+"no-report",
+"passed"
+],
+"required": true
+},
+"latest.jobs.additionalProperties.wait_s": {
+"required": false,
+"type": "integer"
+},
+"latest.last_good_date": {
+"required": true
+},
+"latest.last_good_date|0": {
+"format": "date",
+"type": "string"
+},
+"latest.last_good_date|1": {
+"type": "null"
+},
+"latest.last_good_night": {
+"required": true
+},
+"latest.last_good_night|0": {
+"type": "integer"
+},
+"latest.last_good_night|1": {
+"type": "null"
+},
+"latest.missing_dates": {
+"required": true,
+"type": "array"
+},
+"latest.missing_dates.items": {
+"format": "date",
+"type": "string"
+},
+"latest.night": {
+"required": true
+},
+"latest.night|0": {
+"type": "integer"
+},
+"latest.night|1": {
+"type": "null"
+},
+"latest.project": {
+"required": true,
+"type": "string"
+},
+"latest.repo": {
+"required": true,
+"type": "string"
+},
+"latest.run_url": {
+"required": false,
+"type": "string"
+},
+"latest.running_night": {
+"required": true
+},
+"latest.running_night|0": {
+"type": "object"
+},
+"latest.running_night|0.commit": {
+"required": true,
+"type": "string"
+},
+"latest.running_night|0.date": {
+"format": "date",
+"required": true,
+"type": "string"
+},
+"latest.running_night|0.night": {
+"required": true,
+"type": "integer"
+},
+"latest.running_night|0.started": {
+"format": "date-time",
+"required": true,
+"type": "string"
+},
+"latest.running_night|1": {
+"type": "null"
+},
+"latest.started": {
+"format": "date-time",
+"required": false,
+"type": "string"
+},
+"latest.state": {
+"enum": [
+"failed",
+"no-test-ran",
+"entry-does-not-fit",
+"no-report",
+"passed"
+],
+"required": false
+},
+"latest.warning": {
+"required": true,
+"type": "string"
+},
+"nights": {
+"type": "object"
+},
+"nights.format": {
+"const": 1,
+"required": true
+},
+"nights.generated": {
+"format": "date-time",
+"required": true,
+"type": "string"
+},
+"nights.missing_dates": {
+"required": true,
+"type": "array"
+},
+"nights.missing_dates.items": {
+"format": "date",
+"type": "string"
+},
+"nights.nights": {
+"required": true,
+"type": "array"
+},
+"nights.nights.items": {
+"type": "object"
+},
+"nights.nights.items.commit": {
+"required": true,
+"type": "string"
+},
+"nights.nights.items.date": {
+"format": "date",
+"required": true,
+"type": "string"
+},
+"nights.nights.items.jobs": {
+"required": true,
+"type": "object"
+},
+"nights.nights.items.jobs.additionalProperties": {
+"type": "object"
+},
+"nights.nights.items.jobs.additionalProperties.build_s": {
+"required": false,
+"type": "number"
+},
+"nights.nights.items.jobs.additionalProperties.ci_s": {
+"required": false,
+"type": "integer"
+},
+"nights.nights.items.jobs.additionalProperties.copied": {
+"required": false,
+"type": "boolean"
+},
+"nights.nights.items.jobs.additionalProperties.depth": {
+"enum": [
+"configure",
+"build",
+"run"
+],
+"required": true
+},
+"nights.nights.items.jobs.additionalProperties.failed": {
+"required": false,
+"type": "integer"
+},
+"nights.nights.items.jobs.additionalProperties.failed_step": {
+"required": false,
+"type": "string"
+},
+"nights.nights.items.jobs.additionalProperties.not_run": {
+"required": false,
+"type": "integer"
+},
+"nights.nights.items.jobs.additionalProperties.passed": {
+"required": false,
+"type": "integer"
+},
+"nights.nights.items.jobs.additionalProperties.run": {
+"required": false,
+"type": "integer"
+},
+"nights.nights.items.jobs.additionalProperties.run_s": {
+"required": false,
+"type": "number"
+},
+"nights.nights.items.jobs.additionalProperties.skipped": {
+"required": false,
+"type": "integer"
+},
+"nights.nights.items.jobs.additionalProperties.state": {
+"enum": [
+"failed",
+"no-test-ran",
+"entry-does-not-fit",
+"no-report",
+"passed"
+],
+"required": true
+},
+"nights.nights.items.jobs.additionalProperties.wait_s": {
+"required": false,
+"type": "integer"
+},
+"nights.nights.items.night": {
+"required": true,
+"type": "integer"
+},
+"nights.nights.items.start_delay_s": {
+"required": false,
+"type": "integer"
+},
+"nights.nights.items.started": {
+"format": "date-time",
+"required": true,
+"type": "string"
+},
+"nights.nights.items.state": {
+"enum": [
+"failed",
+"no-test-ran",
+"entry-does-not-fit",
+"no-report",
+"passed",
+"running"
+],
+"required": true
+},
+"nights.project": {
+"required": true,
+"type": "string"
+},
+"nights.repo": {
+"required": true,
+"type": "string"
+},
+"run": {
+"type": "object"
+},
+"run.attempt": {
+"required": true,
+"type": "integer"
+},
+"run.branch": {
+"const": "main",
+"required": true
+},
+"run.commit": {
+"required": true,
+"type": "string"
+},
+"run.conclusion": {
+"required": true,
+"type": "string"
+},
+"run.created": {
+"required": true,
+"type": "string"
+},
+"run.ended": {
+"required": false,
+"type": "string"
+},
+"run.event": {
+"enum": [
+"schedule",
+"push",
+"workflow_run",
+"workflow_dispatch"
+],
+"required": true
+},
+"run.format": {
+"const": 1,
+"required": true
+},
+"run.jobs": {
+"required": true,
+"type": "array"
+},
+"run.jobs.items": {
+"type": "object"
+},
+"run.jobs.items.bad_tests": {
+"required": false,
+"type": "integer"
+},
+"run.jobs.items.ci_s": {
+"required": false,
+"type": "integer"
+},
+"run.jobs.items.conclusion": {
+"required": true,
+"type": "string"
+},
+"run.jobs.items.copied": {
+"const": true,
+"required": false
+},
+"run.jobs.items.depth": {
+"enum": [
+"configure",
+"build",
+"run"
+],
+"required": true
+},
+"run.jobs.items.failed_step": {
+"required": false
+},
+"run.jobs.items.failed_step|0": {
+"type": "string"
+},
+"run.jobs.items.failed_step|1": {
+"type": "null"
+},
+"run.jobs.items.job": {
+"required": true,
+"type": "string"
+},
+"run.jobs.items.report": {
+"required": false,
+"type": "string"
+},
+"run.jobs.items.report_error": {
+"required": false,
+"type": "string"
+},
+"run.jobs.items.report_id": {
+"required": false,
+"type": "integer"
+},
+"run.jobs.items.skipped": {
+"required": false,
+"type": "object"
+},
+"run.jobs.items.skipped.additionalProperties": {
+"type": "object"
+},
+"run.jobs.items.skipped.additionalProperties.additionalProperties": {
+"type": "array"
+},
+"run.jobs.items.skipped.additionalProperties.additionalProperties.items": {
+"type": "string"
+},
+"run.jobs.items.test_step": {
+"required": false,
+"type": "string"
+},
+"run.jobs.items.tests": {
+"required": false,
+"type": "array"
+},
+"run.jobs.items.tests.items": {
+"type": "object"
+},
+"run.jobs.items.tests.items.build_s": {
+"required": false,
+"type": "number"
+},
+"run.jobs.items.tests.items.cases": {
+"required": false,
+"type": "array"
+},
+"run.jobs.items.tests.items.cases.items": {
+"type": "array"
+},
+"run.jobs.items.tests.items.flash_b": {
+"required": false,
+"type": "integer"
+},
+"run.jobs.items.tests.items.name": {
+"required": true,
+"type": "string"
+},
+"run.jobs.items.tests.items.platform": {
+"required": false,
+"type": "string"
+},
+"run.jobs.items.tests.items.ram_b": {
+"required": false,
+"type": "integer"
+},
+"run.jobs.items.tests.items.reason": {
+"required": false,
+"type": "string"
+},
+"run.jobs.items.tests.items.retries": {
+"required": false,
+"type": "integer"
+},
+"run.jobs.items.tests.items.run_s": {
+"required": false,
+"type": "number"
+},
+"run.jobs.items.tests.items.state": {
+"enum": [
+"passed",
+"failed",
+"error",
+"blocked",
+"not run",
+"skipped",
+"unknown"
+],
+"required": true
+},
+"run.jobs.items.wait_s": {
+"required": false,
+"type": "integer"
+},
+"run.logs_until": {
+"required": true,
+"type": "string"
+},
+"run.planned": {
+"required": false,
+"type": "string"
+},
+"run.project": {
+"required": true,
+"type": "string"
+},
+"run.run": {
+"required": true,
+"type": "integer"
+},
+"run.workflow": {
+"required": true,
+"type": "string"
+},
+"test": {
+"type": "object"
+},
+"test.format": {
+"const": 1,
+"required": true
+},
+"test.generated": {
+"format": "date-time",
+"required": true,
+"type": "string"
+},
+"test.name": {
+"required": true,
+"type": "string"
+},
+"test.nights": {
+"required": true,
+"type": "array"
+},
+"test.nights.items": {
+"type": "object"
+},
+"test.nights.items.attempt": {
+"required": true,
+"type": "integer"
+},
+"test.nights.items.build_s": {
+"required": false,
+"type": "number"
+},
+"test.nights.items.commit": {
+"required": true,
+"type": "string"
+},
+"test.nights.items.date": {
+"format": "date",
+"required": true,
+"type": "string"
+},
+"test.nights.items.depth": {
+"enum": [
+"configure",
+"build",
+"run"
+],
+"required": true
+},
+"test.nights.items.flash_b": {
+"required": false,
+"type": "integer"
+},
+"test.nights.items.job": {
+"required": true,
+"type": "string"
+},
+"test.nights.items.night": {
+"required": true,
+"type": "integer"
+},
+"test.nights.items.ram_b": {
+"required": false,
+"type": "integer"
+},
+"test.nights.items.reason": {
+"required": false,
+"type": "string"
+},
+"test.nights.items.retries": {
+"required": false,
+"type": "integer"
+},
+"test.nights.items.run": {
+"required": true,
+"type": "integer"
+},
+"test.nights.items.run_s": {
+"required": false,
+"type": "number"
+},
+"test.nights.items.state": {
+"enum": [
+"passed",
+"failed",
+"error",
+"blocked",
+"not run",
+"skipped",
+"unknown"
+],
+"required": true
+},
+"test.platform": {
+"required": false,
+"type": "string"
+},
+"test.project": {
+"required": true,
+"type": "string"
+},
+"test.repo": {
+"required": true,
+"type": "string"
+},
+"tests": {
+"type": "object"
+},
+"tests.format": {
+"const": 1,
+"required": true
+},
+"tests.generated": {
+"format": "date-time",
+"required": true,
+"type": "string"
+},
+"tests.project": {
+"required": true,
+"type": "string"
+},
+"tests.repo": {
+"required": true,
+"type": "string"
+},
+"tests.tests": {
+"required": true,
+"type": "array"
+},
+"tests.tests.items": {
+"type": "object"
+},
+"tests.tests.items.depth": {
+"enum": [
+"configure",
+"build",
+"run"
+],
+"required": true
+},
+"tests.tests.items.file": {
+"required": true,
+"type": "string"
+},
+"tests.tests.items.last_date": {
+"format": "date",
+"required": true,
+"type": "string"
+},
+"tests.tests.items.last_night": {
+"required": true,
+"type": "integer"
+},
+"tests.tests.items.last_state": {
+"enum": [
+"passed",
+"failed",
+"error",
+"blocked",
+"not run",
+"skipped",
+"unknown"
+],
+"required": true
+},
+"tests.tests.items.name": {
+"required": true,
+"type": "string"
+},
+"tests.tests.items.platform": {
+"required": false,
+"type": "string"
+},
+"tests.warning": {
+"required": true,
+"type": "string"
+}
+}

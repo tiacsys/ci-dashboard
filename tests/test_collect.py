@@ -27,7 +27,7 @@ def stored(data) -> dict[str, dict]:
     return {
         str(path.relative_to(data)): json.loads(path.read_text("utf-8"))
         for path in data.rglob("*")
-        if path.is_file()
+        if path.is_file() and path.name != "collected.json"
     }
 
 
@@ -192,11 +192,11 @@ def test_second_attempt(github, tmp_path):
 
 def test_second_start_stores_nothing_new(github, tmp_path):
     collect([BRIDLE], github, tmp_path, SINCE)
-    before = {path: path.stat().st_mtime_ns for path in tmp_path.rglob("*.json")}
+    before = {path: path.stat().st_mtime_ns for path in tmp_path.glob("runs/**/*.json")}
     github.calls.clear()
     result = collect([BRIDLE], github, tmp_path, SINCE)
     assert result.stored == {"bridle": 0}
-    assert {path: path.stat().st_mtime_ns for path in tmp_path.rglob("*.json")} == before
+    assert {path: path.stat().st_mtime_ns for path in tmp_path.glob("runs/**/*.json")} == before
     assert not [path for path, _ in github.calls if "/actions/runs/" in path]
 
 
@@ -588,3 +588,21 @@ def test_request_limit_stops_and_the_next_start_continues(tmp_path):
 
     github.get = answer
     assert collect([BRIDLE], github, tmp_path, SINCE).stored == {"bridle": 6}
+
+
+def test_time_of_the_last_collection(github, tmp_path):
+    collect([BRIDLE], github, tmp_path, SINCE)
+    path = tmp_path / "collected.json"
+    first = json.loads(path.read_text())
+    assert list(first) == ["bridle"]
+
+    # A project whose runs cannot be read keeps its old time.
+    path.write_text(json.dumps({"bridle": "2026-01-01T00:00:00Z", "other": "x"}))
+    github.answers["/repos/tiacsys/bridle"]["private"] = True
+    collect([BRIDLE], github, tmp_path, SINCE)
+    assert json.loads(path.read_text())["bridle"] == "2026-01-01T00:00:00Z"
+
+    github.answers["/repos/tiacsys/bridle"]["private"] = False
+    collect([BRIDLE], github, tmp_path, SINCE)
+    times = json.loads(path.read_text())
+    assert times["bridle"] >= first["bridle"] and times["other"] == "x"

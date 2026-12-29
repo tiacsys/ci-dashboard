@@ -1,0 +1,81 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "CI dashboard API v1: tests",
+ "type": "object",
+ "required": [
+  "format",
+  "project",
+  "repo",
+  "generated",
+  "warning",
+  "tests"
+ ],
+ "properties": {
+  "format": {
+   "const": 1
+  },
+  "project": {
+   "type": "string"
+  },
+  "repo": {
+   "type": "string"
+  },
+  "generated": {
+   "type": "string",
+   "format": "date-time"
+  },
+  "warning": {
+   "type": "string"
+  },
+  "tests": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "name",
+     "file",
+     "depth",
+     "last_state",
+     "last_night",
+     "last_date"
+    ],
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "platform": {
+      "type": "string"
+     },
+     "file": {
+      "type": "string"
+     },
+     "depth": {
+      "enum": [
+       "configure",
+       "build",
+       "run"
+      ]
+     },
+     "last_state": {
+      "enum": [
+       "passed",
+       "failed",
+       "error",
+       "blocked",
+       "not run",
+       "skipped",
+       "unknown"
+      ]
+     },
+     "last_night": {
+      "type": "integer"
+     },
+     "last_date": {
+      "type": "string",
+      "format": "date"
+     }
+    }
+   }
+  }
+ }
+}

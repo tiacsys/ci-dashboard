@@ -1,0 +1,265 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "CI dashboard API v1: latest",
+ "type": "object",
+ "required": [
+  "format",
+  "project",
+  "repo",
+  "generated",
+  "warning",
+  "docs",
+  "running_night",
+  "incomplete",
+  "night",
+  "last_good_night",
+  "last_good_date",
+  "collected",
+  "missing_dates"
+ ],
+ "properties": {
+  "format": {
+   "const": 1
+  },
+  "project": {
+   "type": "string"
+  },
+  "repo": {
+   "type": "string"
+  },
+  "generated": {
+   "type": "string",
+   "format": "date-time"
+  },
+  "last_good_date": {
+   "anyOf": [
+    {
+     "type": "string",
+     "format": "date"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "collected": {
+   "anyOf": [
+    {
+     "type": "string",
+     "format": "date-time"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "warning": {
+   "type": "string"
+  },
+  "docs": {
+   "type": "string"
+  },
+  "running_night": {
+   "anyOf": [
+    {
+     "type": "object",
+     "required": [
+      "night",
+      "date",
+      "started",
+      "commit"
+     ],
+     "properties": {
+      "night": {
+       "type": "integer"
+      },
+      "date": {
+       "type": "string",
+       "format": "date"
+      },
+      "started": {
+       "type": "string",
+       "format": "date-time"
+      },
+      "commit": {
+       "type": "string"
+      }
+     }
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "incomplete": {
+   "type": "boolean"
+  },
+  "night": {
+   "anyOf": [
+    {
+     "type": "integer"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "date": {
+   "type": "string",
+   "format": "date"
+  },
+  "started": {
+   "type": "string",
+   "format": "date-time"
+  },
+  "commit": {
+   "type": "string"
+  },
+  "state": {
+   "enum": [
+    "failed",
+    "no-test-ran",
+    "entry-does-not-fit",
+    "no-report",
+    "passed"
+   ]
+  },
+  "run_url": {
+   "type": "string"
+  },
+  "last_good_night": {
+   "anyOf": [
+    {
+     "type": "integer"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "missing_dates": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "format": "date"
+   }
+  },
+  "jobs": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "required": [
+     "state",
+     "depth"
+    ],
+    "properties": {
+     "state": {
+      "enum": [
+       "failed",
+       "no-test-ran",
+       "entry-does-not-fit",
+       "no-report",
+       "passed"
+      ]
+     },
+     "depth": {
+      "enum": [
+       "configure",
+       "build",
+       "run"
+      ]
+     },
+     "passed": {
+      "type": "integer"
+     },
+     "failed": {
+      "type": "integer"
+     },
+     "skipped": {
+      "type": "integer"
+     },
+     "not_run": {
+      "type": "integer"
+     },
+     "failed_step": {
+      "type": "string"
+     },
+     "run": {
+      "type": "integer"
+     },
+     "wait_s": {
+      "type": "integer"
+     },
+     "ci_s": {
+      "type": "integer"
+     },
+     "copied": {
+      "type": "boolean"
+     },
+     "build_s": {
+      "type": "number"
+     },
+     "run_s": {
+      "type": "number"
+     },
+     "since_night": {
+      "type": "integer"
+     },
+     "since_date": {
+      "type": "string",
+      "format": "date"
+     },
+     "nights_in_state": {
+      "type": "integer"
+     },
+     "failures": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "name",
+        "state",
+        "file"
+       ],
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "platform": {
+         "type": "string"
+        },
+        "state": {
+         "enum": [
+          "passed",
+          "failed",
+          "error",
+          "blocked",
+          "not run",
+          "skipped",
+          "unknown"
+         ]
+        },
+        "reason": {
+         "type": "string"
+        },
+        "file": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "logs_until": {
+      "type": "string",
+      "format": "date"
+     },
+     "run_url": {
+      "type": "string"
+     },
+     "run_file": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ }
+}
