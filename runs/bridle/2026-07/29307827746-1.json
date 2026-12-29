@@ -1,0 +1,1 @@
+{"format":1,"project":"bridle","workflow":"qa-integration-hil.yml","run":29307827746,"attempt":1,"event":"workflow_run","branch":"main","commit":"7ff12c59","conclusion":"success","created":"2026-07-14T05:10:23Z","ended":"2026-07-14T07:13:11Z","logs_until":"2026-08-13","jobs":[{"job":"hil","depth":"run","conclusion":"success","wait_s":3,"ci_s":7365}]}

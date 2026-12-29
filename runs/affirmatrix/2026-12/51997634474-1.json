@@ -1,0 +1,1 @@
+{"format":1,"project":"affirmatrix","workflow":"checks.yml","run":51997634474,"attempt":1,"event":"push","branch":"main","commit":"807d0520","conclusion":"success","created":"2026-12-26T19:32:32Z","ended":"2026-12-26T19:35:28Z","logs_until":"2027-03-26","jobs":[{"job":"tests","depth":"run","conclusion":"success","failed_step":null,"test_step":"success","wait_s":2,"ci_s":164}]}

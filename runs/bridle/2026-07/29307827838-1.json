@@ -1,0 +1,1 @@
+{"format":1,"project":"bridle","workflow":"qa-integration-apps.yml","run":29307827838,"attempt":1,"event":"workflow_run","branch":"main","commit":"7ff12c59","conclusion":"success","created":"2026-07-14T05:10:23Z","ended":"2026-07-14T08:21:23Z","logs_until":"2026-08-13","jobs":[{"job":"apps","depth":"build","conclusion":"success","wait_s":11039,"ci_s":420}]}
