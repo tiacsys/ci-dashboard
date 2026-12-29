@@ -64,3 +64,35 @@ The worst state of its jobs counts: `failed`, `no-test-ran`, `entry-does-not-fit
   `entry-does-not-fit`.
 - A job that was added to `projects.yaml` later is not part of older nights.
 - A **good night** has only `passed` jobs.
+
+## Changes since the last good night
+
+The newest complete night is compared with the last good night before it. Without a good night in the
+data, it is compared with the night before. A night that runs does not count.
+
+A night that passes but lost tests is good. So **missing** tests, removed jobs and a lower depth are
+compared with the last 7 good nights. A test that was in one of them and is not in the newest night is
+missing, with the date on which it was last there. After 7 good nights it leaves the list. For a project
+with `event: push`, the good pushes of the last 7 days count, and at least 7.
+
+| Change of a test | Rule |
+|---|---|
+| new | It is there now, and was not. |
+| missing | It was there and is not: gone or skipped. Or it reached the depth of its job, and now does not. |
+| newly failed | It fails now, and did not fail. A new test that fails is both. |
+| repaired | It failed, and now reaches the depth of its job, at least as deep as when it failed. A test that failed while it ran must run. |
+
+- A test is compared in its job. A skipped test is not there.
+- A job is compared only if its report is complete: the job or its test step is green, or the job is
+  red because tests failed. A job that stopped or was cancelled has only a part of its tests. Its
+  tests are not compared, and the state of the job shows what happened.
+- A job that is red because of tests can also have stopped early. If tests are not in its report,
+  they are not called missing: `missing_unknown` is `true`. New failures are listed.
+- A job that was removed from `projects.yaml`, and a depth that got lower (for example `run` to
+  `build`), are named.
+- `same_commit` is `true` only if each job that did not pass had the commit of the last good night in
+  the first night of its row of nights with this state. `same_commit_jobs` names the jobs for which
+  this is true. A job with a failed test that did not fail in that first night is not one of them.
+  The cause is then probably outside of the repo, for example a runner, a server, or a dependency
+  that follows a branch.
+- Times are shown for both nights, without a mark. A mark for unusual values comes later.

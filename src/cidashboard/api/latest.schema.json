@@ -15,9 +15,462 @@
   "last_good_night",
   "last_good_date",
   "collected",
-  "missing_dates"
+  "missing_dates",
+  "changes"
  ],
  "properties": {
+  "changes": {
+   "anyOf": [
+    {
+     "type": "object",
+     "required": [
+      "base",
+      "first_bad",
+      "same_commit",
+      "same_commit_jobs",
+      "night_commits",
+      "compare_url",
+      "removed_jobs",
+      "tests",
+      "jobs"
+     ],
+     "properties": {
+      "base": {
+       "type": "object",
+       "required": [
+        "night",
+        "date",
+        "commit",
+        "run_url",
+        "logs_until",
+        "good"
+       ],
+       "properties": {
+        "night": {
+         "type": "integer"
+        },
+        "date": {
+         "type": "string",
+         "format": "date"
+        },
+        "commit": {
+         "type": "string"
+        },
+        "run_url": {
+         "type": "string"
+        },
+        "logs_until": {
+         "type": "string",
+         "format": "date"
+        },
+        "good": {
+         "type": "boolean"
+        }
+       }
+      },
+      "first_bad": {
+       "anyOf": [
+        {
+         "type": "object",
+         "required": [
+          "night",
+          "date",
+          "commit",
+          "run_url",
+          "logs_until"
+         ],
+         "properties": {
+          "night": {
+           "type": "integer"
+          },
+          "date": {
+           "type": "string",
+           "format": "date"
+          },
+          "commit": {
+           "type": "string"
+          },
+          "run_url": {
+           "type": "string"
+          },
+          "logs_until": {
+           "type": "string",
+           "format": "date"
+          }
+         }
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "same_commit": {
+       "anyOf": [
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "same_commit_jobs": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "night_commits": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "required": [
+         "night",
+         "date",
+         "commit"
+        ],
+        "properties": {
+         "night": {
+          "type": "integer"
+         },
+         "date": {
+          "type": "string",
+          "format": "date"
+         },
+         "commit": {
+          "type": "string"
+         }
+        }
+       },
+       "maxItems": 20
+      },
+      "compare_url": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "removed_jobs": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "tests": {
+       "type": "object",
+       "required": [
+        "new",
+        "missing",
+        "newly_failed",
+        "repaired"
+       ],
+       "properties": {
+        "new": {
+         "type": "object",
+         "required": [
+          "count",
+          "list"
+         ],
+         "properties": {
+          "count": {
+           "type": "integer"
+          },
+          "list": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "required": [
+             "job",
+             "name",
+             "file"
+            ],
+            "properties": {
+             "job": {
+              "type": "string"
+             },
+             "name": {
+              "type": "string"
+             },
+             "platform": {
+              "type": "string"
+             },
+             "file": {
+              "type": "string"
+             },
+             "state": {
+              "enum": [
+               "passed",
+               "failed",
+               "error",
+               "blocked",
+               "not run",
+               "skipped",
+               "unknown"
+              ]
+             },
+             "reason": {
+              "type": "string"
+             },
+             "last_date": {
+              "type": "string",
+              "format": "date"
+             }
+            }
+           },
+           "maxItems": 50
+          }
+         }
+        },
+        "missing": {
+         "type": "object",
+         "required": [
+          "count",
+          "list"
+         ],
+         "properties": {
+          "count": {
+           "type": "integer"
+          },
+          "list": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "required": [
+             "job",
+             "name",
+             "file"
+            ],
+            "properties": {
+             "job": {
+              "type": "string"
+             },
+             "name": {
+              "type": "string"
+             },
+             "platform": {
+              "type": "string"
+             },
+             "file": {
+              "type": "string"
+             },
+             "state": {
+              "enum": [
+               "passed",
+               "failed",
+               "error",
+               "blocked",
+               "not run",
+               "skipped",
+               "unknown"
+              ]
+             },
+             "reason": {
+              "type": "string"
+             },
+             "last_date": {
+              "type": "string",
+              "format": "date"
+             }
+            }
+           },
+           "maxItems": 50
+          }
+         }
+        },
+        "newly_failed": {
+         "type": "object",
+         "required": [
+          "count",
+          "list"
+         ],
+         "properties": {
+          "count": {
+           "type": "integer"
+          },
+          "list": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "required": [
+             "job",
+             "name",
+             "file"
+            ],
+            "properties": {
+             "job": {
+              "type": "string"
+             },
+             "name": {
+              "type": "string"
+             },
+             "platform": {
+              "type": "string"
+             },
+             "file": {
+              "type": "string"
+             },
+             "state": {
+              "enum": [
+               "passed",
+               "failed",
+               "error",
+               "blocked",
+               "not run",
+               "skipped",
+               "unknown"
+              ]
+             },
+             "reason": {
+              "type": "string"
+             },
+             "last_date": {
+              "type": "string",
+              "format": "date"
+             }
+            }
+           },
+           "maxItems": 50
+          }
+         }
+        },
+        "repaired": {
+         "type": "object",
+         "required": [
+          "count",
+          "list"
+         ],
+         "properties": {
+          "count": {
+           "type": "integer"
+          },
+          "list": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "required": [
+             "job",
+             "name",
+             "file"
+            ],
+            "properties": {
+             "job": {
+              "type": "string"
+             },
+             "name": {
+              "type": "string"
+             },
+             "platform": {
+              "type": "string"
+             },
+             "file": {
+              "type": "string"
+             },
+             "state": {
+              "enum": [
+               "passed",
+               "failed",
+               "error",
+               "blocked",
+               "not run",
+               "skipped",
+               "unknown"
+              ]
+             },
+             "reason": {
+              "type": "string"
+             },
+             "last_date": {
+              "type": "string",
+              "format": "date"
+             }
+            }
+           },
+           "maxItems": 50
+          }
+         }
+        }
+       }
+      },
+      "jobs": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "object",
+        "required": [
+         "state",
+         "depth",
+         "compared"
+        ],
+        "properties": {
+         "state": {
+          "enum": [
+           "failed",
+           "no-test-ran",
+           "entry-does-not-fit",
+           "no-report",
+           "passed"
+          ]
+         },
+         "was_state": {
+          "enum": [
+           "failed",
+           "no-test-ran",
+           "entry-does-not-fit",
+           "no-report",
+           "passed"
+          ]
+         },
+         "depth": {
+          "enum": [
+           "configure",
+           "build",
+           "run"
+          ]
+         },
+         "was_depth": {
+          "enum": [
+           "configure",
+           "build",
+           "run"
+          ]
+         },
+         "compared": {
+          "type": "boolean"
+         },
+         "missing_unknown": {
+          "type": "boolean"
+         },
+         "passed": {
+          "type": "integer"
+         },
+         "ci_s": {
+          "type": "integer"
+         },
+         "build_run_s": {
+          "type": "number"
+         },
+         "was_passed": {
+          "type": "integer"
+         },
+         "was_ci_s": {
+          "type": "integer"
+         },
+         "was_build_run_s": {
+          "type": "number"
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
   "format": {
    "const": 1
   },
@@ -142,7 +595,8 @@
    "items": {
     "type": "string",
     "format": "date"
-   }
+   },
+   "maxItems": 30
   },
   "jobs": {
    "type": "object",
@@ -246,7 +700,8 @@
          "type": "string"
         }
        }
-      }
+      },
+      "maxItems": 20
      },
      "logs_until": {
       "type": "string",

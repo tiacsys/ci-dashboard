@@ -38,6 +38,7 @@ class Night:
     state: str | None  # None while the night runs
     jobs: dict[str, dict[str, Any]]  # without the jobs that still run
     date: datetime.date | None = None  # of the planned start
+    others: tuple[str, ...] = ()  # stored jobs that the entry does not have
 
     @property
     def running(self) -> bool:
@@ -111,7 +112,10 @@ def nights(
             else:
                 jobs[entry.name] = {"state": NO_FIT, "depth": entry.depth}
         state = None if running else _worst(job["state"] for job in jobs.values())
-        result.append(Night(lead["run"], started, lead["commit"], state, jobs, date))
+        names = {entry.name for entry in project.jobs}
+        stored_jobs = (job["job"] for run in [lead, *followers.values()] for job in run["jobs"])
+        others = tuple(sorted(set(stored_jobs) - names))
+        result.append(Night(lead["run"], started, lead["commit"], state, jobs, date, others))
     return result
 
 
@@ -122,6 +126,23 @@ def latest(found: list[Night]) -> Night | None:
 
 def last_good(found: list[Night]) -> Night | None:
     return next((night for night in reversed(found) if night.state == PASSED), None)
+
+
+def row_of_state(found: list[Night], name: str) -> tuple[Night, int]:
+    """The first of the last nights with the state that the job has now, and their number."""
+    state = found[-1].jobs[name]["state"]
+    count = 0
+    for night in reversed(found):
+        if night.jobs.get(name, {}).get("state") != state:
+            break
+        first, count = night, count + 1
+    return first, count
+
+
+def stored(name: str, job: dict[str, Any], runs: dict[int, Run]) -> Run | None:
+    """The stored job of a job of a night. `runs` has the last attempt of each run."""
+    jobs = runs[job["run"]]["jobs"] if "run" in job else []
+    return next((found for found in jobs if found["job"] == name), None)
 
 
 def missing(project: Project, found: list[Night], now: datetime.datetime) -> list[datetime.date]:

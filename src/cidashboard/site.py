@@ -20,6 +20,7 @@ from typing import Any
 import jsonschema
 
 from . import nights
+from .changes import changes, shorten
 from .collect import COLLECTED
 from .projects import Project
 from .text import clean
@@ -42,6 +43,8 @@ DAYS = 30  # calendar days in index.json, for the start page
 RECENT_MAX = 300  # nights in index.json: a project with many pushes has more than one a day
 MISSING = 30  # dates in latest.json
 FAILURES = 20  # failed tests of one job in latest.json
+CHANGED = 50  # changed tests of each kind in latest.json
+CHANGED_INDEX = 5  # the same in index.json
 NAME_LENGTH = 180  # of a file name, without the hash
 RETRIES = 7  # newest days with runs that can be left out, if a project cannot be made
 HASHED = re.compile(r"-[0-9a-f]{12}$")  # the end of a file name with a hash
@@ -54,6 +57,8 @@ PROBLEM = (
     "since_night",
     "since_date",
     "nights_in_state",
+    "logs_until",
+    "run_url",
 )
 
 
@@ -268,7 +273,9 @@ def _project(
         "last_good_date": str(good.date or good.started.date()) if good else None,
         "collected": collected,
         "missing_dates": missing[-MISSING:],
+        "changes": None,
     }
+    found_changes = None
     if found and found[-1].running:
         latest["running_night"] = _head(found[-1])
     if newest:
@@ -278,6 +285,12 @@ def _project(
             if "run" in job:
                 job["run_url"] = _url(project, job["run"])
                 job["run_file"] = f"runs/{job['run']}-{last[job['run']]['attempt']}.json"
+        push = project.night.event == "push"
+        found_changes = changes(project.repo, found, newest, last, push)
+        for listed_tests in (found_changes or {}).get("tests", {}).values():
+            for test in listed_tests:
+                test["file"] = f"tests/{history_file(test['name'], test.get('platform', ''))}"
+        latest["changes"] = shorten(found_changes, CHANGED)
     _save(root, f"{project.name}/latest.json", "latest", latest)
 
     problems = {
@@ -301,6 +314,7 @@ def _project(
         "running": latest["running_night"] is not None,
         "incomplete": incomplete,
         "problems": problems,
+        "changes": shorten(found_changes, CHANGED_INDEX),
         "last_good_night": latest["last_good_night"],
         "last_good_date": latest["last_good_date"],
         "collected": collected,
@@ -356,16 +370,12 @@ def _job_values(job: dict[str, Any], stored: nights.Run | None) -> dict[str, Any
     return values
 
 
-def _stored(entry: str, job: dict[str, Any], last: dict[int, nights.Run]) -> nights.Run | None:
-    jobs = last[job["run"]]["jobs"] if "run" in job else []
-    return next((stored for stored in jobs if stored["job"] == entry), None)
-
-
 def _night_row(night: nights.Night, last: dict[int, nights.Run]) -> dict[str, Any]:
     row = _head(night) | {
         "state": night.state or "running",
         "jobs": {
-            name: _job_values(job, _stored(name, job, last)) for name, job in night.jobs.items()
+            name: _job_values(job, nights.stored(name, job, last))
+            for name, job in night.jobs.items()
         },
     }
     lead = last[night.night]
@@ -381,16 +391,13 @@ def _latest_jobs(
     before = [night for night in found if not night.running and night.started <= newest.started]
     jobs = {}
     for name, job in newest.jobs.items():
-        stored = _stored(name, job, last)
+        stored = nights.stored(name, job, last)
         values = _job_values(job, stored)
         if values["state"] != nights.PASSED:
-            # The first night of the row of nights with this state.
-            for count, night in enumerate(reversed(before), 1):
-                if night.jobs.get(name, {}).get("state") != values["state"]:
-                    break
-                values["since_night"] = night.night
-                values["since_date"] = str(night.date or night.started.date())
-                values["nights_in_state"] = count
+            first, count = nights.row_of_state(before, name)
+            values["since_night"] = first.night
+            values["since_date"] = str(first.date or first.started.date())
+            values["nights_in_state"] = count
         if stored:
             values["failures"] = [
                 {k: row[k] for k in ("name", "platform", "state", "reason") if k in row}
@@ -410,7 +417,7 @@ def _tests(
     jobs = []  # of all nights: the night, the job, the stored job
     for night in found:
         for name, job in night.jobs.items():
-            if stored := _stored(name, job, last):
+            if stored := nights.stored(name, job, last):
                 jobs.append((night, name, job["run"], stored))
 
     history: dict[tuple[str, str], list[dict[str, Any]]] = {

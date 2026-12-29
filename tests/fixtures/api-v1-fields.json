@@ -49,6 +49,415 @@
 "index.projects.items": {
 "type": "object"
 },
+"index.projects.items.changes": {
+"required": true
+},
+"index.projects.items.changes|0": {
+"type": "object"
+},
+"index.projects.items.changes|0.base": {
+"required": true,
+"type": "object"
+},
+"index.projects.items.changes|0.base.commit": {
+"required": true,
+"type": "string"
+},
+"index.projects.items.changes|0.base.date": {
+"format": "date",
+"required": true,
+"type": "string"
+},
+"index.projects.items.changes|0.base.good": {
+"required": true,
+"type": "boolean"
+},
+"index.projects.items.changes|0.base.logs_until": {
+"format": "date",
+"required": true,
+"type": "string"
+},
+"index.projects.items.changes|0.base.night": {
+"required": true,
+"type": "integer"
+},
+"index.projects.items.changes|0.base.run_url": {
+"required": true,
+"type": "string"
+},
+"index.projects.items.changes|0.compare_url": {
+"required": true
+},
+"index.projects.items.changes|0.compare_url|0": {
+"type": "string"
+},
+"index.projects.items.changes|0.compare_url|1": {
+"type": "null"
+},
+"index.projects.items.changes|0.first_bad": {
+"required": true
+},
+"index.projects.items.changes|0.first_bad|0": {
+"type": "object"
+},
+"index.projects.items.changes|0.first_bad|0.commit": {
+"required": true,
+"type": "string"
+},
+"index.projects.items.changes|0.first_bad|0.date": {
+"format": "date",
+"required": true,
+"type": "string"
+},
+"index.projects.items.changes|0.first_bad|0.logs_until": {
+"format": "date",
+"required": true,
+"type": "string"
+},
+"index.projects.items.changes|0.first_bad|0.night": {
+"required": true,
+"type": "integer"
+},
+"index.projects.items.changes|0.first_bad|0.run_url": {
+"required": true,
+"type": "string"
+},
+"index.projects.items.changes|0.first_bad|1": {
+"type": "null"
+},
+"index.projects.items.changes|0.jobs": {
+"required": true,
+"type": "object"
+},
+"index.projects.items.changes|0.jobs.additionalProperties": {
+"type": "object"
+},
+"index.projects.items.changes|0.jobs.additionalProperties.build_run_s": {
+"required": false,
+"type": "number"
+},
+"index.projects.items.changes|0.jobs.additionalProperties.ci_s": {
+"required": false,
+"type": "integer"
+},
+"index.projects.items.changes|0.jobs.additionalProperties.compared": {
+"required": true,
+"type": "boolean"
+},
+"index.projects.items.changes|0.jobs.additionalProperties.depth": {
+"enum": [
+"configure",
+"build",
+"run"
+],
+"required": true
+},
+"index.projects.items.changes|0.jobs.additionalProperties.missing_unknown": {
+"required": false,
+"type": "boolean"
+},
+"index.projects.items.changes|0.jobs.additionalProperties.passed": {
+"required": false,
+"type": "integer"
+},
+"index.projects.items.changes|0.jobs.additionalProperties.state": {
+"enum": [
+"failed",
+"no-test-ran",
+"entry-does-not-fit",
+"no-report",
+"passed"
+],
+"required": true
+},
+"index.projects.items.changes|0.jobs.additionalProperties.was_build_run_s": {
+"required": false,
+"type": "number"
+},
+"index.projects.items.changes|0.jobs.additionalProperties.was_ci_s": {
+"required": false,
+"type": "integer"
+},
+"index.projects.items.changes|0.jobs.additionalProperties.was_depth": {
+"enum": [
+"configure",
+"build",
+"run"
+],
+"required": false
+},
+"index.projects.items.changes|0.jobs.additionalProperties.was_passed": {
+"required": false,
+"type": "integer"
+},
+"index.projects.items.changes|0.jobs.additionalProperties.was_state": {
+"enum": [
+"failed",
+"no-test-ran",
+"entry-does-not-fit",
+"no-report",
+"passed"
+],
+"required": false
+},
+"index.projects.items.changes|0.night_commits": {
+"required": true,
+"type": "array"
+},
+"index.projects.items.changes|0.night_commits.items": {
+"type": "object"
+},
+"index.projects.items.changes|0.night_commits.items.commit": {
+"required": true,
+"type": "string"
+},
+"index.projects.items.changes|0.night_commits.items.date": {
+"format": "date",
+"required": true,
+"type": "string"
+},
+"index.projects.items.changes|0.night_commits.items.night": {
+"required": true,
+"type": "integer"
+},
+"index.projects.items.changes|0.removed_jobs": {
+"required": true,
+"type": "array"
+},
+"index.projects.items.changes|0.removed_jobs.items": {
+"type": "string"
+},
+"index.projects.items.changes|0.same_commit": {
+"required": true
+},
+"index.projects.items.changes|0.same_commit_jobs": {
+"required": true,
+"type": "array"
+},
+"index.projects.items.changes|0.same_commit_jobs.items": {
+"type": "string"
+},
+"index.projects.items.changes|0.same_commit|0": {
+"type": "boolean"
+},
+"index.projects.items.changes|0.same_commit|1": {
+"type": "null"
+},
+"index.projects.items.changes|0.tests": {
+"required": true,
+"type": "object"
+},
+"index.projects.items.changes|0.tests.missing": {
+"required": true,
+"type": "object"
+},
+"index.projects.items.changes|0.tests.missing.count": {
+"required": true,
+"type": "integer"
+},
+"index.projects.items.changes|0.tests.missing.list": {
+"required": true,
+"type": "array"
+},
+"index.projects.items.changes|0.tests.missing.list.items": {
+"type": "object"
+},
+"index.projects.items.changes|0.tests.missing.list.items.file": {
+"required": true,
+"type": "string"
+},
+"index.projects.items.changes|0.tests.missing.list.items.job": {
+"required": true,
+"type": "string"
+},
+"index.projects.items.changes|0.tests.missing.list.items.last_date": {
+"format": "date",
+"required": false,
+"type": "string"
+},
+"index.projects.items.changes|0.tests.missing.list.items.name": {
+"required": true,
+"type": "string"
+},
+"index.projects.items.changes|0.tests.missing.list.items.platform": {
+"required": false,
+"type": "string"
+},
+"index.projects.items.changes|0.tests.missing.list.items.reason": {
+"required": false,
+"type": "string"
+},
+"index.projects.items.changes|0.tests.missing.list.items.state": {
+"enum": [
+"passed",
+"failed",
+"error",
+"blocked",
+"not run",
+"skipped",
+"unknown"
+],
+"required": false
+},
+"index.projects.items.changes|0.tests.new": {
+"required": true,
+"type": "object"
+},
+"index.projects.items.changes|0.tests.new.count": {
+"required": true,
+"type": "integer"
+},
+"index.projects.items.changes|0.tests.new.list": {
+"required": true,
+"type": "array"
+},
+"index.projects.items.changes|0.tests.new.list.items": {
+"type": "object"
+},
+"index.projects.items.changes|0.tests.new.list.items.file": {
+"required": true,
+"type": "string"
+},
+"index.projects.items.changes|0.tests.new.list.items.job": {
+"required": true,
+"type": "string"
+},
+"index.projects.items.changes|0.tests.new.list.items.last_date": {
+"format": "date",
+"required": false,
+"type": "string"
+},
+"index.projects.items.changes|0.tests.new.list.items.name": {
+"required": true,
+"type": "string"
+},
+"index.projects.items.changes|0.tests.new.list.items.platform": {
+"required": false,
+"type": "string"
+},
+"index.projects.items.changes|0.tests.new.list.items.reason": {
+"required": false,
+"type": "string"
+},
+"index.projects.items.changes|0.tests.new.list.items.state": {
+"enum": [
+"passed",
+"failed",
+"error",
+"blocked",
+"not run",
+"skipped",
+"unknown"
+],
+"required": false
+},
+"index.projects.items.changes|0.tests.newly_failed": {
+"required": true,
+"type": "object"
+},
+"index.projects.items.changes|0.tests.newly_failed.count": {
+"required": true,
+"type": "integer"
+},
+"index.projects.items.changes|0.tests.newly_failed.list": {
+"required": true,
+"type": "array"
+},
+"index.projects.items.changes|0.tests.newly_failed.list.items": {
+"type": "object"
+},
+"index.projects.items.changes|0.tests.newly_failed.list.items.file": {
+"required": true,
+"type": "string"
+},
+"index.projects.items.changes|0.tests.newly_failed.list.items.job": {
+"required": true,
+"type": "string"
+},
+"index.projects.items.changes|0.tests.newly_failed.list.items.last_date": {
+"format": "date",
+"required": false,
+"type": "string"
+},
+"index.projects.items.changes|0.tests.newly_failed.list.items.name": {
+"required": true,
+"type": "string"
+},
+"index.projects.items.changes|0.tests.newly_failed.list.items.platform": {
+"required": false,
+"type": "string"
+},
+"index.projects.items.changes|0.tests.newly_failed.list.items.reason": {
+"required": false,
+"type": "string"
+},
+"index.projects.items.changes|0.tests.newly_failed.list.items.state": {
+"enum": [
+"passed",
+"failed",
+"error",
+"blocked",
+"not run",
+"skipped",
+"unknown"
+],
+"required": false
+},
+"index.projects.items.changes|0.tests.repaired": {
+"required": true,
+"type": "object"
+},
+"index.projects.items.changes|0.tests.repaired.count": {
+"required": true,
+"type": "integer"
+},
+"index.projects.items.changes|0.tests.repaired.list": {
+"required": true,
+"type": "array"
+},
+"index.projects.items.changes|0.tests.repaired.list.items": {
+"type": "object"
+},
+"index.projects.items.changes|0.tests.repaired.list.items.file": {
+"required": true,
+"type": "string"
+},
+"index.projects.items.changes|0.tests.repaired.list.items.job": {
+"required": true,
+"type": "string"
+},
+"index.projects.items.changes|0.tests.repaired.list.items.last_date": {
+"format": "date",
+"required": false,
+"type": "string"
+},
+"index.projects.items.changes|0.tests.repaired.list.items.name": {
+"required": true,
+"type": "string"
+},
+"index.projects.items.changes|0.tests.repaired.list.items.platform": {
+"required": false,
+"type": "string"
+},
+"index.projects.items.changes|0.tests.repaired.list.items.reason": {
+"required": false,
+"type": "string"
+},
+"index.projects.items.changes|0.tests.repaired.list.items.state": {
+"enum": [
+"passed",
+"failed",
+"error",
+"blocked",
+"not run",
+"skipped",
+"unknown"
+],
+"required": false
+},
+"index.projects.items.changes|1": {
+"type": "null"
+},
 "index.projects.items.collected": {
 "required": true
 },
@@ -183,9 +592,18 @@
 "required": false,
 "type": "string"
 },
+"index.projects.items.problems.additionalProperties.logs_until": {
+"format": "date",
+"required": false,
+"type": "string"
+},
 "index.projects.items.problems.additionalProperties.nights_in_state": {
 "required": false,
 "type": "integer"
+},
+"index.projects.items.problems.additionalProperties.run_url": {
+"required": false,
+"type": "string"
 },
 "index.projects.items.problems.additionalProperties.since_date": {
 "format": "date",
@@ -320,6 +738,415 @@
 },
 "latest": {
 "type": "object"
+},
+"latest.changes": {
+"required": true
+},
+"latest.changes|0": {
+"type": "object"
+},
+"latest.changes|0.base": {
+"required": true,
+"type": "object"
+},
+"latest.changes|0.base.commit": {
+"required": true,
+"type": "string"
+},
+"latest.changes|0.base.date": {
+"format": "date",
+"required": true,
+"type": "string"
+},
+"latest.changes|0.base.good": {
+"required": true,
+"type": "boolean"
+},
+"latest.changes|0.base.logs_until": {
+"format": "date",
+"required": true,
+"type": "string"
+},
+"latest.changes|0.base.night": {
+"required": true,
+"type": "integer"
+},
+"latest.changes|0.base.run_url": {
+"required": true,
+"type": "string"
+},
+"latest.changes|0.compare_url": {
+"required": true
+},
+"latest.changes|0.compare_url|0": {
+"type": "string"
+},
+"latest.changes|0.compare_url|1": {
+"type": "null"
+},
+"latest.changes|0.first_bad": {
+"required": true
+},
+"latest.changes|0.first_bad|0": {
+"type": "object"
+},
+"latest.changes|0.first_bad|0.commit": {
+"required": true,
+"type": "string"
+},
+"latest.changes|0.first_bad|0.date": {
+"format": "date",
+"required": true,
+"type": "string"
+},
+"latest.changes|0.first_bad|0.logs_until": {
+"format": "date",
+"required": true,
+"type": "string"
+},
+"latest.changes|0.first_bad|0.night": {
+"required": true,
+"type": "integer"
+},
+"latest.changes|0.first_bad|0.run_url": {
+"required": true,
+"type": "string"
+},
+"latest.changes|0.first_bad|1": {
+"type": "null"
+},
+"latest.changes|0.jobs": {
+"required": true,
+"type": "object"
+},
+"latest.changes|0.jobs.additionalProperties": {
+"type": "object"
+},
+"latest.changes|0.jobs.additionalProperties.build_run_s": {
+"required": false,
+"type": "number"
+},
+"latest.changes|0.jobs.additionalProperties.ci_s": {
+"required": false,
+"type": "integer"
+},
+"latest.changes|0.jobs.additionalProperties.compared": {
+"required": true,
+"type": "boolean"
+},
+"latest.changes|0.jobs.additionalProperties.depth": {
+"enum": [
+"configure",
+"build",
+"run"
+],
+"required": true
+},
+"latest.changes|0.jobs.additionalProperties.missing_unknown": {
+"required": false,
+"type": "boolean"
+},
+"latest.changes|0.jobs.additionalProperties.passed": {
+"required": false,
+"type": "integer"
+},
+"latest.changes|0.jobs.additionalProperties.state": {
+"enum": [
+"failed",
+"no-test-ran",
+"entry-does-not-fit",
+"no-report",
+"passed"
+],
+"required": true
+},
+"latest.changes|0.jobs.additionalProperties.was_build_run_s": {
+"required": false,
+"type": "number"
+},
+"latest.changes|0.jobs.additionalProperties.was_ci_s": {
+"required": false,
+"type": "integer"
+},
+"latest.changes|0.jobs.additionalProperties.was_depth": {
+"enum": [
+"configure",
+"build",
+"run"
+],
+"required": false
+},
+"latest.changes|0.jobs.additionalProperties.was_passed": {
+"required": false,
+"type": "integer"
+},
+"latest.changes|0.jobs.additionalProperties.was_state": {
+"enum": [
+"failed",
+"no-test-ran",
+"entry-does-not-fit",
+"no-report",
+"passed"
+],
+"required": false
+},
+"latest.changes|0.night_commits": {
+"required": true,
+"type": "array"
+},
+"latest.changes|0.night_commits.items": {
+"type": "object"
+},
+"latest.changes|0.night_commits.items.commit": {
+"required": true,
+"type": "string"
+},
+"latest.changes|0.night_commits.items.date": {
+"format": "date",
+"required": true,
+"type": "string"
+},
+"latest.changes|0.night_commits.items.night": {
+"required": true,
+"type": "integer"
+},
+"latest.changes|0.removed_jobs": {
+"required": true,
+"type": "array"
+},
+"latest.changes|0.removed_jobs.items": {
+"type": "string"
+},
+"latest.changes|0.same_commit": {
+"required": true
+},
+"latest.changes|0.same_commit_jobs": {
+"required": true,
+"type": "array"
+},
+"latest.changes|0.same_commit_jobs.items": {
+"type": "string"
+},
+"latest.changes|0.same_commit|0": {
+"type": "boolean"
+},
+"latest.changes|0.same_commit|1": {
+"type": "null"
+},
+"latest.changes|0.tests": {
+"required": true,
+"type": "object"
+},
+"latest.changes|0.tests.missing": {
+"required": true,
+"type": "object"
+},
+"latest.changes|0.tests.missing.count": {
+"required": true,
+"type": "integer"
+},
+"latest.changes|0.tests.missing.list": {
+"required": true,
+"type": "array"
+},
+"latest.changes|0.tests.missing.list.items": {
+"type": "object"
+},
+"latest.changes|0.tests.missing.list.items.file": {
+"required": true,
+"type": "string"
+},
+"latest.changes|0.tests.missing.list.items.job": {
+"required": true,
+"type": "string"
+},
+"latest.changes|0.tests.missing.list.items.last_date": {
+"format": "date",
+"required": false,
+"type": "string"
+},
+"latest.changes|0.tests.missing.list.items.name": {
+"required": true,
+"type": "string"
+},
+"latest.changes|0.tests.missing.list.items.platform": {
+"required": false,
+"type": "string"
+},
+"latest.changes|0.tests.missing.list.items.reason": {
+"required": false,
+"type": "string"
+},
+"latest.changes|0.tests.missing.list.items.state": {
+"enum": [
+"passed",
+"failed",
+"error",
+"blocked",
+"not run",
+"skipped",
+"unknown"
+],
+"required": false
+},
+"latest.changes|0.tests.new": {
+"required": true,
+"type": "object"
+},
+"latest.changes|0.tests.new.count": {
+"required": true,
+"type": "integer"
+},
+"latest.changes|0.tests.new.list": {
+"required": true,
+"type": "array"
+},
+"latest.changes|0.tests.new.list.items": {
+"type": "object"
+},
+"latest.changes|0.tests.new.list.items.file": {
+"required": true,
+"type": "string"
+},
+"latest.changes|0.tests.new.list.items.job": {
+"required": true,
+"type": "string"
+},
+"latest.changes|0.tests.new.list.items.last_date": {
+"format": "date",
+"required": false,
+"type": "string"
+},
+"latest.changes|0.tests.new.list.items.name": {
+"required": true,
+"type": "string"
+},
+"latest.changes|0.tests.new.list.items.platform": {
+"required": false,
+"type": "string"
+},
+"latest.changes|0.tests.new.list.items.reason": {
+"required": false,
+"type": "string"
+},
+"latest.changes|0.tests.new.list.items.state": {
+"enum": [
+"passed",
+"failed",
+"error",
+"blocked",
+"not run",
+"skipped",
+"unknown"
+],
+"required": false
+},
+"latest.changes|0.tests.newly_failed": {
+"required": true,
+"type": "object"
+},
+"latest.changes|0.tests.newly_failed.count": {
+"required": true,
+"type": "integer"
+},
+"latest.changes|0.tests.newly_failed.list": {
+"required": true,
+"type": "array"
+},
+"latest.changes|0.tests.newly_failed.list.items": {
+"type": "object"
+},
+"latest.changes|0.tests.newly_failed.list.items.file": {
+"required": true,
+"type": "string"
+},
+"latest.changes|0.tests.newly_failed.list.items.job": {
+"required": true,
+"type": "string"
+},
+"latest.changes|0.tests.newly_failed.list.items.last_date": {
+"format": "date",
+"required": false,
+"type": "string"
+},
+"latest.changes|0.tests.newly_failed.list.items.name": {
+"required": true,
+"type": "string"
+},
+"latest.changes|0.tests.newly_failed.list.items.platform": {
+"required": false,
+"type": "string"
+},
+"latest.changes|0.tests.newly_failed.list.items.reason": {
+"required": false,
+"type": "string"
+},
+"latest.changes|0.tests.newly_failed.list.items.state": {
+"enum": [
+"passed",
+"failed",
+"error",
+"blocked",
+"not run",
+"skipped",
+"unknown"
+],
+"required": false
+},
+"latest.changes|0.tests.repaired": {
+"required": true,
+"type": "object"
+},
+"latest.changes|0.tests.repaired.count": {
+"required": true,
+"type": "integer"
+},
+"latest.changes|0.tests.repaired.list": {
+"required": true,
+"type": "array"
+},
+"latest.changes|0.tests.repaired.list.items": {
+"type": "object"
+},
+"latest.changes|0.tests.repaired.list.items.file": {
+"required": true,
+"type": "string"
+},
+"latest.changes|0.tests.repaired.list.items.job": {
+"required": true,
+"type": "string"
+},
+"latest.changes|0.tests.repaired.list.items.last_date": {
+"format": "date",
+"required": false,
+"type": "string"
+},
+"latest.changes|0.tests.repaired.list.items.name": {
+"required": true,
+"type": "string"
+},
+"latest.changes|0.tests.repaired.list.items.platform": {
+"required": false,
+"type": "string"
+},
+"latest.changes|0.tests.repaired.list.items.reason": {
+"required": false,
+"type": "string"
+},
+"latest.changes|0.tests.repaired.list.items.state": {
+"enum": [
+"passed",
+"failed",
+"error",
+"blocked",
+"not run",
+"skipped",
+"unknown"
+],
+"required": false
+},
+"latest.changes|1": {
+"type": "null"
 },
 "latest.collected": {
 "required": true

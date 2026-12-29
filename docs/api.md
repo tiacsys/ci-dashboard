@@ -63,6 +63,15 @@ The states and the dates of nights: [states.md](states.md).
 | `missing_dates` | Dates without a night. `latest.json` has the last 30, `index.json` those of the last 30 days. |
 | `recent` | `index.json`: the nights of the last 30 calendar days (at most 300) with `night`, `date`, `state` and `passed_by_depth`. |
 | `passed_by_depth`, `last_good_passed_by_depth` | `index.json`: the passed tests of the newest night and of the last good night, for each depth. A job in which no test ran counts 0. |
+| `changes` | `latest.json` and `index.json`: what differs from the last good night, see [states.md](states.md). `null` without a night before. |
+| `base` | In `changes`: the night that is compared with. `good` is `false` if it is only the night before. |
+| `first_bad` | In `changes`: the first night after `base` that is not good, or `null`. |
+| `same_commit`, `same_commit_jobs` | In `changes`: `true` if each job that did not pass had the commit of `base` when it first did not pass, and the names of the jobs for which this is so. `null` if nothing can be said. |
+| `night_commits`, `compare_url` | In `changes`: the commits of the nights from `base` on (at most the last 20), and all commits between the two on GitHub (`null` for the same commit). |
+| `removed_jobs` | In `changes`: jobs of the last 7 good nights that are no longer in `projects.yaml`. |
+| `tests` | In `changes`: `new`, `missing`, `newly_failed`, `repaired`, each with `count` and `list` (at most 50 in `latest.json`, 5 in `index.json`). `new`, `newly_failed` and a missing test that is still there have their `state`. `missing` looks back 7 good nights (pushes: also all of the last 7 days) and has `last_date`, the date on which the test was last there. |
+| `jobs` | In `changes`: for each job `state`, `depth`, `passed`, `ci_s` and `build_run_s` (build and run time of all tests) now, and `was_state`, `was_passed`, `was_ci_s`, `was_build_run_s` of `base`. `was_depth` only if the depth got lower. `compared` is `false` if a report is missing or not complete. `missing_unknown`: the job may have stopped early, so its missing tests are not listed. |
+| `run_url`, `logs_until` | Run of a job, or of `base` and `first_bad`, on GitHub, and the date until which GitHub keeps its logs. |
 | `event` | `index.json`: `schedule` (a night is a planned run) or `push` (each push to `main` counts as a night). |
 | `last_state`, `last_night`, `last_date` | `tests.json`: the result of a test in the last night that had it. This can be an old night: compare with `date` of `latest.json`. |
 | `problems` | `index.json`: the jobs that are not passed. |
