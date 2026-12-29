@@ -1,0 +1,70 @@
+# Stores the finished runs of the projects, with their tests, on the branch `data`.
+name: Collect
+
+on:
+  schedule: # every three hours; not at a full hour, when GitHub has much to do
+    - cron: "23 */3 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+# Only one collector at a time.
+concurrency:
+  group: collect
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    name: Collect
+    # A run of another branch must not write data.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+
+      - name: Get the branch data
+        run: |
+          git init --quiet data
+          cd data
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          found=$(git ls-remote --heads origin data)
+          if [ -n "$found" ]; then
+            git fetch --quiet --depth 1 origin data
+            git checkout --quiet -b data FETCH_HEAD
+          else
+            git checkout --quiet --orphan data
+          fi
+
+      - name: Collect the runs
+        # Less than the time of the job, so that the next step can push.
+        timeout-minutes: 20
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: uv run --locked --no-dev cidashboard collect --data data
+
+      # Also after a failure: the files that are there are complete.
+      - name: Push the new files
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: data
+        run: |
+          [ -d runs ] || exit 0
+          git add runs
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --quiet -m "Add runs"
+          gh auth setup-git
+          git push --quiet origin data
