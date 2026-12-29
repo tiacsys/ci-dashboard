@@ -12,6 +12,7 @@ from .check import check
 from .collect import collect
 from .github import GitHub, GitHubError
 from .localcopy import LocalCopy
+from .pulls import collect_pulls
 from .runs import repo_problem
 from .text import clean
 
@@ -83,8 +84,12 @@ def _collect(args: argparse.Namespace) -> int:
         today = datetime.datetime.now(datetime.UTC).date()
         since = today - datetime.timedelta(days=args.days)
     result = collect(entries, github, args.data, since)
+    if not result.limited:
+        collect_pulls(entries, github, args.data, since, result)
     for name, count in result.stored.items():
         print(f"{name}: {count} new runs")
+    for name, count in result.pulls.items():
+        print(f"{name}: {count} new checks of pull requests")
     for name, count in result.converted.items():
         print(f"{name}: {count} reports converted again")
     for warning in result.warnings:

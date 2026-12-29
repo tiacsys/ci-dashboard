@@ -66,12 +66,13 @@ jobs:
         run: |
           [ -d runs ] || exit 0
           git add runs
+          if [ -d pulls ]; then git add pulls; fi
           if [ -f collected.json ]; then git add collected.json; fi
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           message="Add runs"
-          if git diff --cached --quiet -- runs; then message="Note the time of the collection"; fi
+          if git diff --cached --quiet -- runs pulls; then message="Note the time of the collection"; fi
           git commit --quiet -m "$message"
           gh auth setup-git
           git push --quiet origin data

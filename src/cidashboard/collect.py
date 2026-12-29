@@ -39,6 +39,8 @@ class Result:
     errors: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
     converted: dict[str, int] = field(default_factory=dict)  # stored runs that got tests
+    pulls: dict[str, int] = field(default_factory=dict)  # new files of pull requests
+    limited: bool = False  # the request limit of GitHub is used up
 
 
 class _NotFinished(Exception):
@@ -59,6 +61,7 @@ def collect(projects: list[Project], github: GitHub, data: Path, since: datetime
                 _collected(data, project.name, start)
         except RateLimited as error:
             result.errors.append(f"{project.name}: {clean(error, 300)}. The next start continues")
+            result.limited = True
             break  # the other projects would fail too
         except GitHubError as error:
             result.errors.append(f"{project.name}: {clean(error, 300)}")

@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The checks of one pull request and commit, a file on the branch data",
+  "type": "object",
+  "required": ["format", "project", "pr", "title", "commit", "branch", "runs"],
+  "additionalProperties": false,
+  "properties": {
+    "format": {"const": 1},
+    "project": {"$ref": "#/$defs/name"},
+    "pr": {"type": "integer", "minimum": 1},
+    "title": {"$ref": "#/$defs/name"},
+    "commit": {"type": "string", "pattern": "^[0-9a-f]{8}$"},
+    "branch": {"$ref": "#/$defs/name"},
+    "fork": {"type": "integer", "minimum": 0},
+    "runs": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/run"}}
+  },
+  "$defs": {
+    "name": {"type": "string", "maxLength": 300},
+    "time": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"},
+    "run": {
+      "type": "object",
+      "required": ["workflow", "name", "run", "attempt", "conclusion", "created", "started", "jobs"],
+      "additionalProperties": false,
+      "properties": {
+        "workflow": {"$ref": "#/$defs/name"},
+        "name": {"$ref": "#/$defs/name"},
+        "run": {"type": "integer", "minimum": 1},
+        "attempt": {"type": "integer", "minimum": 1},
+        "conclusion": {"$ref": "#/$defs/name"},
+        "created": {"$ref": "#/$defs/time"},
+        "started": {"$ref": "#/$defs/time"},
+        "jobs": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/job"}}
+      }
+    },
+    "job": {
+      "type": "object",
+      "required": ["job", "conclusion", "ci_s"],
+      "additionalProperties": false,
+      "properties": {
+        "job": {"$ref": "#/$defs/name"},
+        "conclusion": {"$ref": "#/$defs/name"},
+        "copied": {"const": true},
+        "wait_s": {"type": "integer", "minimum": 0},
+        "ci_s": {"type": "integer", "minimum": 0},
+        "steps": {"type": "array", "items": {"$ref": "#/$defs/step"}}
+      }
+    },
+    "step": {
+      "type": "object",
+      "required": ["name", "conclusion"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"$ref": "#/$defs/name"},
+        "conclusion": {"$ref": "#/$defs/name"},
+        "start_s": {"type": "integer", "minimum": 0},
+        "duration_s": {"type": "integer", "minimum": 0}
+      }
+    }
+  }
+}

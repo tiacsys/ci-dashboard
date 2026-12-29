@@ -26,7 +26,7 @@ from typing import Any
 
 from . import reports
 from .github import GitHub, NotFound, TooLarge
-from .runs import all_items
+from .runs import PULL, all_items
 
 _JOBS = re.compile(r"/repos/(.+?)/actions/runs/(\d+)/attempts/(\d+)/jobs")
 _ARTIFACTS = re.compile(r"/repos/(.+?)/actions/runs/(\d+)/artifacts")
@@ -72,7 +72,9 @@ class LocalCopy:
         return self.folder / "zip" / f"{artifact}.zip"
 
     def get(self, path: str, **params: object) -> Any:
-        if (found := _RUNS.fullmatch(path)) and found[1] == self.repo:
+        # The copy has only runs of main.
+        found = _RUNS.fullmatch(path)
+        if found and found[1] == self.repo and params.get("event") != PULL:
             return self._runs(path, found[2], params)
         if (found := _JOBS.fullmatch(path)) and found[1] == self.repo:
             jobs = self._jobs(int(found[2]), int(found[3]))

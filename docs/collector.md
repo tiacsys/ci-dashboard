@@ -1,6 +1,7 @@
 # The collector
 
-The collector reads the finished runs of the projects and stores their times and tests.
+The collector reads the finished runs of the projects and stores their times and tests, and the times
+of the checks of their pull requests.
 It only reads the projects.
 
 ## Start it
@@ -15,7 +16,7 @@ The first import creates the branch:
 git clone https://github.com/tiacsys/ci-dashboard import
 git -C import switch --orphan data
 GH_TOKEN="$(gh auth token)" uv run cidashboard collect --data import
-git -C import add runs collected.json
+git -C import add runs pulls collected.json
 git -C import commit --signoff --message "Import runs"
 git -C import push origin data
 ```
@@ -29,7 +30,7 @@ GH_TOKEN="$(gh auth token)" uv run cidashboard collect --data data
 | Option | Content |
 |---|---|
 | `--data <folder>` | Where the files go. Necessary. |
-| `--days <number>` | How old a run can be. The default is 30. |
+| `--days <number>` | How old a run can be, also a run of a pull request. The default is 30. |
 | `--since <date>` | First day, for example `2026-01-31`. Instead of `--days`. |
 | `--copy <folder>` | A local copy of one repo, see [Import old runs](#import-old-runs). |
 
@@ -43,6 +44,8 @@ An import stores what is still there, once:
 ```sh
 GH_TOKEN="$(gh auth token)" uv run cidashboard collect --since 2026-01-01 --data data
 ```
+
+This also stores the checks of old pull requests.
 
 Old runs have less data: no `tests` if GitHub deleted the report, no `failed_step` and `test_step`
 if GitHub gives no steps.
@@ -58,7 +61,8 @@ So import before the first start of **Collect** that finds the branch.
 ## What it stores
 
 The collector stores runs of the workflows in `projects.yaml`, on `main` of the repo itself.
-It does not store runs of pull requests. It refuses a repo that is not public.
+The checks of pull requests have files of their own, see [Pull requests](#pull-requests).
+It refuses a repo that is not public.
 
 `collected.json` has, for each project, the time when the collector last read its list of runs.
 
@@ -106,6 +110,68 @@ A missing value has no field.
 - A job that never started has no `wait_s` and no `ci_s`. A copied job has no `wait_s`.
 - GitHub gives no steps for old runs. Then `failed_step`, `test_step` and `steps` are missing.
 - A step that was skipped has no times. Older files have no `steps`.
+
+## Pull requests
+
+If a project has `pull_requests` in `projects.yaml`, the collector stores how long the checks of each pull
+request took. One file for each pull request and commit: `pulls/<project>/<number>-<commit>.json`.
+A stored file never changes, also if somebody repeats a check later.
+
+Rules:
+
+- The test run is the newest run of `pull_requests.workflow` for the commit that passed.
+- The pull request is the one that was open for this branch when the test run started.
+- A run belongs to it if it has the same commit and branch, and GitHub created it less than 10 minutes before or
+  after the test run. Of each workflow, the newest one counts.
+- These runs do not count: skipped, cancelled, of a workflow in `ignore`, or created when the pull request
+  was closed.
+- The collector stores the file when all these runs have ended, at the earliest 10 minutes after the start of the
+  test run. Some of them can have failed.
+- Only jobs that had a runner count. Actions can add a report to a run as a job, also days later. It has no
+  runner. A job that ends before it starts, because clocks differ, has a run time of 0.
+- If a run was repeated, its last attempt counts, and its times start with this attempt.
+
+Some checks can never be stored. The answers of GitHub that say so:
+
+- A run did not end in 7 days.
+- No pull request has the commit.
+- No job had a runner.
+- GitHub does not have the jobs of a run any more.
+- The answer has an unexpected form.
+
+One such answer can be a fault of GitHub. So the collector tries again after one day, and stops after 3 tries. It does
+this only for a test run that is older than one day. `pulls/<project>/left-out.json` has these commits, with the
+reason, the number of tries and the time of the last one. To try again earlier, remove the entry.
+
+A request that fails for another reason, also "not found" for a list of runs or pull requests, says nothing
+about the commit. The next start tries again. After 5 failures in a row, the collector stops for this project.
+
+| Field | Content |
+|---|---|
+| `format`, `project` | As for a run. |
+| `pr`, `title` | Number, and title at the time of storage. The title is untrusted text. |
+| `commit`, `branch` | The first 8 characters of the commit, and the branch of the pull request. |
+| `fork` | Only for a pull request from a fork: the id of its repo on GitHub. |
+| `runs` | The runs, see below. The name of the author is not stored. |
+
+| Field of a run | Content |
+|---|---|
+| `workflow`, `name` | File name and name of the workflow. |
+| `run`, `attempt`, `conclusion` | Id, last attempt and its result. |
+| `created` | Creation of the first attempt. UTC. |
+| `started` | Start of the last attempt. UTC. |
+| `jobs` | All jobs that had a runner. |
+
+| Field of a job | Content |
+|---|---|
+| `job`, `conclusion` | Name on GitHub, and result. |
+| `wait_s` | Seconds from the start of the run to the start of the job. This includes waiting for other jobs. |
+| `ci_s` | Seconds from the start of the job to its end. |
+| `copied` | `true` if the job ran in an earlier attempt. Then there is no `wait_s`. |
+| `steps` | As for a run. |
+
+A start with nothing new needs 2 requests to GitHub for each project, and 1 more for each 100 test runs that passed.
+A new file needs about 6 requests.
 
 ## Tests
 

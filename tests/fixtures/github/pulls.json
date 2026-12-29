@@ -1,0 +1,3937 @@
+{
+ "/repos/tiacsys/bridle": {
+  "full_name": "tiacsys/bridle",
+  "private": false,
+  "visibility": "public"
+ },
+ "/repos/tiacsys/bridle/actions/workflows/qa-acceptance.yml/runs": {
+  "workflow_runs": [
+   {
+    "id": 52518754017,
+    "name": "QA Acceptance Test",
+    "path": ".github/workflows/qa-acceptance.yml",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "head_branch": "ci-skip-mcxl255-blobs",
+    "head_sha": "c62592b7f4f651b437adc37425da2645f59b6659",
+    "created_at": "2026-12-29T12:17:12Z",
+    "run_started_at": "2026-12-29T12:17:12Z",
+    "run_attempt": 1,
+    "head_repository": {
+     "full_name": "tiacsys/bridle"
+    }
+   },
+   {
+    "id": 46694559352,
+    "name": "QA Acceptance Test",
+    "path": ".github/workflows/qa-acceptance.yml",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "head_branch": "next",
+    "head_sha": "29a5a05aa192f893c8857b5967d08a6070ad83a1",
+    "created_at": "2026-12-01T16:43:05Z",
+    "run_started_at": "2026-12-01T17:43:25Z",
+    "run_attempt": 2,
+    "head_repository": {
+     "full_name": "tiacsys/bridle"
+    }
+   },
+   {
+    "id": 25888182916,
+    "name": "QA Acceptance Test",
+    "path": ".github/workflows/qa-acceptance.yml",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "head_branch": "next",
+    "head_sha": "6b631c14e819816e858993f8357b511fa9325415",
+    "created_at": "2026-05-14T22:01:08Z",
+    "run_started_at": "2026-05-14T22:01:08Z",
+    "run_attempt": 1,
+    "head_repository": {
+     "full_name": "tiacsys/bridle"
+    }
+   }
+  ]
+ },
+ "/repos/tiacsys/bridle/actions/runs": {
+  "workflow_runs": [
+   {
+    "id": 52518754017,
+    "name": "QA Acceptance Test",
+    "path": ".github/workflows/qa-acceptance.yml",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "head_branch": "ci-skip-mcxl255-blobs",
+    "head_sha": "c62592b7f4f651b437adc37425da2645f59b6659",
+    "created_at": "2026-12-29T12:17:12Z",
+    "run_started_at": "2026-12-29T12:17:12Z",
+    "run_attempt": 1,
+    "head_repository": {
+     "full_name": "tiacsys/bridle"
+    }
+   },
+   {
+    "id": 52518754059,
+    "name": "QA License Check",
+    "path": ".github/workflows/qa-licenses.yml",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "head_branch": "ci-skip-mcxl255-blobs",
+    "head_sha": "c62592b7f4f651b437adc37425da2645f59b6659",
+    "created_at": "2026-12-29T12:17:12Z",
+    "run_started_at": "2026-12-29T12:17:12Z",
+    "run_attempt": 1,
+    "head_repository": {
+     "full_name": "tiacsys/bridle"
+    }
+   },
+   {
+    "id": 52518754074,
+    "name": "QA Compliance Check",
+    "path": ".github/workflows/qa-compliance.yml",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "head_branch": "ci-skip-mcxl255-blobs",
+    "head_sha": "c62592b7f4f651b437adc37425da2645f59b6659",
+    "created_at": "2026-12-29T12:17:12Z",
+    "run_started_at": "2026-12-29T12:17:12Z",
+    "run_attempt": 1,
+    "head_repository": {
+     "full_name": "tiacsys/bridle"
+    }
+   },
+   {
+    "id": 52518679195,
+    "name": "QA License Check",
+    "path": ".github/workflows/qa-licenses.yml",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "skipped",
+    "head_branch": "ci-skip-mcxl255-blobs",
+    "head_sha": "c62592b7f4f651b437adc37425da2645f59b6659",
+    "created_at": "2026-12-29T12:16:46Z",
+    "run_started_at": "2026-12-29T12:16:46Z",
+    "run_attempt": 1,
+    "head_repository": {
+     "full_name": "tiacsys/bridle"
+    }
+   },
+   {
+    "id": 52518679174,
+    "name": "QA Acceptance Test",
+    "path": ".github/workflows/qa-acceptance.yml",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "skipped",
+    "head_branch": "ci-skip-mcxl255-blobs",
+    "head_sha": "c62592b7f4f651b437adc37425da2645f59b6659",
+    "created_at": "2026-12-29T12:16:46Z",
+    "run_started_at": "2026-12-29T12:16:46Z",
+    "run_attempt": 1,
+    "head_repository": {
+     "full_name": "tiacsys/bridle"
+    }
+   },
+   {
+    "id": 52518679173,
+    "name": "QA Compliance Check",
+    "path": ".github/workflows/qa-compliance.yml",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "skipped",
+    "head_branch": "ci-skip-mcxl255-blobs",
+    "head_sha": "c62592b7f4f651b437adc37425da2645f59b6659",
+    "created_at": "2026-12-29T12:16:46Z",
+    "run_started_at": "2026-12-29T12:16:46Z",
+    "run_attempt": 1,
+    "head_repository": {
+     "full_name": "tiacsys/bridle"
+    }
+   },
+   {
+    "id": 46742250662,
+    "name": "Documentation Remove",
+    "path": ".github/workflows/doc-remove.yml",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "head_branch": "next",
+    "head_sha": "29a5a05aa192f893c8857b5967d08a6070ad83a1",
+    "created_at": "2026-12-01T20:50:43Z",
+    "run_started_at": "2026-12-01T20:50:43Z",
+    "run_attempt": 1,
+    "head_repository": {
+     "full_name": "tiacsys/bridle"
+    }
+   },
+   {
+    "id": 46694559279,
+    "name": "Documentation Build",
+    "path": ".github/workflows/doc-build.yml",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "head_branch": "next",
+    "head_sha": "29a5a05aa192f893c8857b5967d08a6070ad83a1",
+    "created_at": "2026-12-01T16:43:05Z",
+    "run_started_at": "2026-12-01T16:43:05Z",
+    "run_attempt": 1,
+    "head_repository": {
+     "full_name": "tiacsys/bridle"
+    }
+   },
+   {
+    "id": 46694559539,
+    "name": "QA License Check",
+    "path": ".github/workflows/qa-licenses.yml",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "head_branch": "next",
+    "head_sha": "29a5a05aa192f893c8857b5967d08a6070ad83a1",
+    "created_at": "2026-12-01T16:43:05Z",
+    "run_started_at": "2026-12-01T16:43:05Z",
+    "run_attempt": 1,
+    "head_repository": {
+     "full_name": "tiacsys/bridle"
+    }
+   },
+   {
+    "id": 46694559397,
+    "name": "QA Compliance Check",
+    "path": ".github/workflows/qa-compliance.yml",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "head_branch": "next",
+    "head_sha": "29a5a05aa192f893c8857b5967d08a6070ad83a1",
+    "created_at": "2026-12-01T16:43:05Z",
+    "run_started_at": "2026-12-01T16:43:05Z",
+    "run_attempt": 1,
+    "head_repository": {
+     "full_name": "tiacsys/bridle"
+    }
+   },
+   {
+    "id": 46694559246,
+    "name": "QA Manifest Check and Labeler",
+    "path": ".github/workflows/qa-manifest.yml",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "head_branch": "next",
+    "head_sha": "29a5a05aa192f893c8857b5967d08a6070ad83a1",
+    "created_at": "2026-12-01T16:43:05Z",
+    "run_started_at": "2026-12-01T16:43:05Z",
+    "run_attempt": 1,
+    "head_repository": {
+     "full_name": "tiacsys/bridle"
+    }
+   },
+   {
+    "id": 46694559352,
+    "name": "QA Acceptance Test",
+    "path": ".github/workflows/qa-acceptance.yml",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "head_branch": "next",
+    "head_sha": "29a5a05aa192f893c8857b5967d08a6070ad83a1",
+    "created_at": "2026-12-01T16:43:05Z",
+    "run_started_at": "2026-12-01T17:43:25Z",
+    "run_attempt": 2,
+    "head_repository": {
+     "full_name": "tiacsys/bridle"
+    }
+   },
+   {
+    "id": 25894063753,
+    "name": "Documentation Remove",
+    "path": ".github/workflows/doc-remove.yml",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "head_branch": "next",
+    "head_sha": "6b631c14e819816e858993f8357b511fa9325415",
+    "created_at": "2026-05-15T00:49:25Z",
+    "run_started_at": "2026-05-15T00:49:25Z",
+    "run_attempt": 1,
+    "head_repository": {
+     "full_name": "tiacsys/bridle"
+    }
+   },
+   {
+    "id": 25888182883,
+    "name": "QA Compliance Check",
+    "path": ".github/workflows/qa-compliance.yml",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "head_branch": "next",
+    "head_sha": "6b631c14e819816e858993f8357b511fa9325415",
+    "created_at": "2026-05-14T22:01:08Z",
+    "run_started_at": "2026-05-14T22:01:08Z",
+    "run_attempt": 1,
+    "head_repository": {
+     "full_name": "tiacsys/bridle"
+    }
+   },
+   {
+    "id": 25888182916,
+    "name": "QA Acceptance Test",
+    "path": ".github/workflows/qa-acceptance.yml",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "head_branch": "next",
+    "head_sha": "6b631c14e819816e858993f8357b511fa9325415",
+    "created_at": "2026-05-14T22:01:08Z",
+    "run_started_at": "2026-05-14T22:01:08Z",
+    "run_attempt": 1,
+    "head_repository": {
+     "full_name": "tiacsys/bridle"
+    }
+   },
+   {
+    "id": 25888182898,
+    "name": "QA License Check",
+    "path": ".github/workflows/qa-licenses.yml",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "head_branch": "next",
+    "head_sha": "6b631c14e819816e858993f8357b511fa9325415",
+    "created_at": "2026-05-14T22:01:08Z",
+    "run_started_at": "2026-05-14T22:01:08Z",
+    "run_attempt": 1,
+    "head_repository": {
+     "full_name": "tiacsys/bridle"
+    }
+   },
+   {
+    "id": 25888182885,
+    "name": "Documentation Build",
+    "path": ".github/workflows/doc-build.yml",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "head_branch": "next",
+    "head_sha": "6b631c14e819816e858993f8357b511fa9325415",
+    "created_at": "2026-05-14T22:01:08Z",
+    "run_started_at": "2026-05-14T22:01:08Z",
+    "run_attempt": 1,
+    "head_repository": {
+     "full_name": "tiacsys/bridle"
+    }
+   }
+  ]
+ },
+ "/repos/tiacsys/bridle/actions/runs/52518754017/attempts/1/jobs": {
+  "jobs": [
+   {
+    "name": "Run integration tests for shields",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-29T12:17:13Z",
+    "started_at": "2026-12-29T12:28:33Z",
+    "completed_at": "2026-12-29T12:52:33Z",
+    "runner_id": 1,
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:28:35Z",
+      "completed_at": "2026-12-29T12:28:38Z"
+     },
+     {
+      "name": "Initialize containers",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:28:38Z",
+      "completed_at": "2026-12-29T12:28:44Z"
+     },
+     {
+      "name": "Apply container owner mismatch workaround",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:28:44Z",
+      "completed_at": "2026-12-29T12:28:45Z"
+     },
+     {
+      "name": "Apply container HTTP/2 framing layer workaround",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:28:45Z",
+      "completed_at": "2026-12-29T12:28:46Z"
+     },
+     {
+      "name": "Update GitHub PATH for west",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:28:46Z",
+      "completed_at": "2026-12-29T12:28:46Z"
+     },
+     {
+      "name": "Clean working directory",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:28:46Z",
+      "completed_at": "2026-12-29T12:28:48Z"
+     },
+     {
+      "name": "Checkout the code",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:28:48Z",
+      "completed_at": "2026-12-29T12:28:54Z"
+     },
+     {
+      "name": "Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:28:54Z",
+      "completed_at": "2026-12-29T12:29:32Z"
+     },
+     {
+      "name": "Create and enter Python 3.12 virtual environment",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:29:32Z",
+      "completed_at": "2026-12-29T12:29:33Z"
+     },
+     {
+      "name": "Setup Zephyr SDK",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:29:33Z",
+      "completed_at": "2026-12-29T12:29:54Z"
+     },
+     {
+      "name": "Install base dependencies",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:29:54Z",
+      "completed_at": "2026-12-29T12:29:55Z"
+     },
+     {
+      "name": "West init and update",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:29:55Z",
+      "completed_at": "2026-12-29T12:33:47Z"
+     },
+     {
+      "name": "Install build and test dependencies",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:33:47Z",
+      "completed_at": "2026-12-29T12:33:59Z"
+     },
+     {
+      "name": "Build integration tests for shields and snippets",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:33:59Z",
+      "completed_at": "2026-12-29T12:51:45Z"
+     },
+     {
+      "name": "Upload integration test logging",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:51:45Z",
+      "completed_at": "2026-12-29T12:51:49Z"
+     },
+     {
+      "name": "Upload integration test results",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:51:49Z",
+      "completed_at": "2026-12-29T12:51:52Z"
+     },
+     {
+      "name": "Upload full twister report",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:51:52Z",
+      "completed_at": "2026-12-29T12:51:55Z"
+     },
+     {
+      "name": "Post Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:51:55Z",
+      "completed_at": "2026-12-29T12:51:57Z"
+     },
+     {
+      "name": "Post Checkout the code",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:51:57Z",
+      "completed_at": "2026-12-29T12:51:58Z"
+     },
+     {
+      "name": "Post Clean working directory",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:51:58Z",
+      "completed_at": "2026-12-29T12:52:16Z"
+     },
+     {
+      "name": "Stop containers",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:52:16Z",
+      "completed_at": "2026-12-29T12:52:28Z"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:52:28Z",
+      "completed_at": "2026-12-29T12:52:28Z"
+     }
+    ]
+   }
+  ]
+ },
+ "/repos/tiacsys/bridle/actions/runs/52518754059/attempts/1/jobs": {
+  "jobs": [
+   {
+    "name": "Run scancode for licenses",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-29T12:17:13Z",
+    "started_at": "2026-12-29T12:17:15Z",
+    "completed_at": "2026-12-29T12:18:49Z",
+    "runner_id": 1,
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:17:16Z",
+      "completed_at": "2026-12-29T12:17:17Z"
+     },
+     {
+      "name": "Build zephyrproject-rtos/action_scancode@v4",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:17:17Z",
+      "completed_at": "2026-12-29T12:18:04Z"
+     },
+     {
+      "name": "Checkout the code",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:18:04Z",
+      "completed_at": "2026-12-29T12:18:08Z"
+     },
+     {
+      "name": "Scan the code",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:18:08Z",
+      "completed_at": "2026-12-29T12:18:45Z"
+     },
+     {
+      "name": "Upload results",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:18:45Z",
+      "completed_at": "2026-12-29T12:18:46Z"
+     },
+     {
+      "name": "Verify results",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:18:46Z",
+      "completed_at": "2026-12-29T12:18:46Z"
+     },
+     {
+      "name": "Post Checkout the code",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:18:46Z",
+      "completed_at": "2026-12-29T12:18:47Z"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:18:47Z",
+      "completed_at": "2026-12-29T12:18:47Z"
+     }
+    ]
+   }
+  ]
+ },
+ "/repos/tiacsys/bridle/actions/runs/52518754074/attempts/1/jobs": {
+  "jobs": [
+   {
+    "name": "Run compliance checks on patch series (PR)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-29T12:17:13Z",
+    "started_at": "2026-12-29T12:17:14Z",
+    "completed_at": "2026-12-29T12:21:37Z",
+    "runner_id": 1,
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:17:15Z",
+      "completed_at": "2026-12-29T12:17:16Z"
+     },
+     {
+      "name": "Apply container HTTP/2 framing layer workaround",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:17:16Z",
+      "completed_at": "2026-12-29T12:17:16Z"
+     },
+     {
+      "name": "Update GitHub PATH for west",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:17:16Z",
+      "completed_at": "2026-12-29T12:17:16Z"
+     },
+     {
+      "name": "Checkout the code",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:17:16Z",
+      "completed_at": "2026-12-29T12:17:20Z"
+     },
+     {
+      "name": "Ensure linear history in PR",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:17:20Z",
+      "completed_at": "2026-12-29T12:17:20Z"
+     },
+     {
+      "name": "Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:17:20Z",
+      "completed_at": "2026-12-29T12:17:22Z"
+     },
+     {
+      "name": "Create and enter Python 3.12 virtual environment",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:17:22Z",
+      "completed_at": "2026-12-29T12:17:22Z"
+     },
+     {
+      "name": "Install base dependencies",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:17:22Z",
+      "completed_at": "2026-12-29T12:17:23Z"
+     },
+     {
+      "name": "West init and update",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:17:23Z",
+      "completed_at": "2026-12-29T12:21:13Z"
+     },
+     {
+      "name": "Install compliance dependencies",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:21:13Z",
+      "completed_at": "2026-12-29T12:21:15Z"
+     },
+     {
+      "name": "Run compliance tests",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:21:15Z",
+      "completed_at": "2026-12-29T12:21:29Z"
+     },
+     {
+      "name": "Upload compliance tests results",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:21:29Z",
+      "completed_at": "2026-12-29T12:21:30Z"
+     },
+     {
+      "name": "Convert compliance test reports to annotations",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:21:30Z",
+      "completed_at": "2026-12-29T12:21:31Z"
+     },
+     {
+      "name": "Check warnings",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:21:31Z",
+      "completed_at": "2026-12-29T12:21:31Z"
+     },
+     {
+      "name": "Post Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:21:31Z",
+      "completed_at": "2026-12-29T12:21:35Z"
+     },
+     {
+      "name": "Post Checkout the code",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:21:35Z",
+      "completed_at": "2026-12-29T12:21:35Z"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T12:21:35Z",
+      "completed_at": "2026-12-29T12:21:35Z"
+     }
+    ]
+   }
+  ]
+ },
+ "/repos/tiacsys/bridle/actions/runs/46742250662/attempts/1/jobs": {
+  "jobs": [
+   {
+    "name": "Remove preview documentation for PRs",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-01T20:50:44Z",
+    "started_at": "2026-12-01T20:50:46Z",
+    "completed_at": "2026-12-01T20:50:50Z",
+    "runner_id": 1,
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-01T20:50:46Z",
+      "completed_at": "2026-12-01T20:50:47Z"
+     },
+     {
+      "name": "Create documentation removing monitor",
+      "conclusion": "success",
+      "started_at": "2026-12-01T20:50:47Z",
+      "completed_at": "2026-12-01T20:50:47Z"
+     },
+     {
+      "name": "Upload artifact",
+      "conclusion": "success",
+      "started_at": "2026-12-01T20:50:47Z",
+      "completed_at": "2026-12-01T20:50:48Z"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success",
+      "started_at": "2026-12-01T20:50:48Z",
+      "completed_at": "2026-12-01T20:50:48Z"
+     }
+    ]
+   }
+  ]
+ },
+ "/repos/tiacsys/bridle/actions/runs/46694559279/attempts/1/jobs": {
+  "jobs": [
+   {
+    "name": "Build and upload documentation to artifacts",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-01T16:43:06Z",
+    "started_at": "2026-12-01T16:43:07Z",
+    "completed_at": "2026-12-01T17:11:26Z",
+    "runner_id": 1,
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:43:09Z",
+      "completed_at": "2026-12-01T16:43:12Z"
+     },
+     {
+      "name": "Initialize containers",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:43:12Z",
+      "completed_at": "2026-12-01T16:43:19Z"
+     },
+     {
+      "name": "Apply container owner mismatch workaround",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:43:19Z",
+      "completed_at": "2026-12-01T16:43:20Z"
+     },
+     {
+      "name": "Apply container HTTP/2 framing layer workaround",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:43:20Z",
+      "completed_at": "2026-12-01T16:43:21Z"
+     },
+     {
+      "name": "Update GitHub PATH for west",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:43:21Z",
+      "completed_at": "2026-12-01T16:43:22Z"
+     },
+     {
+      "name": "Clean working directory",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:43:22Z",
+      "completed_at": "2026-12-01T16:43:24Z"
+     },
+     {
+      "name": "Checkout the code",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:43:24Z",
+      "completed_at": "2026-12-01T16:43:34Z"
+     },
+     {
+      "name": "Install system packages",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:43:34Z",
+      "completed_at": "2026-12-01T16:44:13Z"
+     },
+     {
+      "name": "Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:44:13Z",
+      "completed_at": "2026-12-01T16:44:56Z"
+     },
+     {
+      "name": "Create and enter Python 3.12 virtual environment",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:44:56Z",
+      "completed_at": "2026-12-01T16:44:56Z"
+     },
+     {
+      "name": "Setup Zephyr SDK",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:44:56Z",
+      "completed_at": "2026-12-01T16:45:13Z"
+     },
+     {
+      "name": "Install base dependencies",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:45:13Z",
+      "completed_at": "2026-12-01T16:45:30Z"
+     },
+     {
+      "name": "West init and update",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:45:30Z",
+      "completed_at": "2026-12-01T16:49:48Z"
+     },
+     {
+      "name": "Install documentation dependencies",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:49:48Z",
+      "completed_at": "2026-12-01T16:50:14Z"
+     },
+     {
+      "name": "Install and vendor copies of JS libs within within docs sources",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:50:14Z",
+      "completed_at": "2026-12-01T16:50:40Z"
+     },
+     {
+      "name": "Build documentation",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:50:40Z",
+      "completed_at": "2026-12-01T17:07:40Z"
+     },
+     {
+      "name": "API documentation coverage",
+      "conclusion": "success",
+      "started_at": "2026-12-01T17:07:40Z",
+      "completed_at": "2026-12-01T17:08:39Z"
+     },
+     {
+      "name": "Compress documentation",
+      "conclusion": "success",
+      "started_at": "2026-12-01T17:08:39Z",
+      "completed_at": "2026-12-01T17:09:23Z"
+     },
+     {
+      "name": "Archive documentation",
+      "conclusion": "success",
+      "started_at": "2026-12-01T17:09:23Z",
+      "completed_at": "2026-12-01T17:10:09Z"
+     },
+     {
+      "name": "Clean documentation before uploads",
+      "conclusion": "success",
+      "started_at": "2026-12-01T17:10:09Z",
+      "completed_at": "2026-12-01T17:10:12Z"
+     },
+     {
+      "name": "Upload API coverage report",
+      "conclusion": "success",
+      "started_at": "2026-12-01T17:10:12Z",
+      "completed_at": "2026-12-01T17:10:18Z"
+     },
+     {
+      "name": "Upload API documentation",
+      "conclusion": "success",
+      "started_at": "2026-12-01T17:10:18Z",
+      "completed_at": "2026-12-01T17:10:25Z"
+     },
+     {
+      "name": "Upload archived documentation",
+      "conclusion": "success",
+      "started_at": "2026-12-01T17:10:25Z",
+      "completed_at": "2026-12-01T17:10:48Z"
+     },
+     {
+      "name": "Post Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-01T17:10:48Z",
+      "completed_at": "2026-12-01T17:10:50Z"
+     },
+     {
+      "name": "Post Checkout the code",
+      "conclusion": "success",
+      "started_at": "2026-12-01T17:10:50Z",
+      "completed_at": "2026-12-01T17:10:52Z"
+     },
+     {
+      "name": "Post Clean working directory",
+      "conclusion": "success",
+      "started_at": "2026-12-01T17:10:52Z",
+      "completed_at": "2026-12-01T17:11:05Z"
+     },
+     {
+      "name": "Stop containers",
+      "conclusion": "success",
+      "started_at": "2026-12-01T17:11:05Z",
+      "completed_at": "2026-12-01T17:11:22Z"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success",
+      "started_at": "2026-12-01T17:11:22Z",
+      "completed_at": "2026-12-01T17:11:22Z"
+     }
+    ]
+   }
+  ]
+ },
+ "/repos/tiacsys/bridle/actions/runs/46694559539/attempts/1/jobs": {
+  "jobs": [
+   {
+    "name": "Run scancode for licenses",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-01T16:43:06Z",
+    "started_at": "2026-12-01T16:43:08Z",
+    "completed_at": "2026-12-01T16:44:19Z",
+    "runner_id": 1,
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:43:09Z",
+      "completed_at": "2026-12-01T16:43:12Z"
+     },
+     {
+      "name": "Build zephyrproject-rtos/action_scancode@v4",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:43:12Z",
+      "completed_at": "2026-12-01T16:43:40Z"
+     },
+     {
+      "name": "Checkout the code",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:43:40Z",
+      "completed_at": "2026-12-01T16:43:46Z"
+     },
+     {
+      "name": "Scan the code",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:43:46Z",
+      "completed_at": "2026-12-01T16:44:15Z"
+     },
+     {
+      "name": "Upload results",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:44:15Z",
+      "completed_at": "2026-12-01T16:44:16Z"
+     },
+     {
+      "name": "Verify results",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:44:16Z",
+      "completed_at": "2026-12-01T16:44:16Z"
+     },
+     {
+      "name": "Post Checkout the code",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:44:16Z",
+      "completed_at": "2026-12-01T16:44:16Z"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:44:16Z",
+      "completed_at": "2026-12-01T16:44:16Z"
+     }
+    ]
+   }
+  ]
+ },
+ "/repos/tiacsys/bridle/actions/runs/46694559397/attempts/1/jobs": {
+  "jobs": [
+   {
+    "name": "Run compliance checks on patch series (PR)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-01T16:43:06Z",
+    "started_at": "2026-12-01T16:43:08Z",
+    "completed_at": "2026-12-01T16:48:25Z",
+    "runner_id": 1,
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:43:09Z",
+      "completed_at": "2026-12-01T16:43:10Z"
+     },
+     {
+      "name": "Apply container HTTP/2 framing layer workaround",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:43:10Z",
+      "completed_at": "2026-12-01T16:43:10Z"
+     },
+     {
+      "name": "Update GitHub PATH for west",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:43:10Z",
+      "completed_at": "2026-12-01T16:43:10Z"
+     },
+     {
+      "name": "Checkout the code",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:43:10Z",
+      "completed_at": "2026-12-01T16:43:17Z"
+     },
+     {
+      "name": "Ensure linear history in PR",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:43:17Z",
+      "completed_at": "2026-12-01T16:43:18Z"
+     },
+     {
+      "name": "Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:43:18Z",
+      "completed_at": "2026-12-01T16:43:23Z"
+     },
+     {
+      "name": "Create and enter Python 3.12 virtual environment",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:43:23Z",
+      "completed_at": "2026-12-01T16:43:23Z"
+     },
+     {
+      "name": "Install base dependencies",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:43:23Z",
+      "completed_at": "2026-12-01T16:43:23Z"
+     },
+     {
+      "name": "West init and update",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:43:23Z",
+      "completed_at": "2026-12-01T16:47:59Z"
+     },
+     {
+      "name": "Install compliance dependencies",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:47:59Z",
+      "completed_at": "2026-12-01T16:48:00Z"
+     },
+     {
+      "name": "Run compliance tests",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:48:00Z",
+      "completed_at": "2026-12-01T16:48:17Z"
+     },
+     {
+      "name": "Upload compliance tests results",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:48:17Z",
+      "completed_at": "2026-12-01T16:48:18Z"
+     },
+     {
+      "name": "Convert compliance test reports to annotations",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:48:18Z",
+      "completed_at": "2026-12-01T16:48:20Z"
+     },
+     {
+      "name": "Check warnings",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:48:20Z",
+      "completed_at": "2026-12-01T16:48:20Z"
+     },
+     {
+      "name": "Post Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:48:20Z",
+      "completed_at": "2026-12-01T16:48:20Z"
+     },
+     {
+      "name": "Post Checkout the code",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:48:20Z",
+      "completed_at": "2026-12-01T16:48:20Z"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:48:21Z",
+      "completed_at": "2026-12-01T16:48:21Z"
+     }
+    ]
+   }
+  ]
+ },
+ "/repos/tiacsys/bridle/actions/runs/46694559246/attempts/1/jobs": {
+  "jobs": [
+   {
+    "name": "Run manifest checks points to patch series (PR)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-01T16:43:06Z",
+    "started_at": "2026-12-01T16:43:08Z",
+    "completed_at": "2026-12-01T16:48:37Z",
+    "runner_id": 1,
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:43:09Z",
+      "completed_at": "2026-12-01T16:43:12Z"
+     },
+     {
+      "name": "Checkout the code",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:43:12Z",
+      "completed_at": "2026-12-01T16:43:20Z"
+     },
+     {
+      "name": "West init and update",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:43:20Z",
+      "completed_at": "2026-12-01T16:45:52Z"
+     },
+     {
+      "name": "Run manifest check",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:45:52Z",
+      "completed_at": "2026-12-01T16:48:34Z"
+     },
+     {
+      "name": "Post Checkout the code",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:48:34Z",
+      "completed_at": "2026-12-01T16:48:34Z"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success",
+      "started_at": "2026-12-01T16:48:34Z",
+      "completed_at": "2026-12-01T16:48:34Z"
+     }
+    ]
+   },
+   {
+    "name": "compliance-report (bridle)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-01T16:48:20Z",
+    "started_at": "2026-12-01T16:48:20Z",
+    "completed_at": "2026-12-01T16:48:20Z",
+    "runner_id": null,
+    "steps": []
+   }
+  ]
+ },
+ "/repos/tiacsys/bridle/actions/runs/46694559352/attempts/2/jobs": {
+  "jobs": [
+   {
+    "name": "Run integration tests for shields",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-01T17:43:29Z",
+    "started_at": "2026-12-01T17:51:15Z",
+    "completed_at": "2026-12-01T18:15:04Z",
+    "runner_id": 1,
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-01T17:51:17Z",
+      "completed_at": "2026-12-01T17:51:20Z"
+     },
+     {
+      "name": "Initialize containers",
+      "conclusion": "success",
+      "started_at": "2026-12-01T17:51:20Z",
+      "completed_at": "2026-12-01T17:51:27Z"
+     },
+     {
+      "name": "Apply container owner mismatch workaround",
+      "conclusion": "success",
+      "started_at": "2026-12-01T17:51:27Z",
+      "completed_at": "2026-12-01T17:51:27Z"
+     },
+     {
+      "name": "Apply container HTTP/2 framing layer workaround",
+      "conclusion": "success",
+      "started_at": "2026-12-01T17:51:27Z",
+      "completed_at": "2026-12-01T17:51:28Z"
+     },
+     {
+      "name": "Update GitHub PATH for west",
+      "conclusion": "success",
+      "started_at": "2026-12-01T17:51:28Z",
+      "completed_at": "2026-12-01T17:51:29Z"
+     },
+     {
+      "name": "Clean working directory",
+      "conclusion": "success",
+      "started_at": "2026-12-01T17:51:29Z",
+      "completed_at": "2026-12-01T17:51:30Z"
+     },
+     {
+      "name": "Checkout the code",
+      "conclusion": "success",
+      "started_at": "2026-12-01T17:51:30Z",
+      "completed_at": "2026-12-01T17:51:38Z"
+     },
+     {
+      "name": "Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-01T17:51:38Z",
+      "completed_at": "2026-12-01T17:52:08Z"
+     },
+     {
+      "name": "Create and enter Python 3.12 virtual environment",
+      "conclusion": "success",
+      "started_at": "2026-12-01T17:52:08Z",
+      "completed_at": "2026-12-01T17:52:09Z"
+     },
+     {
+      "name": "Setup Zephyr SDK",
+      "conclusion": "success",
+      "started_at": "2026-12-01T17:52:09Z",
+      "completed_at": "2026-12-01T17:52:22Z"
+     },
+     {
+      "name": "Install base dependencies",
+      "conclusion": "success",
+      "started_at": "2026-12-01T17:52:22Z",
+      "completed_at": "2026-12-01T17:52:23Z"
+     },
+     {
+      "name": "West init and update",
+      "conclusion": "success",
+      "started_at": "2026-12-01T17:52:23Z",
+      "completed_at": "2026-12-01T17:56:10Z"
+     },
+     {
+      "name": "Install build and test dependencies",
+      "conclusion": "success",
+      "started_at": "2026-12-01T17:56:10Z",
+      "completed_at": "2026-12-01T17:56:22Z"
+     },
+     {
+      "name": "Build integration tests for shields and snippets",
+      "conclusion": "success",
+      "started_at": "2026-12-01T17:56:22Z",
+      "completed_at": "2026-12-01T18:14:15Z"
+     },
+     {
+      "name": "Upload integration test logging",
+      "conclusion": "success",
+      "started_at": "2026-12-01T18:14:15Z",
+      "completed_at": "2026-12-01T18:14:19Z"
+     },
+     {
+      "name": "Upload integration test results",
+      "conclusion": "success",
+      "started_at": "2026-12-01T18:14:19Z",
+      "completed_at": "2026-12-01T18:14:22Z"
+     },
+     {
+      "name": "Post Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-01T18:14:22Z",
+      "completed_at": "2026-12-01T18:14:24Z"
+     },
+     {
+      "name": "Post Checkout the code",
+      "conclusion": "success",
+      "started_at": "2026-12-01T18:14:24Z",
+      "completed_at": "2026-12-01T18:14:25Z"
+     },
+     {
+      "name": "Post Clean working directory",
+      "conclusion": "success",
+      "started_at": "2026-12-01T18:14:25Z",
+      "completed_at": "2026-12-01T18:14:48Z"
+     },
+     {
+      "name": "Stop containers",
+      "conclusion": "success",
+      "started_at": "2026-12-01T18:14:48Z",
+      "completed_at": "2026-12-01T18:15:00Z"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success",
+      "started_at": "2026-12-01T18:15:00Z",
+      "completed_at": "2026-12-01T18:15:00Z"
+     }
+    ]
+   }
+  ]
+ },
+ "/repos/tiacsys/bridle/actions/runs/25894063753/attempts/1/jobs": {
+  "jobs": [
+   {
+    "name": "Remove preview documentation for PRs",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-05-15T00:49:26Z",
+    "started_at": "2026-05-15T00:49:27Z",
+    "completed_at": "2026-05-15T00:49:30Z",
+    "runner_id": 1,
+    "steps": []
+   }
+  ]
+ },
+ "/repos/tiacsys/bridle/actions/runs/25888182883/attempts/1/jobs": {
+  "jobs": [
+   {
+    "name": "Run compliance checks on patch series (PR)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-05-14T22:01:09Z",
+    "started_at": "2026-05-14T22:01:11Z",
+    "completed_at": "2026-05-14T22:06:32Z",
+    "runner_id": 1,
+    "steps": []
+   }
+  ]
+ },
+ "/repos/tiacsys/bridle/actions/runs/25888182916/attempts/1/jobs": {
+  "jobs": [
+   {
+    "name": "Run integration tests for shields",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-05-14T22:01:09Z",
+    "started_at": "2026-05-14T22:01:10Z",
+    "completed_at": "2026-05-14T22:24:07Z",
+    "runner_id": 1,
+    "steps": []
+   }
+  ]
+ },
+ "/repos/tiacsys/bridle/actions/runs/25888182898/attempts/1/jobs": {
+  "jobs": [
+   {
+    "name": "Run scancode for licenses",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-05-14T22:01:09Z",
+    "started_at": "2026-05-14T22:01:12Z",
+    "completed_at": "2026-05-14T22:03:00Z",
+    "runner_id": 1,
+    "steps": []
+   }
+  ]
+ },
+ "/repos/tiacsys/bridle/actions/runs/25888182885/attempts/1/jobs": {
+  "jobs": [
+   {
+    "name": "Build and upload documentation to artifacts",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-05-14T22:01:09Z",
+    "started_at": "2026-05-14T22:01:10Z",
+    "completed_at": "2026-05-14T22:25:41Z",
+    "runner_id": 1,
+    "steps": []
+   },
+   {
+    "name": "compliance-report (bridle)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-05-14T22:06:29Z",
+    "started_at": "2026-05-14T22:06:29Z",
+    "completed_at": "2026-05-14T22:06:29Z",
+    "runner_id": null,
+    "steps": []
+   },
+   {
+    "name": "twister-report (acceptance)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-05-14T22:23:26Z",
+    "started_at": "2026-05-14T22:23:26Z",
+    "completed_at": "2026-05-14T22:23:26Z",
+    "runner_id": null,
+    "steps": []
+   },
+   {
+    "name": "twister-report (acceptance)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-05-15T03:28:36Z",
+    "started_at": "2026-05-15T03:28:36Z",
+    "completed_at": "2026-05-15T03:28:36Z",
+    "runner_id": null,
+    "steps": []
+   },
+   {
+    "name": "twister-report (samples)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-05-15T03:36:08Z",
+    "started_at": "2026-05-15T03:36:08Z",
+    "completed_at": "2026-05-15T03:36:08Z",
+    "runner_id": null,
+    "steps": []
+   },
+   {
+    "name": "twister-report (magpie_f777ni)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-05-15T05:24:01Z",
+    "started_at": "2026-05-15T05:24:01Z",
+    "completed_at": "2026-05-15T05:24:01Z",
+    "runner_id": null,
+    "steps": []
+   },
+   {
+    "name": "twister-report (samples)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-05-15T05:57:55Z",
+    "started_at": "2026-05-15T05:57:55Z",
+    "completed_at": "2026-05-15T05:57:55Z",
+    "runner_id": null,
+    "steps": []
+   },
+   {
+    "name": "twister-report (tests)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-05-15T06:34:36Z",
+    "started_at": "2026-05-15T06:34:36Z",
+    "completed_at": "2026-05-15T06:34:36Z",
+    "runner_id": null,
+    "steps": []
+   },
+   {
+    "name": "twister-report (acceptance)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-05-16T03:26:21Z",
+    "started_at": "2026-05-16T03:26:21Z",
+    "completed_at": "2026-05-16T03:26:21Z",
+    "runner_id": null,
+    "steps": []
+   },
+   {
+    "name": "twister-report (tests)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-05-16T04:01:00Z",
+    "started_at": "2026-05-16T04:01:00Z",
+    "completed_at": "2026-05-16T04:01:00Z",
+    "runner_id": null,
+    "steps": []
+   },
+   {
+    "name": "twister-report (samples)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-05-16T04:08:10Z",
+    "started_at": "2026-05-16T04:08:10Z",
+    "completed_at": "2026-05-16T04:08:10Z",
+    "runner_id": null,
+    "steps": []
+   },
+   {
+    "name": "twister-report (magpie_f777ni)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-05-16T05:48:40Z",
+    "started_at": "2026-05-16T05:48:40Z",
+    "completed_at": "2026-05-16T05:48:40Z",
+    "runner_id": null,
+    "steps": []
+   },
+   {
+    "name": "twister-report (samples)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-05-16T06:24:42Z",
+    "started_at": "2026-05-16T06:24:42Z",
+    "completed_at": "2026-05-16T06:24:42Z",
+    "runner_id": null,
+    "steps": []
+   },
+   {
+    "name": "twister-report (acceptance)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-05-17T03:27:53Z",
+    "started_at": "2026-05-17T03:27:53Z",
+    "completed_at": "2026-05-17T03:27:53Z",
+    "runner_id": null,
+    "steps": []
+   },
+   {
+    "name": "twister-report (magpie_f777ni)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-05-17T05:14:25Z",
+    "started_at": "2026-05-17T05:14:25Z",
+    "completed_at": "2026-05-17T05:14:25Z",
+    "runner_id": null,
+    "steps": []
+   },
+   {
+    "name": "twister-report (samples)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-05-17T05:44:10Z",
+    "started_at": "2026-05-17T05:44:10Z",
+    "completed_at": "2026-05-17T05:44:10Z",
+    "runner_id": null,
+    "steps": []
+   },
+   {
+    "name": "twister-report (tests)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-05-17T06:20:22Z",
+    "started_at": "2026-05-17T06:20:22Z",
+    "completed_at": "2026-05-17T06:20:22Z",
+    "runner_id": null,
+    "steps": []
+   },
+   {
+    "name": "twister-report (samples)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-05-17T06:27:48Z",
+    "started_at": "2026-05-17T06:27:48Z",
+    "completed_at": "2026-05-17T06:27:48Z",
+    "runner_id": null,
+    "steps": []
+   },
+   {
+    "name": "twister-report (acceptance)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-05-18T03:29:55Z",
+    "started_at": "2026-05-18T03:29:55Z",
+    "completed_at": "2026-05-18T03:29:55Z",
+    "runner_id": null,
+    "steps": []
+   },
+   {
+    "name": "twister-report (samples)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-05-18T03:37:24Z",
+    "started_at": "2026-05-18T03:37:24Z",
+    "completed_at": "2026-05-18T03:37:24Z",
+    "runner_id": null,
+    "steps": []
+   },
+   {
+    "name": "twister-report (tests)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-05-18T04:11:54Z",
+    "started_at": "2026-05-18T04:11:54Z",
+    "completed_at": "2026-05-18T04:11:54Z",
+    "runner_id": null,
+    "steps": []
+   },
+   {
+    "name": "twister-report (magpie_f777ni)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-05-18T05:13:50Z",
+    "started_at": "2026-05-18T05:13:50Z",
+    "completed_at": "2026-05-18T05:13:50Z",
+    "runner_id": null,
+    "steps": []
+   },
+   {
+    "name": "twister-report (samples)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-05-18T06:27:24Z",
+    "started_at": "2026-05-18T06:27:24Z",
+    "completed_at": "2026-05-18T06:27:24Z",
+    "runner_id": null,
+    "steps": []
+   },
+   {
+    "name": "twister-report (acceptance)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-05-19T03:29:31Z",
+    "started_at": "2026-05-19T03:29:31Z",
+    "completed_at": "2026-05-19T03:29:31Z",
+    "runner_id": null,
+    "steps": []
+   },
+   {
+    "name": "twister-report (samples)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-05-19T03:37:42Z",
+    "started_at": "2026-05-19T03:37:42Z",
+    "completed_at": "2026-05-19T03:37:42Z",
+    "runner_id": null,
+    "steps": []
+   },
+   {
+    "name": "twister-report (samples)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-05-19T05:52:56Z",
+    "started_at": "2026-05-19T05:52:56Z",
+    "completed_at": "2026-05-19T05:52:56Z",
+    "runner_id": null,
+    "steps": []
+   },
+   {
+    "name": "twister-report (magpie_f777ni)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-05-19T05:53:59Z",
+    "started_at": "2026-05-19T05:53:59Z",
+    "completed_at": "2026-05-19T05:53:59Z",
+    "runner_id": null,
+    "steps": []
+   },
+   {
+    "name": "twister-report (tests)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-05-19T06:29:51Z",
+    "started_at": "2026-05-19T06:29:51Z",
+    "completed_at": "2026-05-19T06:29:51Z",
+    "runner_id": null,
+    "steps": []
+   },
+   {
+    "name": "twister-report (acceptance)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-05-20T03:28:39Z",
+    "started_at": "2026-05-20T03:28:39Z",
+    "completed_at": "2026-05-20T03:28:39Z",
+    "runner_id": null,
+    "steps": []
+   },
+   {
+    "name": "twister-report (samples)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-05-20T05:43:58Z",
+    "started_at": "2026-05-20T05:43:58Z",
+    "completed_at": "2026-05-20T05:43:58Z",
+    "runner_id": null,
+    "steps": []
+   },
+   {
+    "name": "twister-report (magpie_f777ni)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-05-20T05:53:06Z",
+    "started_at": "2026-05-20T05:53:06Z",
+    "completed_at": "2026-05-20T05:53:06Z",
+    "runner_id": null,
+    "steps": []
+   },
+   {
+    "name": "twister-report (tests)",
+    "status": "completed",
+    "conclusion": "failure",
+    "created_at": "2026-05-20T06:20:34Z",
+    "started_at": "2026-05-20T06:20:34Z",
+    "completed_at": "2026-05-20T06:20:34Z",
+    "runner_id": null,
+    "steps": []
+   },
+   {
+    "name": "twister-report (samples)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-05-20T06:28:00Z",
+    "started_at": "2026-05-20T06:28:00Z",
+    "completed_at": "2026-05-20T06:28:00Z",
+    "runner_id": null,
+    "steps": []
+   },
+   {
+    "name": "twister-report (acceptance)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-05-21T03:29:03Z",
+    "started_at": "2026-05-21T03:29:03Z",
+    "completed_at": "2026-05-21T03:29:03Z",
+    "runner_id": null,
+    "steps": []
+   },
+   {
+    "name": "twister-report (samples)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-05-21T03:36:15Z",
+    "started_at": "2026-05-21T03:36:15Z",
+    "completed_at": "2026-05-21T03:36:15Z",
+    "runner_id": null,
+    "steps": []
+   },
+   {
+    "name": "twister-report (magpie_f777ni)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-05-21T05:50:59Z",
+    "started_at": "2026-05-21T05:50:59Z",
+    "completed_at": "2026-05-21T05:50:59Z",
+    "runner_id": null,
+    "steps": []
+   },
+   {
+    "name": "twister-report (samples)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-05-21T05:53:02Z",
+    "started_at": "2026-05-21T05:53:02Z",
+    "completed_at": "2026-05-21T05:53:02Z",
+    "runner_id": null,
+    "steps": []
+   },
+   {
+    "name": "twister-report (tests)",
+    "status": "completed",
+    "conclusion": "failure",
+    "created_at": "2026-05-21T06:29:09Z",
+    "started_at": "2026-05-21T06:29:09Z",
+    "completed_at": "2026-05-21T06:29:09Z",
+    "runner_id": null,
+    "steps": []
+   }
+  ]
+ },
+ "/repos/tiacsys/bridle/pulls": [
+  {
+   "number": 684,
+   "title": "ci: skip the MCXL255 libraries of hal_nxp",
+   "created_at": "2026-12-29T12:03:53Z",
+   "closed_at": null,
+   "head": {
+    "ref": "ci-skip-mcxl255-blobs",
+    "sha": "c62592b7f4f651b437adc37425da2645f59b6659",
+    "label": "tiacsys:ci-skip-mcxl255-blobs"
+   }
+  },
+  {
+   "number": 581,
+   "title": "ci: github: doc: using HW_FEATURES_TURBO_MODE in every build",
+   "created_at": "2026-12-04T18:12:22Z",
+   "closed_at": "2026-12-08T20:02:17Z",
+   "head": {
+    "ref": "next",
+    "sha": "4fb3b94c7867efbd7da862afb675d9ba55796ff0",
+    "label": "tiacsys:next"
+   }
+  },
+  {
+   "number": 579,
+   "title": "Switch back to Zephyr main",
+   "created_at": "2026-12-01T15:55:59Z",
+   "closed_at": "2026-12-01T20:50:39Z",
+   "head": {
+    "ref": "next",
+    "sha": "29a5a05aa192f893c8857b5967d08a6070ad83a1",
+    "label": "tiacsys:next"
+   }
+  },
+  {
+   "number": 575,
+   "title": "Ready for 4.5.0",
+   "created_at": "2026-11-29T12:46:47Z",
+   "closed_at": "2026-11-29T21:24:48Z",
+   "head": {
+    "ref": "next",
+    "sha": "9f6ac848f104a456ca4478e66d405f0514c27383",
+    "label": "tiacsys:next"
+   }
+  },
+  {
+   "number": 466,
+   "title": "Bridle used Raspberry Pi Pico based boards: convert to HWMv2 board extension",
+   "created_at": "2026-05-19T13:20:26Z",
+   "closed_at": "2026-05-21T16:43:42Z",
+   "head": {
+    "ref": "next",
+    "sha": "6fa141ee13c770f399e24c0e858ed5427908eb7c",
+    "label": "tiacsys:next"
+   }
+  },
+  {
+   "number": 465,
+   "title": "Bridle used Atmel based boards: convert to HWMv2 board extension",
+   "created_at": "2026-05-14T08:07:38Z",
+   "closed_at": "2026-05-15T00:49:22Z",
+   "head": {
+    "ref": "next",
+    "sha": "6b631c14e819816e858993f8357b511fa9325415",
+    "label": "tiacsys:next"
+   }
+  },
+  {
+   "number": 464,
+   "title": "Bridle used NXP boards: convert to HWMv2 board extension",
+   "created_at": "2026-05-11T15:35:37Z",
+   "closed_at": "2026-05-11T21:02:29Z",
+   "head": {
+    "ref": "next",
+    "sha": "a5b04b383a9becbd87ab2637fcfde4e53e340d8e",
+    "label": "tiacsys:next"
+   }
+  }
+ ],
+ "/repos/zephyrproject-rtos/west": {
+  "full_name": "zephyrproject-rtos/west",
+  "private": false,
+  "visibility": "public"
+ },
+ "/repos/zephyrproject-rtos/west/actions/workflows/test.yml/runs": {
+  "workflow_runs": [
+   {
+    "id": 52535593080,
+    "name": "Python Test",
+    "path": ".github/workflows/test.yml",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "head_branch": "westcommand-type",
+    "head_sha": "e87440ea0c21251d3536a73644293b2b4cfd22de",
+    "created_at": "2026-12-29T13:56:05Z",
+    "run_started_at": "2026-12-29T13:56:05Z",
+    "run_attempt": 1,
+    "head_repository": {
+     "full_name": "somebody/west",
+     "id": 1
+    }
+   }
+  ]
+ },
+ "/repos/zephyrproject-rtos/west/actions/runs": {
+  "workflow_runs": [
+   {
+    "id": 52535593180,
+    "name": "Python Package",
+    "path": ".github/workflows/package.yml",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "head_branch": "westcommand-type",
+    "head_sha": "e87440ea0c21251d3536a73644293b2b4cfd22de",
+    "created_at": "2026-12-29T13:56:06Z",
+    "run_started_at": "2026-12-29T13:56:06Z",
+    "run_attempt": 1,
+    "head_repository": {
+     "full_name": "somebody/west",
+     "id": 1
+    }
+   },
+   {
+    "id": 52535593023,
+    "name": "Dependency Review",
+    "path": ".github/workflows/dependency-review.yml",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "head_branch": "westcommand-type",
+    "head_sha": "e87440ea0c21251d3536a73644293b2b4cfd22de",
+    "created_at": "2026-12-29T13:56:05Z",
+    "run_started_at": "2026-12-29T13:56:05Z",
+    "run_attempt": 1,
+    "head_repository": {
+     "full_name": "somebody/west",
+     "id": 1
+    }
+   },
+   {
+    "id": 52535592983,
+    "name": "Commit Checks",
+    "path": ".github/workflows/commit.yml",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "head_branch": "westcommand-type",
+    "head_sha": "e87440ea0c21251d3536a73644293b2b4cfd22de",
+    "created_at": "2026-12-29T13:56:05Z",
+    "run_started_at": "2026-12-29T13:56:05Z",
+    "run_attempt": 1,
+    "head_repository": {
+     "full_name": "somebody/west",
+     "id": 1
+    }
+   },
+   {
+    "id": 52535593048,
+    "name": "Build documentation",
+    "path": ".github/workflows/docs.yml",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "head_branch": "westcommand-type",
+    "head_sha": "e87440ea0c21251d3536a73644293b2b4cfd22de",
+    "created_at": "2026-12-29T13:56:05Z",
+    "run_started_at": "2026-12-29T13:56:05Z",
+    "run_attempt": 1,
+    "head_repository": {
+     "full_name": "somebody/west",
+     "id": 1
+    }
+   },
+   {
+    "id": 52535593005,
+    "name": "CodeQL",
+    "path": ".github/workflows/codeql.yml",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "head_branch": "westcommand-type",
+    "head_sha": "e87440ea0c21251d3536a73644293b2b4cfd22de",
+    "created_at": "2026-12-29T13:56:05Z",
+    "run_started_at": "2026-12-29T13:56:05Z",
+    "run_attempt": 1,
+    "head_repository": {
+     "full_name": "somebody/west",
+     "id": 1
+    }
+   },
+   {
+    "id": 52535593080,
+    "name": "Python Test",
+    "path": ".github/workflows/test.yml",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "head_branch": "westcommand-type",
+    "head_sha": "e87440ea0c21251d3536a73644293b2b4cfd22de",
+    "created_at": "2026-12-29T13:56:05Z",
+    "run_started_at": "2026-12-29T13:56:05Z",
+    "run_attempt": 1,
+    "head_repository": {
+     "full_name": "somebody/west",
+     "id": 1
+    }
+   }
+  ]
+ },
+ "/repos/zephyrproject-rtos/west/actions/runs/52535593180/attempts/1/jobs": {
+  "jobs": [
+   {
+    "name": "Python Package",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-29T13:56:06Z",
+    "started_at": "2026-12-29T13:56:19Z",
+    "completed_at": "2026-12-29T13:56:30Z",
+    "runner_id": 1,
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:20Z",
+      "completed_at": "2026-12-29T13:56:22Z"
+     },
+     {
+      "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:22Z",
+      "completed_at": "2026-12-29T13:56:23Z"
+     },
+     {
+      "name": "Set up Python",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:23Z",
+      "completed_at": "2026-12-29T13:56:23Z"
+     },
+     {
+      "name": "Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:23Z",
+      "completed_at": "2026-12-29T13:56:25Z"
+     },
+     {
+      "name": "Build a binary wheel and a source tarball",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:25Z",
+      "completed_at": "2026-12-29T13:56:27Z"
+     },
+     {
+      "name": "Store the distribution packages",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:27Z",
+      "completed_at": "2026-12-29T13:56:28Z"
+     },
+     {
+      "name": "Post Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:28Z",
+      "completed_at": "2026-12-29T13:56:28Z"
+     },
+     {
+      "name": "Post Set up Python",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:28Z",
+      "completed_at": "2026-12-29T13:56:28Z"
+     },
+     {
+      "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:28Z",
+      "completed_at": "2026-12-29T13:56:28Z"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:28Z",
+      "completed_at": "2026-12-29T13:56:29Z"
+     }
+    ]
+   }
+  ]
+ },
+ "/repos/zephyrproject-rtos/west/actions/runs/52535593023/attempts/1/jobs": {
+  "jobs": [
+   {
+    "name": "Review Dependencies",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-29T13:56:06Z",
+    "started_at": "2026-12-29T13:56:11Z",
+    "completed_at": "2026-12-29T13:56:17Z",
+    "runner_id": 1,
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:12Z",
+      "completed_at": "2026-12-29T13:56:13Z"
+     },
+     {
+      "name": "Checkout Repository",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:13Z",
+      "completed_at": "2026-12-29T13:56:14Z"
+     },
+     {
+      "name": "Dependency Review",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:14Z",
+      "completed_at": "2026-12-29T13:56:14Z"
+     },
+     {
+      "name": "Post Checkout Repository",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:14Z",
+      "completed_at": "2026-12-29T13:56:14Z"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:14Z",
+      "completed_at": "2026-12-29T13:56:14Z"
+     }
+    ]
+   }
+  ]
+ },
+ "/repos/zephyrproject-rtos/west/actions/runs/52535592983/attempts/1/jobs": {
+  "jobs": [
+   {
+    "name": "Check DCO sign-off",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-29T13:56:06Z",
+    "started_at": "2026-12-29T13:56:13Z",
+    "completed_at": "2026-12-29T13:56:22Z",
+    "runner_id": 1,
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:14Z",
+      "completed_at": "2026-12-29T13:56:16Z"
+     },
+     {
+      "name": "Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:16Z",
+      "completed_at": "2026-12-29T13:56:18Z"
+     },
+     {
+      "name": "Check commit sign-off",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:18Z",
+      "completed_at": "2026-12-29T13:56:19Z"
+     },
+     {
+      "name": "Post Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:19Z",
+      "completed_at": "2026-12-29T13:56:19Z"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:19Z",
+      "completed_at": "2026-12-29T13:56:19Z"
+     }
+    ]
+   }
+  ]
+ },
+ "/repos/zephyrproject-rtos/west/actions/runs/52535593048/attempts/1/jobs": {
+  "jobs": [
+   {
+    "name": "Run tasks",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-29T13:56:06Z",
+    "started_at": "2026-12-29T13:56:12Z",
+    "completed_at": "2026-12-29T13:56:31Z",
+    "runner_id": 1,
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:13Z",
+      "completed_at": "2026-12-29T13:56:14Z"
+     },
+     {
+      "name": "Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:14Z",
+      "completed_at": "2026-12-29T13:56:15Z"
+     },
+     {
+      "name": "Set up Python",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:15Z",
+      "completed_at": "2026-12-29T13:56:16Z"
+     },
+     {
+      "name": "Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:16Z",
+      "completed_at": "2026-12-29T13:56:18Z"
+     },
+     {
+      "name": "Install dependencies",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:18Z",
+      "completed_at": "2026-12-29T13:56:19Z"
+     },
+     {
+      "name": "Build documentation",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:19Z",
+      "completed_at": "2026-12-29T13:56:25Z"
+     },
+     {
+      "name": "Upload artifacts",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:25Z",
+      "completed_at": "2026-12-29T13:56:27Z"
+     },
+     {
+      "name": "Record the pull request number",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:27Z",
+      "completed_at": "2026-12-29T13:56:27Z"
+     },
+     {
+      "name": "Upload the pull request number",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:27Z",
+      "completed_at": "2026-12-29T13:56:28Z"
+     },
+     {
+      "name": "Post Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:28Z",
+      "completed_at": "2026-12-29T13:56:28Z"
+     },
+     {
+      "name": "Post Set up Python",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:28Z",
+      "completed_at": "2026-12-29T13:56:28Z"
+     },
+     {
+      "name": "Post Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:28Z",
+      "completed_at": "2026-12-29T13:56:29Z"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:29Z",
+      "completed_at": "2026-12-29T13:56:29Z"
+     }
+    ]
+   }
+  ]
+ },
+ "/repos/zephyrproject-rtos/west/actions/runs/52535593005/attempts/1/jobs": {
+  "jobs": [
+   {
+    "name": "Analyze (actions)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-29T13:56:06Z",
+    "started_at": "2026-12-29T13:56:09Z",
+    "completed_at": "2026-12-29T13:56:46Z",
+    "runner_id": 1,
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:10Z",
+      "completed_at": "2026-12-29T13:56:11Z"
+     },
+     {
+      "name": "Checkout repository",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:11Z",
+      "completed_at": "2026-12-29T13:56:12Z"
+     },
+     {
+      "name": "Initialize CodeQL",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:12Z",
+      "completed_at": "2026-12-29T13:56:24Z"
+     },
+     {
+      "name": "Perform CodeQL Analysis",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:24Z",
+      "completed_at": "2026-12-29T13:56:43Z"
+     },
+     {
+      "name": "Post Perform CodeQL Analysis",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:43Z",
+      "completed_at": "2026-12-29T13:56:43Z"
+     },
+     {
+      "name": "Post Initialize CodeQL",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:43Z",
+      "completed_at": "2026-12-29T13:56:43Z"
+     },
+     {
+      "name": "Post Checkout repository",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:43Z",
+      "completed_at": "2026-12-29T13:56:44Z"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:44Z",
+      "completed_at": "2026-12-29T13:56:44Z"
+     }
+    ]
+   },
+   {
+    "name": "Analyze (python)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-29T13:56:06Z",
+    "started_at": "2026-12-29T13:56:08Z",
+    "completed_at": "2026-12-29T13:56:50Z",
+    "runner_id": 1,
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:09Z",
+      "completed_at": "2026-12-29T13:56:10Z"
+     },
+     {
+      "name": "Checkout repository",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:10Z",
+      "completed_at": "2026-12-29T13:56:11Z"
+     },
+     {
+      "name": "Initialize CodeQL",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:11Z",
+      "completed_at": "2026-12-29T13:56:21Z"
+     },
+     {
+      "name": "Perform CodeQL Analysis",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:21Z",
+      "completed_at": "2026-12-29T13:56:47Z"
+     },
+     {
+      "name": "Post Perform CodeQL Analysis",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:47Z",
+      "completed_at": "2026-12-29T13:56:47Z"
+     },
+     {
+      "name": "Post Initialize CodeQL",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:47Z",
+      "completed_at": "2026-12-29T13:56:48Z"
+     },
+     {
+      "name": "Post Checkout repository",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:48Z",
+      "completed_at": "2026-12-29T13:56:48Z"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:48Z",
+      "completed_at": "2026-12-29T13:56:48Z"
+     }
+    ]
+   }
+  ]
+ },
+ "/repos/zephyrproject-rtos/west/actions/runs/52535593080/attempts/1/jobs": {
+  "jobs": [
+   {
+    "name": "Run poe tasks (ubuntu-latest, 3.12, gh-test)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-29T13:56:06Z",
+    "started_at": "2026-12-29T13:56:13Z",
+    "completed_at": "2026-12-29T13:57:08Z",
+    "runner_id": 1,
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:14Z",
+      "completed_at": "2026-12-29T13:56:15Z"
+     },
+     {
+      "name": "Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:15Z",
+      "completed_at": "2026-12-29T13:56:16Z"
+     },
+     {
+      "name": "Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:16Z",
+      "completed_at": "2026-12-29T13:56:17Z"
+     },
+     {
+      "name": "Setup project",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:17Z",
+      "completed_at": "2026-12-29T13:56:19Z"
+     },
+     {
+      "name": "Display Python version",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:19Z",
+      "completed_at": "2026-12-29T13:56:19Z"
+     },
+     {
+      "name": "Run gh-test on ubuntu-latest - 3.12",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:19Z",
+      "completed_at": "2026-12-29T13:57:04Z"
+     },
+     {
+      "name": "Upload coverage reports",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:57:04Z",
+      "completed_at": "2026-12-29T13:57:05Z"
+     },
+     {
+      "name": "Upload test reports",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:57:05Z",
+      "completed_at": "2026-12-29T13:57:05Z"
+     },
+     {
+      "name": "Post Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:57:05Z",
+      "completed_at": "2026-12-29T13:57:06Z"
+     },
+     {
+      "name": "Post Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:57:06Z",
+      "completed_at": "2026-12-29T13:57:06Z"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:57:06Z",
+      "completed_at": "2026-12-29T13:57:06Z"
+     }
+    ]
+   },
+   {
+    "name": "Run poe tasks (macos-latest, 3.13, gh-test)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-29T13:56:06Z",
+    "started_at": "2026-12-29T13:56:12Z",
+    "completed_at": "2026-12-29T13:59:02Z",
+    "runner_id": 1,
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:13Z",
+      "completed_at": "2026-12-29T13:56:14Z"
+     },
+     {
+      "name": "Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:14Z",
+      "completed_at": "2026-12-29T13:56:16Z"
+     },
+     {
+      "name": "Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:16Z",
+      "completed_at": "2026-12-29T13:56:20Z"
+     },
+     {
+      "name": "Setup project",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:20Z",
+      "completed_at": "2026-12-29T13:56:22Z"
+     },
+     {
+      "name": "Display Python version",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:22Z",
+      "completed_at": "2026-12-29T13:56:22Z"
+     },
+     {
+      "name": "Run gh-test on macos-latest - 3.13",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:22Z",
+      "completed_at": "2026-12-29T13:58:54Z"
+     },
+     {
+      "name": "Upload coverage reports",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:58:54Z",
+      "completed_at": "2026-12-29T13:58:56Z"
+     },
+     {
+      "name": "Upload test reports",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:58:56Z",
+      "completed_at": "2026-12-29T13:58:57Z"
+     },
+     {
+      "name": "Post Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:58:57Z",
+      "completed_at": "2026-12-29T13:58:58Z"
+     },
+     {
+      "name": "Post Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:58:58Z",
+      "completed_at": "2026-12-29T13:58:58Z"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:58:58Z",
+      "completed_at": "2026-12-29T13:59:00Z"
+     }
+    ]
+   },
+   {
+    "name": "Run poe tasks (ubuntu-latest, 3.13, test)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-29T13:56:06Z",
+    "started_at": "2026-12-29T13:56:11Z",
+    "completed_at": "2026-12-29T13:56:43Z",
+    "runner_id": 1,
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:12Z",
+      "completed_at": "2026-12-29T13:56:12Z"
+     },
+     {
+      "name": "Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:12Z",
+      "completed_at": "2026-12-29T13:56:13Z"
+     },
+     {
+      "name": "Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:13Z",
+      "completed_at": "2026-12-29T13:56:14Z"
+     },
+     {
+      "name": "Setup project",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:14Z",
+      "completed_at": "2026-12-29T13:56:16Z"
+     },
+     {
+      "name": "Display Python version",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:16Z",
+      "completed_at": "2026-12-29T13:56:16Z"
+     },
+     {
+      "name": "Run test on ubuntu-latest - 3.13",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:16Z",
+      "completed_at": "2026-12-29T13:56:41Z"
+     },
+     {
+      "name": "Upload coverage reports",
+      "conclusion": "skipped",
+      "started_at": "2026-12-29T13:56:41Z",
+      "completed_at": "2026-12-29T13:56:41Z"
+     },
+     {
+      "name": "Upload test reports",
+      "conclusion": "skipped",
+      "started_at": "2026-12-29T13:56:41Z",
+      "completed_at": "2026-12-29T13:56:41Z"
+     },
+     {
+      "name": "Post Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:41Z",
+      "completed_at": "2026-12-29T13:56:41Z"
+     },
+     {
+      "name": "Post Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:41Z",
+      "completed_at": "2026-12-29T13:56:41Z"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:41Z",
+      "completed_at": "2026-12-29T13:56:42Z"
+     }
+    ]
+   },
+   {
+    "name": "Run poe tasks (macos-latest, 3.10, gh-test)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-29T13:56:06Z",
+    "started_at": "2026-12-29T13:56:13Z",
+    "completed_at": "2026-12-29T13:59:06Z",
+    "runner_id": 1,
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:14Z",
+      "completed_at": "2026-12-29T13:56:15Z"
+     },
+     {
+      "name": "Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:15Z",
+      "completed_at": "2026-12-29T13:56:18Z"
+     },
+     {
+      "name": "Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:18Z",
+      "completed_at": "2026-12-29T13:56:23Z"
+     },
+     {
+      "name": "Setup project",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:23Z",
+      "completed_at": "2026-12-29T13:56:31Z"
+     },
+     {
+      "name": "Display Python version",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:31Z",
+      "completed_at": "2026-12-29T13:56:32Z"
+     },
+     {
+      "name": "Run gh-test on macos-latest - 3.10",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:32Z",
+      "completed_at": "2026-12-29T13:58:56Z"
+     },
+     {
+      "name": "Upload coverage reports",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:58:56Z",
+      "completed_at": "2026-12-29T13:58:58Z"
+     },
+     {
+      "name": "Upload test reports",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:58:58Z",
+      "completed_at": "2026-12-29T13:58:59Z"
+     },
+     {
+      "name": "Post Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:58:59Z",
+      "completed_at": "2026-12-29T13:59:00Z"
+     },
+     {
+      "name": "Post Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:59:00Z",
+      "completed_at": "2026-12-29T13:59:00Z"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:59:00Z",
+      "completed_at": "2026-12-29T13:59:02Z"
+     }
+    ]
+   },
+   {
+    "name": "Run poe tasks (macos-latest, 3.12, gh-test)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-29T13:56:06Z",
+    "started_at": "2026-12-29T13:56:12Z",
+    "completed_at": "2026-12-29T13:58:50Z",
+    "runner_id": 1,
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:12Z",
+      "completed_at": "2026-12-29T13:56:14Z"
+     },
+     {
+      "name": "Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:14Z",
+      "completed_at": "2026-12-29T13:56:15Z"
+     },
+     {
+      "name": "Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:15Z",
+      "completed_at": "2026-12-29T13:56:18Z"
+     },
+     {
+      "name": "Setup project",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:18Z",
+      "completed_at": "2026-12-29T13:56:20Z"
+     },
+     {
+      "name": "Display Python version",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:20Z",
+      "completed_at": "2026-12-29T13:56:20Z"
+     },
+     {
+      "name": "Run gh-test on macos-latest - 3.12",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:20Z",
+      "completed_at": "2026-12-29T13:58:44Z"
+     },
+     {
+      "name": "Upload coverage reports",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:58:44Z",
+      "completed_at": "2026-12-29T13:58:45Z"
+     },
+     {
+      "name": "Upload test reports",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:58:45Z",
+      "completed_at": "2026-12-29T13:58:46Z"
+     },
+     {
+      "name": "Post Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:58:46Z",
+      "completed_at": "2026-12-29T13:58:47Z"
+     },
+     {
+      "name": "Post Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:58:47Z",
+      "completed_at": "2026-12-29T13:58:47Z"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:58:47Z",
+      "completed_at": "2026-12-29T13:58:48Z"
+     }
+    ]
+   },
+   {
+    "name": "Run poe tasks (windows-latest, 3.10, gh-test)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-29T13:56:06Z",
+    "started_at": "2026-12-29T13:56:08Z",
+    "completed_at": "2026-12-29T14:01:03Z",
+    "runner_id": 1,
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:09Z",
+      "completed_at": "2026-12-29T13:56:11Z"
+     },
+     {
+      "name": "Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:11Z",
+      "completed_at": "2026-12-29T13:56:23Z"
+     },
+     {
+      "name": "Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:23Z",
+      "completed_at": "2026-12-29T13:56:26Z"
+     },
+     {
+      "name": "Setup project",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:26Z",
+      "completed_at": "2026-12-29T13:56:29Z"
+     },
+     {
+      "name": "Display Python version",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:29Z",
+      "completed_at": "2026-12-29T13:56:30Z"
+     },
+     {
+      "name": "Run gh-test on windows-latest - 3.10",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:30Z",
+      "completed_at": "2026-12-29T14:00:58Z"
+     },
+     {
+      "name": "Upload coverage reports",
+      "conclusion": "success",
+      "started_at": "2026-12-29T14:00:58Z",
+      "completed_at": "2026-12-29T14:00:59Z"
+     },
+     {
+      "name": "Upload test reports",
+      "conclusion": "success",
+      "started_at": "2026-12-29T14:00:59Z",
+      "completed_at": "2026-12-29T14:01:00Z"
+     },
+     {
+      "name": "Post Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T14:01:00Z",
+      "completed_at": "2026-12-29T14:01:00Z"
+     },
+     {
+      "name": "Post Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T14:01:00Z",
+      "completed_at": "2026-12-29T14:01:01Z"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T14:01:01Z",
+      "completed_at": "2026-12-29T14:01:01Z"
+     }
+    ]
+   },
+   {
+    "name": "Run poe tasks (ubuntu-latest, 3.13, test-xdist)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-29T13:56:06Z",
+    "started_at": "2026-12-29T13:56:13Z",
+    "completed_at": "2026-12-29T13:56:36Z",
+    "runner_id": 1,
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:13Z",
+      "completed_at": "2026-12-29T13:56:15Z"
+     },
+     {
+      "name": "Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:15Z",
+      "completed_at": "2026-12-29T13:56:16Z"
+     },
+     {
+      "name": "Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:16Z",
+      "completed_at": "2026-12-29T13:56:18Z"
+     },
+     {
+      "name": "Setup project",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:18Z",
+      "completed_at": "2026-12-29T13:56:20Z"
+     },
+     {
+      "name": "Display Python version",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:20Z",
+      "completed_at": "2026-12-29T13:56:20Z"
+     },
+     {
+      "name": "Run test-xdist on ubuntu-latest - 3.13",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:20Z",
+      "completed_at": "2026-12-29T13:56:33Z"
+     },
+     {
+      "name": "Upload coverage reports",
+      "conclusion": "skipped",
+      "started_at": "2026-12-29T13:56:33Z",
+      "completed_at": "2026-12-29T13:56:33Z"
+     },
+     {
+      "name": "Upload test reports",
+      "conclusion": "skipped",
+      "started_at": "2026-12-29T13:56:33Z",
+      "completed_at": "2026-12-29T13:56:33Z"
+     },
+     {
+      "name": "Post Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:33Z",
+      "completed_at": "2026-12-29T13:56:33Z"
+     },
+     {
+      "name": "Post Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:33Z",
+      "completed_at": "2026-12-29T13:56:33Z"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:33Z",
+      "completed_at": "2026-12-29T13:56:33Z"
+     }
+    ]
+   },
+   {
+    "name": "Run poe tasks (ubuntu-latest, 3.11, gh-test)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-29T13:56:06Z",
+    "started_at": "2026-12-29T13:56:13Z",
+    "completed_at": "2026-12-29T13:57:03Z",
+    "runner_id": 1,
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:14Z",
+      "completed_at": "2026-12-29T13:56:15Z"
+     },
+     {
+      "name": "Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:16Z",
+      "completed_at": "2026-12-29T13:56:17Z"
+     },
+     {
+      "name": "Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:17Z",
+      "completed_at": "2026-12-29T13:56:19Z"
+     },
+     {
+      "name": "Setup project",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:19Z",
+      "completed_at": "2026-12-29T13:56:21Z"
+     },
+     {
+      "name": "Display Python version",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:21Z",
+      "completed_at": "2026-12-29T13:56:21Z"
+     },
+     {
+      "name": "Run gh-test on ubuntu-latest - 3.11",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:21Z",
+      "completed_at": "2026-12-29T13:56:56Z"
+     },
+     {
+      "name": "Upload coverage reports",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:56Z",
+      "completed_at": "2026-12-29T13:56:57Z"
+     },
+     {
+      "name": "Upload test reports",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:57Z",
+      "completed_at": "2026-12-29T13:56:59Z"
+     },
+     {
+      "name": "Post Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:59Z",
+      "completed_at": "2026-12-29T13:56:59Z"
+     },
+     {
+      "name": "Post Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:59Z",
+      "completed_at": "2026-12-29T13:56:59Z"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:59Z",
+      "completed_at": "2026-12-29T13:56:59Z"
+     }
+    ]
+   },
+   {
+    "name": "Run poe tasks (windows-latest, 3.13, gh-test)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-29T13:56:06Z",
+    "started_at": "2026-12-29T13:56:09Z",
+    "completed_at": "2026-12-29T14:02:29Z",
+    "runner_id": 1,
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:10Z",
+      "completed_at": "2026-12-29T13:56:11Z"
+     },
+     {
+      "name": "Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:11Z",
+      "completed_at": "2026-12-29T13:56:19Z"
+     },
+     {
+      "name": "Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:19Z",
+      "completed_at": "2026-12-29T13:56:23Z"
+     },
+     {
+      "name": "Setup project",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:23Z",
+      "completed_at": "2026-12-29T13:56:28Z"
+     },
+     {
+      "name": "Display Python version",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:28Z",
+      "completed_at": "2026-12-29T13:56:29Z"
+     },
+     {
+      "name": "Run gh-test on windows-latest - 3.13",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:29Z",
+      "completed_at": "2026-12-29T14:02:23Z"
+     },
+     {
+      "name": "Upload coverage reports",
+      "conclusion": "success",
+      "started_at": "2026-12-29T14:02:23Z",
+      "completed_at": "2026-12-29T14:02:24Z"
+     },
+     {
+      "name": "Upload test reports",
+      "conclusion": "success",
+      "started_at": "2026-12-29T14:02:24Z",
+      "completed_at": "2026-12-29T14:02:26Z"
+     },
+     {
+      "name": "Post Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T14:02:26Z",
+      "completed_at": "2026-12-29T14:02:26Z"
+     },
+     {
+      "name": "Post Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T14:02:26Z",
+      "completed_at": "2026-12-29T14:02:28Z"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T14:02:28Z",
+      "completed_at": "2026-12-29T14:02:28Z"
+     }
+    ]
+   },
+   {
+    "name": "Run poe tasks (windows-latest, 3.12, gh-test)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-29T13:56:06Z",
+    "started_at": "2026-12-29T13:56:09Z",
+    "completed_at": "2026-12-29T14:02:43Z",
+    "runner_id": 1,
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:09Z",
+      "completed_at": "2026-12-29T13:56:11Z"
+     },
+     {
+      "name": "Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:11Z",
+      "completed_at": "2026-12-29T13:56:18Z"
+     },
+     {
+      "name": "Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:18Z",
+      "completed_at": "2026-12-29T13:56:21Z"
+     },
+     {
+      "name": "Setup project",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:21Z",
+      "completed_at": "2026-12-29T13:56:25Z"
+     },
+     {
+      "name": "Display Python version",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:25Z",
+      "completed_at": "2026-12-29T13:56:25Z"
+     },
+     {
+      "name": "Run gh-test on windows-latest - 3.12",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:25Z",
+      "completed_at": "2026-12-29T14:02:37Z"
+     },
+     {
+      "name": "Upload coverage reports",
+      "conclusion": "success",
+      "started_at": "2026-12-29T14:02:37Z",
+      "completed_at": "2026-12-29T14:02:38Z"
+     },
+     {
+      "name": "Upload test reports",
+      "conclusion": "success",
+      "started_at": "2026-12-29T14:02:38Z",
+      "completed_at": "2026-12-29T14:02:40Z"
+     },
+     {
+      "name": "Post Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T14:02:40Z",
+      "completed_at": "2026-12-29T14:02:40Z"
+     },
+     {
+      "name": "Post Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T14:02:40Z",
+      "completed_at": "2026-12-29T14:02:42Z"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T14:02:42Z",
+      "completed_at": "2026-12-29T14:02:42Z"
+     }
+    ]
+   },
+   {
+    "name": "Run poe tasks (windows-latest, 3.14, gh-test)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-29T13:56:06Z",
+    "started_at": "2026-12-29T13:56:08Z",
+    "completed_at": "2026-12-29T14:02:37Z",
+    "runner_id": 1,
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:09Z",
+      "completed_at": "2026-12-29T13:56:10Z"
+     },
+     {
+      "name": "Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:10Z",
+      "completed_at": "2026-12-29T13:56:16Z"
+     },
+     {
+      "name": "Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:16Z",
+      "completed_at": "2026-12-29T13:56:19Z"
+     },
+     {
+      "name": "Setup project",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:19Z",
+      "completed_at": "2026-12-29T13:56:24Z"
+     },
+     {
+      "name": "Display Python version",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:24Z",
+      "completed_at": "2026-12-29T13:56:25Z"
+     },
+     {
+      "name": "Run gh-test on windows-latest - 3.14",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:25Z",
+      "completed_at": "2026-12-29T14:02:32Z"
+     },
+     {
+      "name": "Upload coverage reports",
+      "conclusion": "success",
+      "started_at": "2026-12-29T14:02:32Z",
+      "completed_at": "2026-12-29T14:02:33Z"
+     },
+     {
+      "name": "Upload test reports",
+      "conclusion": "success",
+      "started_at": "2026-12-29T14:02:33Z",
+      "completed_at": "2026-12-29T14:02:34Z"
+     },
+     {
+      "name": "Post Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T14:02:34Z",
+      "completed_at": "2026-12-29T14:02:34Z"
+     },
+     {
+      "name": "Post Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T14:02:34Z",
+      "completed_at": "2026-12-29T14:02:36Z"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T14:02:36Z",
+      "completed_at": "2026-12-29T14:02:36Z"
+     }
+    ]
+   },
+   {
+    "name": "Run poe tasks (windows-latest, 3.11, gh-test)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-29T13:56:06Z",
+    "started_at": "2026-12-29T13:56:08Z",
+    "completed_at": "2026-12-29T14:04:38Z",
+    "runner_id": 1,
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:09Z",
+      "completed_at": "2026-12-29T13:56:10Z"
+     },
+     {
+      "name": "Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:10Z",
+      "completed_at": "2026-12-29T13:56:23Z"
+     },
+     {
+      "name": "Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:23Z",
+      "completed_at": "2026-12-29T13:56:26Z"
+     },
+     {
+      "name": "Setup project",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:26Z",
+      "completed_at": "2026-12-29T13:56:31Z"
+     },
+     {
+      "name": "Display Python version",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:31Z",
+      "completed_at": "2026-12-29T13:56:32Z"
+     },
+     {
+      "name": "Run gh-test on windows-latest - 3.11",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:32Z",
+      "completed_at": "2026-12-29T14:04:33Z"
+     },
+     {
+      "name": "Upload coverage reports",
+      "conclusion": "success",
+      "started_at": "2026-12-29T14:04:33Z",
+      "completed_at": "2026-12-29T14:04:34Z"
+     },
+     {
+      "name": "Upload test reports",
+      "conclusion": "success",
+      "started_at": "2026-12-29T14:04:34Z",
+      "completed_at": "2026-12-29T14:04:34Z"
+     },
+     {
+      "name": "Post Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T14:04:34Z",
+      "completed_at": "2026-12-29T14:04:35Z"
+     },
+     {
+      "name": "Post Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T14:04:35Z",
+      "completed_at": "2026-12-29T14:04:37Z"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T14:04:37Z",
+      "completed_at": "2026-12-29T14:04:37Z"
+     }
+    ]
+   },
+   {
+    "name": "Run poe tasks (ubuntu-latest, 3.13, types)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-29T13:56:06Z",
+    "started_at": "2026-12-29T13:56:12Z",
+    "completed_at": "2026-12-29T13:56:23Z",
+    "runner_id": 1,
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:13Z",
+      "completed_at": "2026-12-29T13:56:14Z"
+     },
+     {
+      "name": "Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:14Z",
+      "completed_at": "2026-12-29T13:56:15Z"
+     },
+     {
+      "name": "Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:15Z",
+      "completed_at": "2026-12-29T13:56:17Z"
+     },
+     {
+      "name": "Setup project",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:17Z",
+      "completed_at": "2026-12-29T13:56:19Z"
+     },
+     {
+      "name": "Display Python version",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:19Z",
+      "completed_at": "2026-12-29T13:56:19Z"
+     },
+     {
+      "name": "Run types on ubuntu-latest - 3.13",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:19Z",
+      "completed_at": "2026-12-29T13:56:20Z"
+     },
+     {
+      "name": "Upload coverage reports",
+      "conclusion": "skipped",
+      "started_at": "2026-12-29T13:56:20Z",
+      "completed_at": "2026-12-29T13:56:20Z"
+     },
+     {
+      "name": "Upload test reports",
+      "conclusion": "skipped",
+      "started_at": "2026-12-29T13:56:20Z",
+      "completed_at": "2026-12-29T13:56:20Z"
+     },
+     {
+      "name": "Post Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:20Z",
+      "completed_at": "2026-12-29T13:56:20Z"
+     },
+     {
+      "name": "Post Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:20Z",
+      "completed_at": "2026-12-29T13:56:21Z"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:21Z",
+      "completed_at": "2026-12-29T13:56:21Z"
+     }
+    ]
+   },
+   {
+    "name": "Run poe tasks (ubuntu-latest, 3.13, gh-lint)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-29T13:56:06Z",
+    "started_at": "2026-12-29T13:56:12Z",
+    "completed_at": "2026-12-29T13:56:22Z",
+    "runner_id": 1,
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:13Z",
+      "completed_at": "2026-12-29T13:56:14Z"
+     },
+     {
+      "name": "Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:15Z",
+      "completed_at": "2026-12-29T13:56:15Z"
+     },
+     {
+      "name": "Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:15Z",
+      "completed_at": "2026-12-29T13:56:17Z"
+     },
+     {
+      "name": "Setup project",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:17Z",
+      "completed_at": "2026-12-29T13:56:19Z"
+     },
+     {
+      "name": "Display Python version",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:19Z",
+      "completed_at": "2026-12-29T13:56:19Z"
+     },
+     {
+      "name": "Run gh-lint on ubuntu-latest - 3.13",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:19Z",
+      "completed_at": "2026-12-29T13:56:19Z"
+     },
+     {
+      "name": "Upload coverage reports",
+      "conclusion": "skipped",
+      "started_at": "2026-12-29T13:56:19Z",
+      "completed_at": "2026-12-29T13:56:19Z"
+     },
+     {
+      "name": "Upload test reports",
+      "conclusion": "skipped",
+      "started_at": "2026-12-29T13:56:19Z",
+      "completed_at": "2026-12-29T13:56:19Z"
+     },
+     {
+      "name": "Post Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:19Z",
+      "completed_at": "2026-12-29T13:56:20Z"
+     },
+     {
+      "name": "Post Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:20Z",
+      "completed_at": "2026-12-29T13:56:20Z"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:20Z",
+      "completed_at": "2026-12-29T13:56:20Z"
+     }
+    ]
+   },
+   {
+    "name": "Run poe tasks (ubuntu-latest, 3.10, gh-test)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-29T13:56:06Z",
+    "started_at": "2026-12-29T13:56:12Z",
+    "completed_at": "2026-12-29T13:56:53Z",
+    "runner_id": 1,
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:12Z",
+      "completed_at": "2026-12-29T13:56:13Z"
+     },
+     {
+      "name": "Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:13Z",
+      "completed_at": "2026-12-29T13:56:14Z"
+     },
+     {
+      "name": "Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:14Z",
+      "completed_at": "2026-12-29T13:56:15Z"
+     },
+     {
+      "name": "Setup project",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:15Z",
+      "completed_at": "2026-12-29T13:56:16Z"
+     },
+     {
+      "name": "Display Python version",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:16Z",
+      "completed_at": "2026-12-29T13:56:17Z"
+     },
+     {
+      "name": "Run gh-test on ubuntu-latest - 3.10",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:17Z",
+      "completed_at": "2026-12-29T13:56:49Z"
+     },
+     {
+      "name": "Upload coverage reports",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:49Z",
+      "completed_at": "2026-12-29T13:56:50Z"
+     },
+     {
+      "name": "Upload test reports",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:50Z",
+      "completed_at": "2026-12-29T13:56:51Z"
+     },
+     {
+      "name": "Post Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:51Z",
+      "completed_at": "2026-12-29T13:56:51Z"
+     },
+     {
+      "name": "Post Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:51Z",
+      "completed_at": "2026-12-29T13:56:51Z"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:51Z",
+      "completed_at": "2026-12-29T13:56:51Z"
+     }
+    ]
+   },
+   {
+    "name": "Run poe tasks (ubuntu-latest, 3.13, gh-test)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-29T13:56:06Z",
+    "started_at": "2026-12-29T13:56:14Z",
+    "completed_at": "2026-12-29T13:57:04Z",
+    "runner_id": 1,
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:15Z",
+      "completed_at": "2026-12-29T13:56:16Z"
+     },
+     {
+      "name": "Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:16Z",
+      "completed_at": "2026-12-29T13:56:17Z"
+     },
+     {
+      "name": "Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:17Z",
+      "completed_at": "2026-12-29T13:56:20Z"
+     },
+     {
+      "name": "Setup project",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:20Z",
+      "completed_at": "2026-12-29T13:56:22Z"
+     },
+     {
+      "name": "Display Python version",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:22Z",
+      "completed_at": "2026-12-29T13:56:22Z"
+     },
+     {
+      "name": "Run gh-test on ubuntu-latest - 3.13",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:22Z",
+      "completed_at": "2026-12-29T13:56:58Z"
+     },
+     {
+      "name": "Upload coverage reports",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:58Z",
+      "completed_at": "2026-12-29T13:57:00Z"
+     },
+     {
+      "name": "Upload test reports",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:57:00Z",
+      "completed_at": "2026-12-29T13:57:01Z"
+     },
+     {
+      "name": "Post Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:57:01Z",
+      "completed_at": "2026-12-29T13:57:01Z"
+     },
+     {
+      "name": "Post Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:57:01Z",
+      "completed_at": "2026-12-29T13:57:01Z"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:57:01Z",
+      "completed_at": "2026-12-29T13:57:01Z"
+     }
+    ]
+   },
+   {
+    "name": "Run poe tasks (ubuntu-latest, 3.14, gh-test)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-29T13:56:06Z",
+    "started_at": "2026-12-29T13:56:12Z",
+    "completed_at": "2026-12-29T13:56:45Z",
+    "runner_id": 1,
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:12Z",
+      "completed_at": "2026-12-29T13:56:13Z"
+     },
+     {
+      "name": "Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:13Z",
+      "completed_at": "2026-12-29T13:56:14Z"
+     },
+     {
+      "name": "Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:14Z",
+      "completed_at": "2026-12-29T13:56:16Z"
+     },
+     {
+      "name": "Setup project",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:16Z",
+      "completed_at": "2026-12-29T13:56:17Z"
+     },
+     {
+      "name": "Display Python version",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:17Z",
+      "completed_at": "2026-12-29T13:56:17Z"
+     },
+     {
+      "name": "Run gh-test on ubuntu-latest - 3.14",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:17Z",
+      "completed_at": "2026-12-29T13:56:40Z"
+     },
+     {
+      "name": "Upload coverage reports",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:40Z",
+      "completed_at": "2026-12-29T13:56:41Z"
+     },
+     {
+      "name": "Upload test reports",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:41Z",
+      "completed_at": "2026-12-29T13:56:42Z"
+     },
+     {
+      "name": "Post Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:42Z",
+      "completed_at": "2026-12-29T13:56:43Z"
+     },
+     {
+      "name": "Post Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:43Z",
+      "completed_at": "2026-12-29T13:56:43Z"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:43Z",
+      "completed_at": "2026-12-29T13:56:43Z"
+     }
+    ]
+   },
+   {
+    "name": "Run poe tasks (macos-latest, 3.11, gh-test)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-29T13:56:06Z",
+    "started_at": "2026-12-29T13:56:12Z",
+    "completed_at": "2026-12-29T13:58:36Z",
+    "runner_id": 1,
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:12Z",
+      "completed_at": "2026-12-29T13:56:13Z"
+     },
+     {
+      "name": "Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:13Z",
+      "completed_at": "2026-12-29T13:56:16Z"
+     },
+     {
+      "name": "Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:16Z",
+      "completed_at": "2026-12-29T13:56:18Z"
+     },
+     {
+      "name": "Setup project",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:18Z",
+      "completed_at": "2026-12-29T13:56:19Z"
+     },
+     {
+      "name": "Display Python version",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:19Z",
+      "completed_at": "2026-12-29T13:56:19Z"
+     },
+     {
+      "name": "Run gh-test on macos-latest - 3.11",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:19Z",
+      "completed_at": "2026-12-29T13:58:30Z"
+     },
+     {
+      "name": "Upload coverage reports",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:58:30Z",
+      "completed_at": "2026-12-29T13:58:31Z"
+     },
+     {
+      "name": "Upload test reports",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:58:31Z",
+      "completed_at": "2026-12-29T13:58:32Z"
+     },
+     {
+      "name": "Post Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:58:32Z",
+      "completed_at": "2026-12-29T13:58:32Z"
+     },
+     {
+      "name": "Post Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:58:32Z",
+      "completed_at": "2026-12-29T13:58:33Z"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:58:33Z",
+      "completed_at": "2026-12-29T13:58:34Z"
+     }
+    ]
+   },
+   {
+    "name": "Run poe tasks (macos-latest, 3.14, gh-test)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-29T13:56:06Z",
+    "started_at": "2026-12-29T13:56:12Z",
+    "completed_at": "2026-12-29T13:58:58Z",
+    "runner_id": 1,
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:12Z",
+      "completed_at": "2026-12-29T13:56:14Z"
+     },
+     {
+      "name": "Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:14Z",
+      "completed_at": "2026-12-29T13:56:17Z"
+     },
+     {
+      "name": "Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:17Z",
+      "completed_at": "2026-12-29T13:56:19Z"
+     },
+     {
+      "name": "Setup project",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:19Z",
+      "completed_at": "2026-12-29T13:56:21Z"
+     },
+     {
+      "name": "Display Python version",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:21Z",
+      "completed_at": "2026-12-29T13:56:21Z"
+     },
+     {
+      "name": "Run gh-test on macos-latest - 3.14",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:21Z",
+      "completed_at": "2026-12-29T13:58:51Z"
+     },
+     {
+      "name": "Upload coverage reports",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:58:51Z",
+      "completed_at": "2026-12-29T13:58:52Z"
+     },
+     {
+      "name": "Upload test reports",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:58:52Z",
+      "completed_at": "2026-12-29T13:58:53Z"
+     },
+     {
+      "name": "Post Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:58:53Z",
+      "completed_at": "2026-12-29T13:58:54Z"
+     },
+     {
+      "name": "Post Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:58:54Z",
+      "completed_at": "2026-12-29T13:58:54Z"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:58:54Z",
+      "completed_at": "2026-12-29T13:58:56Z"
+     }
+    ]
+   },
+   {
+    "name": "Run poe tasks (ubuntu-latest, 3.13, gh-format)",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-29T13:56:06Z",
+    "started_at": "2026-12-29T13:56:12Z",
+    "completed_at": "2026-12-29T13:56:22Z",
+    "runner_id": 1,
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:13Z",
+      "completed_at": "2026-12-29T13:56:15Z"
+     },
+     {
+      "name": "Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:15Z",
+      "completed_at": "2026-12-29T13:56:15Z"
+     },
+     {
+      "name": "Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:15Z",
+      "completed_at": "2026-12-29T13:56:17Z"
+     },
+     {
+      "name": "Setup project",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:17Z",
+      "completed_at": "2026-12-29T13:56:19Z"
+     },
+     {
+      "name": "Display Python version",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:19Z",
+      "completed_at": "2026-12-29T13:56:19Z"
+     },
+     {
+      "name": "Run gh-format on ubuntu-latest - 3.13",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:19Z",
+      "completed_at": "2026-12-29T13:56:19Z"
+     },
+     {
+      "name": "Upload coverage reports",
+      "conclusion": "skipped",
+      "started_at": "2026-12-29T13:56:19Z",
+      "completed_at": "2026-12-29T13:56:19Z"
+     },
+     {
+      "name": "Upload test reports",
+      "conclusion": "skipped",
+      "started_at": "2026-12-29T13:56:19Z",
+      "completed_at": "2026-12-29T13:56:19Z"
+     },
+     {
+      "name": "Post Install uv",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:19Z",
+      "completed_at": "2026-12-29T13:56:19Z"
+     },
+     {
+      "name": "Post Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:19Z",
+      "completed_at": "2026-12-29T13:56:20Z"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T13:56:20Z",
+      "completed_at": "2026-12-29T13:56:20Z"
+     }
+    ]
+   },
+   {
+    "name": "Report test results",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-29T14:04:38Z",
+    "started_at": "2026-12-29T14:04:45Z",
+    "completed_at": "2026-12-29T14:04:59Z",
+    "runner_id": 1,
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T14:04:45Z",
+      "completed_at": "2026-12-29T14:04:47Z"
+     },
+     {
+      "name": "Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T14:04:47Z",
+      "completed_at": "2026-12-29T14:04:48Z"
+     },
+     {
+      "name": "Set up Python",
+      "conclusion": "success",
+      "started_at": "2026-12-29T14:04:48Z",
+      "completed_at": "2026-12-29T14:04:48Z"
+     },
+     {
+      "name": "Download all artifacts",
+      "conclusion": "success",
+      "started_at": "2026-12-29T14:04:48Z",
+      "completed_at": "2026-12-29T14:04:49Z"
+     },
+     {
+      "name": "Install coverage",
+      "conclusion": "success",
+      "started_at": "2026-12-29T14:04:49Z",
+      "completed_at": "2026-12-29T14:04:51Z"
+     },
+     {
+      "name": "Create coverage report",
+      "conclusion": "success",
+      "started_at": "2026-12-29T14:04:51Z",
+      "completed_at": "2026-12-29T14:04:52Z"
+     },
+     {
+      "name": "Upload combined coverage report",
+      "conclusion": "success",
+      "started_at": "2026-12-29T14:04:52Z",
+      "completed_at": "2026-12-29T14:04:53Z"
+     },
+     {
+      "name": "Upload coverage to Codecov",
+      "conclusion": "success",
+      "started_at": "2026-12-29T14:04:53Z",
+      "completed_at": "2026-12-29T14:04:55Z"
+     },
+     {
+      "name": "Upload test results to Codecov",
+      "conclusion": "success",
+      "started_at": "2026-12-29T14:04:55Z",
+      "completed_at": "2026-12-29T14:04:57Z"
+     },
+     {
+      "name": "Post Set up Python",
+      "conclusion": "success",
+      "started_at": "2026-12-29T14:04:57Z",
+      "completed_at": "2026-12-29T14:04:57Z"
+     },
+     {
+      "name": "Post Checkout",
+      "conclusion": "success",
+      "started_at": "2026-12-29T14:04:57Z",
+      "completed_at": "2026-12-29T14:04:57Z"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success",
+      "started_at": "2026-12-29T14:04:57Z",
+      "completed_at": "2026-12-29T14:04:57Z"
+     }
+    ]
+   }
+  ]
+ },
+ "/repos/zephyrproject-rtos/west/pulls": [
+  {
+   "number": 966,
+   "title": "manifest: model west-commands as per-entry records",
+   "created_at": "2026-06-10T18:47:49Z",
+   "closed_at": null,
+   "head": {
+    "ref": "westcommand-type",
+    "sha": "e87440ea0c21251d3536a73644293b2b4cfd22de",
+    "label": "somebody:westcommand-type"
+   }
+  }
+ ]
+}

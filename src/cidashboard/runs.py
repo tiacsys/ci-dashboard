@@ -98,6 +98,39 @@ def runs_since(
     return found, cut
 
 
+def passed_pull_runs(
+    github: GitHub, repo: str, workflow: str, since: datetime.date, until: datetime.date
+) -> tuple[list[dict[str, Any]], bool]:
+    """Return the passed runs of a workflow in pull requests, created from `since` to `until`.
+
+    GitHub gives at most 1000 runs for one query. So this asks for one time window after the
+    other, and halves a window that is full. The second value is true if one day is full.
+    """
+    found: dict[int, dict[str, Any]] = {}
+    cut = False
+    windows = [(since, until)]
+    while windows:
+        first, last = windows.pop()
+        if first > last:
+            continue
+        answer = all_items(
+            github,
+            _runs_path(repo, workflow),
+            "workflow_runs",
+            event=PULL,
+            status="success",
+            created=f"{first}..{last}",
+        )
+        found |= {run["id"]: run for run in answer}
+        if len(answer) >= PAGES * 100:
+            if first == last:
+                cut = True
+            else:
+                middle = first + (last - first) // 2
+                windows += [(first, middle), (middle + datetime.timedelta(days=1), last)]
+    return list(found.values()), cut
+
+
 def passed_pull_run(github: GitHub, repo: str, workflow: str) -> bool:
     """Did the workflow pass in at least one pull request?"""
     answer = github.get(_runs_path(repo, workflow), event=PULL, status="success", per_page=1)

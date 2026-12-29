@@ -12,6 +12,7 @@ from cidashboard import cli, projects
 from cidashboard.collect import collect
 from cidashboard.github import NotFound, TooLarge
 from cidashboard.localcopy import LocalCopy
+from cidashboard.runs import passed_pull_runs
 
 from .conftest import ROOT, Recorded, archive
 
@@ -191,3 +192,12 @@ def test_missing_copy(tmp_path, capsys, monkeypatch):
     assert "cannot read the copy" in capsys.readouterr().out
     with pytest.raises(SystemExit):
         cli.main([*args, "--days", "3", "--since", "2026-01-01"])
+
+
+def test_runs_of_pull_requests_come_from_github(tmp_path):
+    make_copy(tmp_path / "copy", Recorded("runs.json"))
+    copy = LocalCopy(Recorded("runs.json"), tmp_path / "copy")
+    copy.github.answers = {f"{REPO}/actions/workflows/a.yml/runs": {"workflow_runs": [{"id": 1}]}}
+    copy.github.get = lambda path, **params: copy.github.answers[path]
+    days = datetime.date(2026, 12, 1), datetime.date(2026, 12, 2)
+    assert passed_pull_runs(copy, "tiacsys/bridle", "a.yml", *days) == ([{"id": 1}], False)

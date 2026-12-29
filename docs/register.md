@@ -135,7 +135,7 @@ by themselves, but its stored data stays on the branch `data`, which everybody c
 
    ```sh
    git clone --branch data https://github.com/tiacsys/ci-dashboard data
-   git -C data rm -r runs/<project>
+   git -C data rm -r --ignore-unmatch runs/<project> pulls/<project>
    git -C data commit --signoff -m "Remove <project>"
    git -C data push
    ```
@@ -147,7 +147,7 @@ by one new commit, and ask GitHub Support to delete the old commits:
 
 ```sh
 git -C data switch --orphan new
-git -C data checkout data -- runs collected.json
+git -C data checkout data -- runs pulls collected.json
 git -C data commit --signoff -m "Import runs"
 git -C data push --force origin new:data
 ```
