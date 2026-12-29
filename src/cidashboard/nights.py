@@ -39,6 +39,9 @@ class Night:
     jobs: dict[str, dict[str, Any]]  # without the jobs that still run
     date: datetime.date | None = None  # of the planned start
     others: tuple[str, ...] = ()  # stored jobs that the entry does not have
+    duration_s: int | None = None  # from the planned start to the last end. None while it runs
+    # Jobs that ended before their tests. None if the stored files do not say it for each job.
+    stopped_early: tuple[str, ...] | None = None
 
     @property
     def running(self) -> bool:
@@ -96,6 +99,7 @@ def nights(
         followers = _followers(project, lead, ends, last, attempts)
         waits = now - (max(ends, default=started)) < WAIT
         jobs: dict[str, dict[str, Any]] = {}
+        early: dict[str, bool | None] = {}
         running = False
         for entry in project.jobs:
             run = lead if entry.workflow == night.workflow else followers.get(entry.workflow)
@@ -103,20 +107,59 @@ def nights(
             since = first_job.get(entry.name) if run else first_workflow.get(entry.workflow)
             if found:
                 jobs[entry.name] = job_result(entry, found) | {"run": run["run"]}
+                early[entry.name] = _stopped_early(found, jobs[entry.name]["state"])
             elif later and since and since >= later:
                 continue  # the entry got this job after this night
             elif run is None and waits:
                 running = True
             elif run is None and entry.workflow in first_workflow:
                 jobs[entry.name] = {"state": NO_TEST, "depth": entry.depth}
+                early[entry.name] = True
             else:
                 jobs[entry.name] = {"state": NO_FIT, "depth": entry.depth}
+                early[entry.name] = None
         state = None if running else _worst(job["state"] for job in jobs.values())
         names = {entry.name for entry in project.jobs}
         stored_jobs = (job["job"] for run in [lead, *followers.values()] for job in run["jobs"])
         others = tuple(sorted(set(stored_jobs) - names))
-        result.append(Night(lead["run"], started, lead["commit"], state, jobs, date, others))
+        stopped = None
+        if None not in early.values():
+            stopped = tuple(name for name, value in early.items() if value)
+        duration = None
+        if not running:
+            duration = _duration(attempts[lead["run"]][0], [lead, *followers.values()])
+        result.append(
+            Night(
+                lead["run"],
+                started,
+                lead["commit"],
+                state,
+                jobs,
+                date,
+                others,
+                duration,
+                stopped,
+            )
+        )
     return result
+
+
+def _stopped_early(job: Run, state: str) -> bool | None:
+    """Did a job end before or in its tests? None if nothing says it: its time is no evidence."""
+    if state == NO_TEST or (job.get("failed_step") and job.get("test_step") == "skipped"):
+        return True
+    if job.get("test_step") == "cancelled":  # by a person, or at the time limit
+        return True
+    return False if "tests" in job or "test_step" in job else None
+
+
+def _duration(first: Run, runs: list[Run]) -> int | None:
+    """Seconds from the planned start of the first attempt, or from its start, to the last end."""
+    ends = [_time(run["ended"]) for run in runs if "ended" in run]
+    if not ends:
+        return None
+    start = _time(first.get("planned", first["created"]))
+    return int((max(ends) - start).total_seconds())
 
 
 def latest(found: list[Night]) -> Night | None:

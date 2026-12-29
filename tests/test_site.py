@@ -10,11 +10,13 @@ import re
 import jsonschema
 import pytest
 
-from cidashboard import cli, nights, site
+from cidashboard import cli, nights, pulls, site
+from cidashboard.collect import Result
 from cidashboard.github import GitHubError
 
 from .conftest import FIXTURES, ROOT
 from .test_nights import AFFIRMATRIX, BRIDLE, fixture, later
+from .test_pulls import Pulls
 
 NOW = datetime.datetime(2027, 1, 10, tzinfo=datetime.UTC)
 # The fields of v1: of the schemas, and of real files. Add new ones with UPDATE_API=1.
@@ -30,12 +32,28 @@ def store(data, runs) -> None:
         (folder / f"{run['run']}-{run['attempt']}.json").write_text(json.dumps(run))
 
 
+def store_pulls(data, more: int = 0) -> list[dict]:
+    """Store the checks of three real pull requests of bridle, and `more` copies of one."""
+    result = Result()
+    pulls.collect_pulls([BRIDLE], Pulls(), data, datetime.date(2026, 5, 1), result)
+    assert result.pulls == {"bridle": 3} and not result.warnings
+    files = pulls.pull_files(data, "bridle")
+    records = [json.loads(file.read_text("utf-8")) for file in files]
+    for number in range(1, more + 1):
+        record = json.loads(json.dumps(records[0])) | {"pr": number}
+        for run in record["runs"]:
+            run["started"] = run["started"].replace("2026", "2025")
+        (files[0].parent / f"{number}-{record['commit']}.json").write_text(json.dumps(record))
+    return records
+
+
 @pytest.fixture
 def built(tmp_path):
     runs = fixture("good", "no-test")
     hil = next(r for r in runs if r["workflow"] == "qa-integration-hil.yml" and r["run"] > 5e10)
     hil["jobs"][0]["tests"][0] |= {"state": "failed", "reason": "Timeout"}
     store(tmp_path / "data", runs)
+    store_pulls(tmp_path / "data")
     site.build([BRIDLE], tmp_path / "data", tmp_path / "site", NOW, {})
     return tmp_path / "site" / "api" / "v1"
 
@@ -152,6 +170,11 @@ def rich(tmp_path):
     jobs["hil"]["tests"][1]["run_s"] *= 5
     next(run for run in last_runs if "planned" in run)["planned"] = "2026-12-20T01:00:00Z"
     store(tmp_path / "data", [*earlier, *runs, lead])
+    record = store_pulls(tmp_path / "data", more=14)[0]
+    record["runs"][0]["jobs"][0]["copied"] = True
+    (tmp_path / "data" / "pulls" / "bridle" / f"465-{record['commit']}.json").write_text(
+        json.dumps(record)
+    )
     times = {"bridle": "2027-01-09T23:00:00Z"}
     (tmp_path / "data" / "collected.json").write_text(json.dumps(times))
     now = datetime.datetime(2027, 1, 10, tzinfo=datetime.UTC)
@@ -482,3 +505,102 @@ def test_a_job_without_a_test_that_ran_counts_0():
         "hil": {"depth": "configure", "state": "no-report"},
     }
     assert site._passed({"jobs": jobs}) == {"run": 3, "build": 0}
+
+
+def test_times_of_pull_requests(built):
+    file = built / "bridle" / "prs.json"
+    [first, second, third] = read(file)["prs"]
+    assert [row["pr"] for row in (first, second, third)] == [684, 579, 465]
+    assert {key: value for key, value in first.items() if key != "jobs"} == {
+        "pr": 684,
+        "title": "ci: skip the MCXL255 libraries of hal_nxp",
+        "commit": "c62592b7",
+        "date": "2026-12-29",
+        "started": "2026-12-29T12:17:12Z",
+        "total_s": 2121,
+        "wait_s": 681,
+        "run_s": 1440,
+        "last": {"workflow": "QA Acceptance Test", "job": "Run integration tests for shields"},
+    }
+    assert "steps" not in first["jobs"][0]
+    [project] = read(built / "index.json")["projects"]
+    assert project["prs"] == "bridle/prs.json"
+    # Two earlier values say nothing.
+    assert project["times"]["pr_total"] == {
+        "now_s": 1899,
+        "longer": False,
+        "count": 3,
+        "before": 0,
+    }
+
+
+def test_project_without_pull_requests_has_no_numbers(tmp_path):
+    store(tmp_path / "data", fixture("good"))
+    built = site.build([BRIDLE], tmp_path / "data", tmp_path / "site", NOW, {})
+    assert built.problems == []
+    root = tmp_path / "site" / "api" / "v1"
+    [project] = read(root / "index.json")["projects"]
+    assert "prs" not in project and list(project["times"]) == ["night"]
+    assert not (root / "bridle" / "prs.json").exists()
+
+
+def test_hidden_run_hides_the_checks(tmp_path):
+    store(tmp_path / "data", fixture("good"))
+    store_pulls(tmp_path / "data")
+    hidden = {("bridle", 52518754017): "crafted"}
+    site.build([BRIDLE], tmp_path / "data", tmp_path / "site", NOW, hidden)
+    rows = read(tmp_path / "site" / "api" / "v1" / "bridle" / "prs.json")["prs"]
+    assert [row["pr"] for row in rows] == [579, 465]
+
+
+def test_broken_file_of_a_pull_request_is_left_out(tmp_path):
+    store(tmp_path / "data", fixture("good"))
+    store_pulls(tmp_path / "data")
+    (tmp_path / "data" / "pulls" / "bridle" / "579-29a5a05a.json").write_text('{"pr": 1}')
+    built = site.build([BRIDLE], tmp_path / "data", tmp_path / "site", NOW, {})
+    assert built.problems == ["bridle: 579-29a5a05a.json is left out (ValidationError)"]
+    rows = read(tmp_path / "site" / "api" / "v1" / "bridle" / "prs.json")["prs"]
+    assert [row["pr"] for row in rows] == [684, 465]
+
+
+def test_copied_job_has_no_start(tmp_path):
+    rows = read(rich(tmp_path) / "bridle" / "nights.json")["nights"]
+    stored = [job for row in rows for job in row["jobs"].values() if "ci_s" in job]
+    assert {"copied" in job for job in stored} == {True, False}
+    assert all(("copied" in job) != ("start_s" in job) for job in stored)
+
+
+def test_times_of_a_night(built):
+    [good, red] = read(built / "bridle" / "nights.json")["nights"]
+    starts = [job["start_s"] for job in good["jobs"].values()]
+    assert starts[0] == 0 and starts == sorted(starts)
+    # From the planned start to the end of the last job.
+    delay = good["start_delay_s"]
+    ends = [job["start_s"] + job["wait_s"] + job["ci_s"] for job in good["jobs"].values()]
+    assert abs(good["duration_s"] - delay - max(ends)) < 60
+    assert good["stopped_early"] == []
+    assert red["stopped_early"] == ["samples", "upstream"]
+    latest = read(built / "bridle" / "latest.json")
+    assert (latest["duration_s"], latest["stopped_early"]) == (
+        red["duration_s"],
+        red["stopped_early"],
+    )
+    assert latest["jobs"]["samples"]["start_s"] == red["jobs"]["samples"]["start_s"]
+    [project] = read(built / "index.json")["projects"]
+    assert project["times"]["night"]["now_s"] == red["duration_s"]
+
+
+def test_unknown_stop_is_left_out(tmp_path):
+    runs = fixture("good")
+    upstream = next(job for run in runs for job in run["jobs"] if job["job"] == "upstream")
+    for key in ("failed_step", "test_step", "report", "tests", "skipped"):
+        upstream.pop(key, None)
+    store(tmp_path / "data", runs)
+    site.build([BRIDLE], tmp_path / "data", tmp_path / "site", NOW, {})
+    root = tmp_path / "site" / "api" / "v1"
+    [night] = read(root / "bridle" / "nights.json")["nights"]
+    latest = read(root / "bridle" / "latest.json")
+    [project] = read(root / "index.json")["projects"]
+    for values in (night, latest):
+        assert "duration_s" in values and "stopped_early" not in values
+    assert "stopped_early" not in project["times"]["night"]

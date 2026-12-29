@@ -856,6 +856,100 @@
         "type": "integer"
        }
       }
+     },
+     "times": {
+      "type": "object",
+      "required": [],
+      "properties": {
+       "pr_total": {
+        "type": "object",
+        "required": [
+         "now_s",
+         "longer",
+         "count",
+         "before"
+        ],
+        "properties": {
+         "now_s": {
+          "type": "integer"
+         },
+         "usual_s": {
+          "type": "integer"
+         },
+         "longer": {
+          "type": "boolean"
+         },
+         "count": {
+          "type": "integer"
+         },
+         "before": {
+          "type": "integer"
+         }
+        }
+       },
+       "pr_wait": {
+        "type": "object",
+        "required": [
+         "now_s",
+         "longer",
+         "count",
+         "before"
+        ],
+        "properties": {
+         "now_s": {
+          "type": "integer"
+         },
+         "usual_s": {
+          "type": "integer"
+         },
+         "longer": {
+          "type": "boolean"
+         },
+         "count": {
+          "type": "integer"
+         },
+         "before": {
+          "type": "integer"
+         }
+        }
+       },
+       "night": {
+        "type": "object",
+        "required": [
+         "now_s",
+         "longer",
+         "count",
+         "before"
+        ],
+        "properties": {
+         "now_s": {
+          "type": "integer"
+         },
+         "usual_s": {
+          "type": "integer"
+         },
+         "longer": {
+          "type": "boolean"
+         },
+         "count": {
+          "type": "integer"
+         },
+         "before": {
+          "type": "integer"
+         },
+         "stopped_early": {
+          "description": "Jobs that ended before their tests. Missing if this is not known for each job of the night. An empty list says that no job stopped early.",
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     },
+     "prs": {
+      "type": "string"
      }
     }
    }

@@ -127,3 +127,32 @@ never changes a state.
   because of tests. A copied job does not count.
 - **A slow change over many nights is not marked**: the usual range moves with it. A rise of 0.5 to
   5 % a night gets no mark. Look at the curve.
+
+## Longer than usual
+
+`index.json` compares three times with their usual value (`src/cidashboard/times.py`):
+
+| Time | Now | Usual |
+|---|---|---|
+| Total time of a pull request | median of the last 10 | median of up to 100 before |
+| Waiting time of a pull request | median of the last 10 | median of up to 100 before |
+| Duration of a night | newest complete night | median of the 30 nights before |
+
+- Each pull request counts once, with the newest checks whose test run passed. If it has a run in `exclude.yaml`, these
+  checks do not count.
+- The waiting time is that of the job that ended last, from the start of the first check.
+- The duration of a night includes the time until a person repeats a run. The time of a pull request does not.
+- A night in which a job stopped early is shorter, not faster. A job stopped early if no test ran, if a step
+  failed before the tests, or if it was cancelled in the tests.
+- For old runs, GitHub gives no steps and no reports. Then nobody knows if a job stopped early, and the night has
+  no `stopped_early`. A short time is no evidence.
+- Only nights in which no job stopped early count for the usual value, if there are at least 5. If not, all count.
+
+A time is **longer than usual** if one of these rules is true:
+
+- It is above the usual range, and longer than the median by at least 10 % and 60 s. For a night, the usual
+  range ends as in the part before. For pull requests it ends with the middle half of the values, because the value of
+  now is a median itself.
+- It is more than 3 times the median, and at least 5 minutes longer. This also finds a change that a wide range hides.
+
+With fewer than 5 earlier values, there is no usual value.

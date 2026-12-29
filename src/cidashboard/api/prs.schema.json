@@ -1,0 +1,138 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "CI dashboard API v1: prs",
+ "type": "object",
+ "required": [
+  "format",
+  "project",
+  "repo",
+  "generated",
+  "warning",
+  "prs"
+ ],
+ "properties": {
+  "format": {
+   "const": 1
+  },
+  "project": {
+   "type": "string"
+  },
+  "repo": {
+   "type": "string"
+  },
+  "generated": {
+   "type": "string",
+   "format": "date-time"
+  },
+  "warning": {
+   "type": "string"
+  },
+  "prs": {
+   "type": "array",
+   "maxItems": 110,
+   "items": {
+    "type": "object",
+    "required": [
+     "pr",
+     "title",
+     "commit",
+     "date",
+     "started",
+     "total_s",
+     "wait_s",
+     "run_s",
+     "last",
+     "jobs"
+    ],
+    "properties": {
+     "pr": {
+      "type": "integer"
+     },
+     "title": {
+      "type": "string"
+     },
+     "commit": {
+      "type": "string"
+     },
+     "date": {
+      "type": "string",
+      "format": "date"
+     },
+     "started": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "total_s": {
+      "type": "integer"
+     },
+     "wait_s": {
+      "type": "integer"
+     },
+     "run_s": {
+      "type": "integer"
+     },
+     "last": {
+      "type": "object",
+      "required": [
+       "workflow",
+       "job"
+      ],
+      "properties": {
+       "workflow": {
+        "type": "string"
+       },
+       "job": {
+        "type": "string"
+       }
+      }
+     },
+     "jobs": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "workflow",
+        "job",
+        "run",
+        "attempt",
+        "start_s",
+        "wait_s",
+        "run_s",
+        "conclusion"
+       ],
+       "properties": {
+        "workflow": {
+         "type": "string"
+        },
+        "job": {
+         "type": "string"
+        },
+        "run": {
+         "type": "integer"
+        },
+        "attempt": {
+         "type": "integer"
+        },
+        "start_s": {
+         "type": "integer"
+        },
+        "wait_s": {
+         "type": "integer"
+        },
+        "run_s": {
+         "type": "integer"
+        },
+        "conclusion": {
+         "type": "string"
+        },
+        "copied": {
+         "const": true
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

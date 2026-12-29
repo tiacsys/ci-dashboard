@@ -695,6 +695,10 @@
 "required": true,
 "type": "string"
 },
+"index.projects.items.prs": {
+"required": false,
+"type": "string"
+},
 "index.projects.items.recent": {
 "required": true,
 "type": "array"
@@ -774,6 +778,89 @@
 "index.projects.items.tests": {
 "required": true,
 "type": "string"
+},
+"index.projects.items.times": {
+"required": false,
+"type": "object"
+},
+"index.projects.items.times.night": {
+"required": false,
+"type": "object"
+},
+"index.projects.items.times.night.before": {
+"required": true,
+"type": "integer"
+},
+"index.projects.items.times.night.count": {
+"required": true,
+"type": "integer"
+},
+"index.projects.items.times.night.longer": {
+"required": true,
+"type": "boolean"
+},
+"index.projects.items.times.night.now_s": {
+"required": true,
+"type": "integer"
+},
+"index.projects.items.times.night.stopped_early": {
+"required": false,
+"type": "array"
+},
+"index.projects.items.times.night.stopped_early.items": {
+"type": "string"
+},
+"index.projects.items.times.night.usual_s": {
+"required": false,
+"type": "integer"
+},
+"index.projects.items.times.pr_total": {
+"required": false,
+"type": "object"
+},
+"index.projects.items.times.pr_total.before": {
+"required": true,
+"type": "integer"
+},
+"index.projects.items.times.pr_total.count": {
+"required": true,
+"type": "integer"
+},
+"index.projects.items.times.pr_total.longer": {
+"required": true,
+"type": "boolean"
+},
+"index.projects.items.times.pr_total.now_s": {
+"required": true,
+"type": "integer"
+},
+"index.projects.items.times.pr_total.usual_s": {
+"required": false,
+"type": "integer"
+},
+"index.projects.items.times.pr_wait": {
+"required": false,
+"type": "object"
+},
+"index.projects.items.times.pr_wait.before": {
+"required": true,
+"type": "integer"
+},
+"index.projects.items.times.pr_wait.count": {
+"required": true,
+"type": "integer"
+},
+"index.projects.items.times.pr_wait.longer": {
+"required": true,
+"type": "boolean"
+},
+"index.projects.items.times.pr_wait.now_s": {
+"required": true,
+"type": "integer"
+},
+"index.projects.items.times.pr_wait.usual_s": {
+"required": false,
+"type": "integer"
 },
 "index.schemas": {
 "required": true,
@@ -1305,6 +1392,10 @@
 "required": true,
 "type": "string"
 },
+"latest.duration_s": {
+"required": false,
+"type": "integer"
+},
 "latest.format": {
 "const": 1,
 "required": true
@@ -1434,6 +1525,10 @@
 "required": false,
 "type": "integer"
 },
+"latest.jobs.additionalProperties.start_s": {
+"required": false,
+"type": "integer"
+},
 "latest.jobs.additionalProperties.state": {
 "enum": [
 "failed",
@@ -1538,6 +1633,13 @@
 ],
 "required": false
 },
+"latest.stopped_early": {
+"required": false,
+"type": "array"
+},
+"latest.stopped_early.items": {
+"type": "string"
+},
 "latest.warning": {
 "required": true,
 "type": "string"
@@ -1577,6 +1679,10 @@
 "format": "date",
 "required": true,
 "type": "string"
+},
+"nights.nights.items.duration_s": {
+"required": false,
+"type": "integer"
 },
 "nights.nights.items.jobs": {
 "required": true,
@@ -1688,6 +1794,10 @@
 "required": false,
 "type": "integer"
 },
+"nights.nights.items.jobs.additionalProperties.start_s": {
+"required": false,
+"type": "integer"
+},
 "nights.nights.items.jobs.additionalProperties.state": {
 "enum": [
 "failed",
@@ -1769,11 +1879,138 @@
 ],
 "required": true
 },
+"nights.nights.items.stopped_early": {
+"required": false,
+"type": "array"
+},
+"nights.nights.items.stopped_early.items": {
+"type": "string"
+},
 "nights.project": {
 "required": true,
 "type": "string"
 },
 "nights.repo": {
+"required": true,
+"type": "string"
+},
+"prs": {
+"type": "object"
+},
+"prs.format": {
+"const": 1,
+"required": true
+},
+"prs.generated": {
+"format": "date-time",
+"required": true,
+"type": "string"
+},
+"prs.project": {
+"required": true,
+"type": "string"
+},
+"prs.prs": {
+"required": true,
+"type": "array"
+},
+"prs.prs.items": {
+"type": "object"
+},
+"prs.prs.items.commit": {
+"required": true,
+"type": "string"
+},
+"prs.prs.items.date": {
+"format": "date",
+"required": true,
+"type": "string"
+},
+"prs.prs.items.jobs": {
+"required": true,
+"type": "array"
+},
+"prs.prs.items.jobs.items": {
+"type": "object"
+},
+"prs.prs.items.jobs.items.attempt": {
+"required": true,
+"type": "integer"
+},
+"prs.prs.items.jobs.items.conclusion": {
+"required": true,
+"type": "string"
+},
+"prs.prs.items.jobs.items.copied": {
+"const": true,
+"required": false
+},
+"prs.prs.items.jobs.items.job": {
+"required": true,
+"type": "string"
+},
+"prs.prs.items.jobs.items.run": {
+"required": true,
+"type": "integer"
+},
+"prs.prs.items.jobs.items.run_s": {
+"required": true,
+"type": "integer"
+},
+"prs.prs.items.jobs.items.start_s": {
+"required": true,
+"type": "integer"
+},
+"prs.prs.items.jobs.items.wait_s": {
+"required": true,
+"type": "integer"
+},
+"prs.prs.items.jobs.items.workflow": {
+"required": true,
+"type": "string"
+},
+"prs.prs.items.last": {
+"required": true,
+"type": "object"
+},
+"prs.prs.items.last.job": {
+"required": true,
+"type": "string"
+},
+"prs.prs.items.last.workflow": {
+"required": true,
+"type": "string"
+},
+"prs.prs.items.pr": {
+"required": true,
+"type": "integer"
+},
+"prs.prs.items.run_s": {
+"required": true,
+"type": "integer"
+},
+"prs.prs.items.started": {
+"format": "date-time",
+"required": true,
+"type": "string"
+},
+"prs.prs.items.title": {
+"required": true,
+"type": "string"
+},
+"prs.prs.items.total_s": {
+"required": true,
+"type": "integer"
+},
+"prs.prs.items.wait_s": {
+"required": true,
+"type": "integer"
+},
+"prs.repo": {
+"required": true,
+"type": "string"
+},
+"prs.warning": {
 "required": true,
 "type": "string"
 },

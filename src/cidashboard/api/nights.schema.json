@@ -225,8 +225,21 @@
         },
         "not_judged": {
          "type": "integer"
+        },
+        "start_s": {
+         "type": "integer"
         }
        }
+      }
+     },
+     "duration_s": {
+      "type": "integer"
+     },
+     "stopped_early": {
+      "description": "Jobs that ended before their tests. Missing if this is not known for each job of the night. An empty list says that no job stopped early.",
+      "type": "array",
+      "items": {
+       "type": "string"
       }
      }
     }
