@@ -63,21 +63,21 @@ def collect(projects: list[Project], github: GitHub, data: Path, since: datetime
         except GitHubError as error:
             result.errors.append(f"{project.name}: {clean(error, 300)}")
         except Exception as error:  # a fault in one project must not stop the others
-            result.errors.append(f"{project.name}: {_fault(error)}")
+            result.errors.append(f"{project.name}: {fault(error)}")
     return result
 
 
 def _collected(data: Path, project: str, time: datetime.datetime) -> None:
     path = data / COLLECTED
     times = json.loads(path.read_text("utf-8")) if path.exists() else {}
-    _write(data, path, times | {project: _text(time)})
+    write(data, path, times | {project: time_text(time)})
 
 
-def _fault(error: Exception) -> str:
+def fault(error: Exception) -> str:
     if isinstance(error, GitHubError | OSError):
         return clean(error, 300)
     if isinstance(error, jsonschema.ValidationError):
-        return "the values do not fit the schema of a run"
+        return "the values do not fit the schema"
     if isinstance(error, KeyError):
         return f"GitHub sent an answer without the field {clean(error)}"
     return "GitHub sent an answer of an unexpected form"
@@ -119,16 +119,16 @@ def _collect_project(
             name = f"{project.name}: run {int(run['id'])}, attempt {attempt}"
             try:
                 record = _record(project, github, workflow, run, attempt, name, result)
-                _write(data, path, record)
+                write(data, path, record)
             except _NotFinished as state:
-                late = state.jobs and _is_late(run)
+                late = state.jobs and is_late(run)
                 messages = result.errors if late else result.warnings
                 messages.append(f"{name}: not finished, the next start takes it")
             except RateLimited:
                 raise
             except Exception as error:
-                messages = result.errors if _is_late(run) else result.warnings
-                messages.append(f"{name}: {_fault(error)}")
+                messages = result.errors if is_late(run) else result.warnings
+                messages.append(f"{name}: {fault(error)}")
                 failures += 1
                 if failures == MAX_FAILURES:
                     result.errors.append(
@@ -141,10 +141,10 @@ def _collect_project(
     return complete
 
 
-def _is_late(run: dict[str, Any]) -> bool:
+def is_late(run: dict[str, Any]) -> bool:
     """Did the last attempt of the run start more than a day ago?"""
     try:
-        started = _time(run.get("run_started_at") or run["created_at"])
+        started = utc(run.get("run_started_at") or run["created_at"])
     except (KeyError, TypeError, ValueError):
         return True
     return datetime.datetime.now(datetime.UTC) - started > LATE
@@ -152,7 +152,7 @@ def _is_late(run: dict[str, Any]) -> bool:
 
 def run_file(data: Path, project: str, run: dict[str, Any], attempt: int) -> Path:
     """The month is that of the first attempt."""
-    month = _time(run["created_at"]).strftime("%Y-%m")
+    month = utc(run["created_at"]).strftime("%Y-%m")
     return data / "runs" / project / month / f"{int(run['id'])}-{int(attempt)}.json"
 
 
@@ -174,8 +174,8 @@ def _record(
     if not jobs or any(j["status"] != "completed" or not j["conclusion"] for j in jobs):
         raise _NotFinished(len(jobs))
 
-    created = _time(run["created_at"])
-    ends = [_time(job["completed_at"]) for job in jobs if job.get("completed_at")]
+    created = utc(run["created_at"])
+    ends = [utc(job["completed_at"]) for job in jobs if job.get("completed_at")]
     ended = max(ends, default=None)
     commit = run["head_sha"][:8]
     if not re.fullmatch("[0-9a-f]{8}", commit):
@@ -196,16 +196,16 @@ def _record(
     if attempt == 1 and workflow == night.workflow and run["event"] == "schedule":
         planned = planned_start(night.planned, created)
         if planned:
-            record["planned"] = _text(planned)
-    record["created"] = _text(created)
+            record["planned"] = time_text(planned)
+    record["created"] = time_text(created)
     if ended:
-        record["ended"] = _text(ended)
+        record["ended"] = time_text(ended)
     logs_until = (ended or created) + datetime.timedelta(days=project.logs_days)
     record["logs_until"] = logs_until.date().isoformat()
 
     wanted = {job.job: job for job in project.jobs if job.workflow == workflow}
     # A re-run of failed jobs lists the other jobs again, with their old times.
-    again = _time(run["run_started_at"]) if attempt > 1 else None
+    again = utc(run["run_started_at"]) if attempt > 1 else None
     record["jobs"] = []
     artifacts = None
     for job in jobs:
@@ -305,7 +305,7 @@ def _convert_again(project: Project, github: GitHub, data: Path, result: Result)
                 continue
             except RateLimited:
                 if changed:
-                    _write(data, path, record)
+                    write(data, path, record)
                 raise
             except GitHubError as error:
                 result.warnings.append(f"{label}: {clean(error, 300)}")
@@ -328,7 +328,7 @@ def _convert_again(project: Project, github: GitHub, data: Path, result: Result)
             result.converted[project.name] = result.converted.get(project.name, 0) + 1
         if changed:
             reports.run_schema().validate(record)
-            _write(data, path, record)
+            write(data, path, record)
 
 
 def _artifact(
@@ -337,15 +337,15 @@ def _artifact(
     """The first name of the entry that the job uploaded."""
     if not job.get("started_at") or not job.get("completed_at"):
         return None
-    start = _time(job["started_at"]) - SLACK
-    end = _time(job["completed_at"]) + SLACK
+    start = utc(job["started_at"]) - SLACK
+    end = utc(job["completed_at"]) + SLACK
     for name in entry.report:
         found = [
             artifact
             for artifact in artifacts
             if artifact["name"] == name
             and not artifact["expired"]
-            and start <= _time(artifact["created_at"]) <= end
+            and start <= utc(artifact["created_at"]) <= end
         ]
         if found:
             return max(found, key=lambda artifact: artifact["created_at"])
@@ -371,22 +371,22 @@ def _job(entry: Job, job: dict[str, Any], again: datetime.datetime | None) -> di
         if test_step and test_step.get("conclusion"):
             record["test_step"] = clean(test_step["conclusion"])
 
-    copied = bool(again and job.get("completed_at") and _time(job["completed_at"]) < again)
+    copied = bool(again and job.get("completed_at") and utc(job["completed_at"]) < again)
     if copied:
         record["copied"] = True
 
     # A job without a runner never started. GitHub gives it a start time anyway.
     if job.get("runner_id") and job.get("started_at"):
         if not copied:
-            _seconds(record, "wait_s", job.get("created_at"), _time(job["started_at"]))
+            seconds(record, "wait_s", job.get("created_at"), utc(job["started_at"]))
         if job.get("completed_at"):
-            _seconds(record, "ci_s", job["started_at"], _time(job["completed_at"]))
+            seconds(record, "ci_s", job["started_at"], utc(job["completed_at"]))
     return record
 
 
-def _seconds(record: dict, key: str, start: str | None, end: datetime.datetime) -> None:
+def seconds(record: dict, key: str, start: str | None, end: datetime.datetime) -> None:
     if start:
-        seconds = int((end - _time(start)).total_seconds())
+        seconds = int((end - utc(start)).total_seconds())
         if seconds >= 0:
             record[key] = seconds
 
@@ -404,15 +404,15 @@ def planned_start(
     return None
 
 
-def _time(text: str) -> datetime.datetime:
+def utc(text: str) -> datetime.datetime:
     return datetime.datetime.fromisoformat(text).astimezone(datetime.UTC)
 
 
-def _text(time: datetime.datetime) -> str:
+def time_text(time: datetime.datetime) -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def _write(data: Path, path: Path, record: dict[str, Any]) -> None:
+def write(data: Path, path: Path, record: dict[str, Any]) -> None:
     """Write the whole file or nothing."""
     path.parent.mkdir(parents=True, exist_ok=True)
     # Outside of runs/: a file that a stop leaves here is never committed.
