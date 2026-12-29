@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 TiaC Systems
 # SPDX-License-Identifier: Apache-2.0
-"""The start page: its calculations with node, the page itself in Chromium."""
+"""The page: its calculations with node, the page itself in Chromium."""
 
 import datetime
 import functools
@@ -33,15 +33,18 @@ CSP = (
     "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; "
     "img-src data:; base-uri 'none'; form-action 'none'"
 )
+PAGE = ROOT / "tests" / "fixtures" / "page"
+NOW = datetime.datetime(2026, 12, 22, 18, tzinfo=datetime.UTC)  # after the newest stored night
 HOSTILE = "<img src=x onerror=alert(1)> {{ 7*7 }}"
 
 
 @needs_node
-def test_calculations():
+@pytest.mark.parametrize(
+    "file", sorted((ROOT / "tests" / "page").glob("*.test.js")), ids=lambda file: file.name
+)
+def test_calculations(file):
     assert NODE, "no node"
-    done = subprocess.run(
-        [NODE, "--test", str(ROOT / "tests" / "page" / "calc.test.js")], capture_output=True
-    )
+    done = subprocess.run([NODE, "--test", str(file)], capture_output=True)
     assert done.returncode == 0, done.stdout.decode()
 
 
@@ -67,7 +70,10 @@ def serve():
         server.shutdown()
 
 
-def show(address: str, width: int = 1000, scheme: str = "light", without: str = "") -> dict:
+def show(
+    address: str, width: int = 1360, scheme: str = "light", without: str = "", steps=()
+) -> dict:
+    """What the page shows after the steps, see browser.mjs."""
     assert NODE and BROWSER, "no node or no Chromium"
     version = subprocess.run([NODE, "--version"], capture_output=True, text=True).stdout
     flags = ["--experimental-websocket"] if int(version[1:].split(".")[0]) < 22 else []
@@ -77,6 +83,7 @@ def show(address: str, width: int = 1000, scheme: str = "light", without: str = 
         capture_output=True,
         text=True,
         timeout=90,
+        env=os.environ | {"STEPS": json.dumps(steps), "NOW": NOW.isoformat()},
     )
     assert done.returncode == 0, done.stderr
     return json.loads(done.stdout)
@@ -87,54 +94,170 @@ def test_content_security_policy():
     assert f'http-equiv="Content-Security-Policy"\n        content="{CSP}"' in html
 
 
+def center(selector: str) -> str:
+    """For a step: the middle of an element."""
+    return (
+        f"(() => {{ const e = document.querySelector({json.dumps(selector)});"
+        " e.scrollIntoView({ block: 'center' }); const b = e.getBoundingClientRect();"
+        " return [b.left + b.width / 2, b.top + b.height / 2]; })()"
+    )
+
+
+def change(path, edit) -> None:
+    """Edit a JSON file of the site."""
+    content = read(path)
+    edit(content)
+    path.write_text(json.dumps(content))
+
+
+def add_times(folder) -> None:
+    """Give the built site the times of `index.json`, as the collector stores them for a PR."""
+    times = read(PAGE / "times.json")
+
+    def edit(index):
+        for entry in index["projects"]:
+            entry["times"] = times[entry["project"]]["times"]
+
+    change(folder / "api" / "v1" / "index.json", edit)
+
+
 def built(tmp_path, runs):
-    """A site from real stored runs, collected now."""
+    """A site from real stored runs, collected at NOW."""
     store(tmp_path / "data", runs)
-    now = datetime.datetime.now(datetime.UTC)
-    times = {"bridle": now.strftime("%Y-%m-%dT%H:%M:%SZ")}
+    times = {"bridle": NOW.strftime("%Y-%m-%dT%H:%M:%SZ")}
     (tmp_path / "data" / "collected.json").write_text(json.dumps(times))
-    site.build([BRIDLE, AFFIRMATRIX], tmp_path / "data", tmp_path / "site", now, {})
+    site.build([BRIDLE, AFFIRMATRIX], tmp_path / "data", tmp_path / "site", NOW, {})
     return tmp_path / "site"
 
 
 @needs_browser
-@pytest.mark.parametrize("width, scheme", [(1000, "light"), (360, "dark")])
-def test_page_with_real_runs(tmp_path, serve, width, scheme):
+@pytest.mark.parametrize("width, scheme", [(1360, "light"), (360, "dark")])
+def test_overview_with_real_runs(tmp_path, serve, width, scheme):
     folder = built(tmp_path, fixture("before-gap", "good", "no-test"))
+    add_times(folder)
     address = serve(folder)
     page = show(address, width, scheme)
-    assert page["errors"] == []
+    assert page["errors"] == [] and page["title"] == "CI dashboard"
     assert all(url.startswith((address, "data:")) for url in page["requests"])
-    # The first view needs no other data file.
+    # The overview needs no other data file.
     data = [url for url in page["requests"] if url.endswith(".json")]
     assert data == [f"{address}api/v1/index.json"]
-    # "No test ran" is worse than "no data".
-    assert page["cards"] == ["bridle", "affirmatrix"]
-    assert "There is no complete push yet." in page["text"]
-    assert "samples: no test ran. The step “Fetch binary blobs” stopped the job." in page["text"]
-    assert "2 built (4 fewer than on 17 Dec)" in page["text"]
-    assert "This page was made" not in page["text"]
-    # What changed since the last good night.
-    assert "Since the last good night, 17 Dec" in page["text"]
-    assert "The problem started without a new commit in this repo." in page["text"]
-    assert "a dependency that follows a branch" in page["text"]
-    # The rest is closed.
+    # "No test ran" is worse than "no data". The menu has the same order.
+    assert [p["name"] for p in page["projects"]] == ["bridle", "affirmatrix"]
+    assert page["menu"] == [
+        {"text": "Overview", "href": "./", "current": "page"},
+        {"text": "∅bridle: No test ran", "href": "./?project=bridle", "current": None},
+        {"text": "–affirmatrix: No data yet, with a note about its data"}
+        | {"href": "./?project=affirmatrix", "current": None},
+    ]
+    bridle, affirmatrix = page["projects"]
+    assert bridle["cells"][1] == "∅ No test ranlast good: 17 Dec"
+    assert bridle["cells"][3:] == [
+        "▲ longer than usual: 2 h 49 minusually 32 min",
+        "▲ longer than usual: 2 h 11 minusually 3 s",
+        "10 h 43 minusually 11 h 41 minshorter: samples and upstream stopped early",
+    ]
+    assert "It is not known when data was last collected." in affirmatrix["cells"][1]
+    # One row of 30 days, also on a phone.
+    assert page["rows"] == [1] and len(bridle["days"]) == 30
+    shown = [day["class"] for day in bridle["days"]]
+    assert "box s-missing" in shown and "box s-no-test-ran" in shown
+    assert page["overflow"] <= 0 and "This page was made" not in page["text"]
+
+
+@needs_browser
+@pytest.mark.parametrize("width, scheme", [(1360, "light"), (360, "dark")])
+def test_project_with_real_runs(tmp_path, serve, width, scheme):
+    folder = built(tmp_path, fixture("before-gap", "good", "no-test"))
+    add_times(folder)
+    address = serve(folder)
+    page = show(f"{address}?project=bridle", width, scheme)
+    assert page["errors"] == [] and page["title"] == "bridle – CI dashboard"
+    assert [m["current"] for m in page["menu"]] == [None, "page", None]
+    assert page["badges"][0]["text"] == "No test ran" and "Newest night: 22 Dec" in page["text"]
+    assert page["alerts"] == [
+        "samples: no test ran, stopped in “Fetch binary blobs” · "
+        "upstream: no test ran, stopped in “Fetch binary blobs” · 4 tests missing "
+        "Details of the problem"
+    ]
+    assert [tile[0] for tile in page["tiles"]] == [
+        "Time per PR, last 10",
+        "of that, waiting for a runner",
+        "Duration of the last night, from the planned start",
+        "Tests that passed",
+    ]
+    assert page["tiles"][3][1].startswith("▼ fewer than in the last good night: ")
+    assert page["overflow"] <= 0
+
+    page = show(f"{address}?project=bridle&view=details", width, scheme)
+    assert page["errors"] == [] and page["title"] == "Details – bridle – CI dashboard"
     for text in [
+        "samples: no test ran. The step “Fetch binary blobs” stopped the job.",
+        "2 built (4 fewer than on 17 Dec)",
+        "Since the last good night, 17 Dec",
+        "The problem started without a new commit in this repo.",
         "a report is missing or not complete: samples, upstream.",
         "Run of the first night that was not good",
         "Times of the jobs",
+        "Run of samples",
     ]:
-        assert text in page["all"] and text not in page["text"], text
-    assert "Run of samples" in page["text"]
-    assert "GitHub keeps the logs until" in page["text"] or "The logs expired after" in page["text"]
-    # One row of 30 days, also on a phone.
-    assert page["rows"] == [1] and len(page["boxes"]) == 30
-    # Each box stands above its day of the curve.
-    assert page["apart"] and max(page["apart"]) < 2
-    assert "box s-missing" in page["boxes"] and "box s-no-test-ran" in page["boxes"]
-    assert page["canvases"] == 1 and page["overflow"] <= 0
-    assert any(f.startswith("SUMMARY") for f in page["focus"])
+        assert text in page["text"], text
+    assert "differs from their middle value by at least 10 %" in page["all"]
+    assert page["overflow"] <= 0
+
+
+@needs_browser
+def test_without_the_times(tmp_path, serve):
+    """Older data files: a number without data is not there."""
+    folder = built(tmp_path, fixture("good"))
+    change(
+        folder / "api" / "v1" / "index.json",
+        lambda index: [entry.pop("times", None) for entry in index["projects"]],
+    )
+    address = serve(folder)
+    page = show(f"{address}?project=bridle")
+    assert page["errors"] == [] and [tile[0] for tile in page["tiles"]] == ["Tests that passed"]
+    assert show(address)["projects"][0]["cells"][3:] == ["–", "–", "–"]
+
+
+@needs_browser
+def test_keyboard_links_and_the_back_button(tmp_path, serve):
+    address = serve(built(tmp_path, fixture("good")))
+    here = """[location.search, document.querySelector('h1').textContent,
+      document.activeElement.tagName]"""
+    page = show(
+        address,
+        steps=[
+            {"key": "Tab"},
+            {"key": "Tab"},
+            "document.activeElement.textContent",
+            {"key": "Enter"},
+            here,
+            {"click": center(".tabs a:last-child")},
+            here,
+            "history.back()",
+            here,
+        ],
+    )
+    first, _, opened, _, details, _, back = page["steps"][2:]
+    assert first.startswith("–affirmatrix")
+    assert opened == ["?project=affirmatrix", "affirmatrix", "H1"]
+    assert details == ["?project=affirmatrix&view=details", "affirmatrix", "H1"]
+    assert back[:2] == ["?project=affirmatrix", "affirmatrix"]
+    # The page did not load again, and the focus can be seen.
+    assert len([url for url in page["requests"] if url.endswith("index.json")]) == 1
     assert all(f.endswith("solid") for f in page["focus"] if not f.startswith("BODY"))
+
+
+@needs_browser
+def test_unknown_project(tmp_path, serve):
+    address = serve(built(tmp_path, fixture("good")))
+    for query in ("?project=nothing", "?project=../bridle", "?project="):
+        page = show(address + query)
+        assert page["alerts"] == ["There is no project with this name."], query
+        assert len(page["menu"]) == 3 and page["errors"] == []
+    page = show(address + "?project=bridle&view=foo")
+    assert "There is no view “foo”. This shows the summary." in page["alerts"]
 
 
 def every_state(folder):
@@ -243,59 +366,80 @@ def contrast(first: str, second: str) -> float:
 def test_page_with_each_state(tmp_path, serve):
     folder = built(tmp_path, fixture("good"))
     every_state(folder)
-    page = show(serve(folder), scheme="dark")
+    address = serve(folder)
+    page = show(address, scheme="dark")
     assert page["errors"] == []
+    names = [p["name"] for p in page["projects"]]
     # Only the fresh projects that passed come last.
-    assert page["cards"][-3:] == ["a-passed", "j-pushes", "m-gone"]
-    assert "l-broken" not in page["cards"] and len(page["cards"]) == 12
-    assert "3 projects cannot be shown: the data is broken." in page["text"]
-    shown = dict(zip(page["cards"], page["shown"], strict=True))
-    badges = {name: [b["text"] for b in card["badges"]] for name, card in shown.items()}
-    assert badges["b-failed"] == ["✕ Failed"]
-    assert badges["c-nofit"] == ["? Setup does not fit"]
-    assert badges["d-noreport"] == ["– No report"]
-    assert badges["h-none"] == ["– No data yet"]
-    assert badges["i-stopped"] == ["No night since 17 Dec"]
-    assert badges["k-new"] == ["? new-state"]
-    new = shown["k-new"]["badges"][0]
-    assert contrast(new["color"], new["background"]) >= 4.5
-    assert page["cards"].index("i-stopped") < page["cards"].index("f-old")
-    old = dict(zip(page["cards"], page["badges"], strict=False))
-    assert "old" not in old["a-passed"]
-    assert "old" in old["f-old"] and "old" in old["g-unknown"]
-    assert f"1 test missing: hil: {HOSTILE}, last on 16 Dec." in page["text"]
-    assert "No longer in projects.yaml: gone-job." in page["text"]
-    assert f"hil: {HOSTILE}, run time 3 s, usually about 1 s." in page["text"]
-    assert "hil: the depth in projects.yaml went from run to build." in page["text"]
-    assert "Run of the last good night, 16 Dec" in page["all"]
-    assert "Since the good night before" in page["text"]
-    # All problems, the worst first.
-    assert [text.split(":")[0] for text in shown["b-failed"]["problems"]] == ["hil", "samples"]
+    assert names[-3:] == ["a-passed", "j-pushes", "m-gone"]
+    assert "l-broken" not in names and len(names) == 12
+    assert len(page["menu"]) == 13
+    assert "3 projects cannot be shown: the data is broken." in page["alerts"]
+    state = {p["name"]: p["cells"][1] for p in page["projects"]}
+    assert state["b-failed"].startswith("✕ Failed")
+    assert state["c-nofit"].startswith("? Setup does not fit")
+    assert state["d-noreport"] == "– No reportno good night yet"
+    assert state["h-none"] == "– No data yet"
+    assert "No night since 17 Dec." in state["i-stopped"]
+    assert state["k-new"].startswith("? new-state")
+    assert names.index("i-stopped") < names.index("f-old")
+    assert "(old result)" not in state["a-passed"]
+    assert "(old result)" in state["f-old"] and "(old result)" in state["g-unknown"]
+    assert "It is not known when data was last collected." in state["g-unknown"]
+    assert "The newest runs are left out" in state["e-running"]
     # A day with a failed push and a later one that passed.
-    day = [d for d in shown["j-pushes"]["days"] if d["text"].startswith("17 Dec")]
-    assert day == [
+    pushes = next(p for p in page["projects"] if p["name"] == "j-pushes")
+    assert [d for d in pushes["days"] if d["text"].startswith("17 Dec")] == [
         {
             "class": "box s-failed later",
             "text": "17 Dec: Failed, the worst of 2 pushes; a later push passed",
         }
     ]
-    assert [row[:2] for row in shown["j-pushes"]["rows"]] == [
-        ["17 Dec", "Passed"],
-        ["17 Dec", "Failed"],
-    ]
-    links = shown["a-passed"]["links"]
-    assert [link["text"].endswith(" of a-passed") for link in links] == [True, True]
-    assert links[0]["href"].startswith("https://github.com/") and links[0]["rel"] == "noreferrer"
-    for text in ["old result", "It is not known when data was last collected.",
-                 "A newer night is still running.", "The newest runs are left out",
-                 "There is no night yet in which all jobs passed.",
-                 "There is no complete night yet."]:  # fmt: skip
-        assert text in page["text"]
-    # Untrusted text stays text.
-    assert HOSTILE in page["text"] and page["injected"] == 0
-    assert not [
-        link for link in page["links"] if not link.startswith(("https://github.com/", "api/"))
-    ]
+
+    def project(name, view="details"):
+        page = show(f"{address}?project={name}&view={view}")
+        assert page["errors"] == [], name
+        return page
+
+    stopped = project("i-stopped")["badges"][0]
+    assert stopped["text"] == "No night since 17 Dec"
+    for name in ("k-new", "d-noreport", "c-nofit", "f-old", "b-failed"):
+        shown = project(name)["badges"][0]
+        back = "rgb(243, 244, 246)" if shown["background"] == "rgba(0, 0, 0, 0)" else None
+        assert contrast(shown["color"], back or shown["background"]) >= 4.5, name
+    assert "A newer night is still running." in project("e-running", "summary")["text"]
+    assert "There is no complete night yet." in project("h-none", "summary")["text"]
+    broken = project("l-broken")
+    assert broken["alerts"] == ["This project cannot be shown: the data is broken."]
+    gone = project("m-gone")
+    assert "1 test missing Details" not in gone["text"] and "1 test missing" in gone["alerts"][0]
+    assert f"1 test missing: hil: {HOSTILE}, last on 16 Dec." in gone["text"]
+    assert "No longer in projects.yaml: gone-job." in gone["text"]
+    assert f"hil: {HOSTILE}, run time 3 s, usually about 1 s." in gone["text"]
+    assert "hil: the depth in projects.yaml went from run to build." in gone["text"]
+    assert "Run of the last good night, 16 Dec" in gone["text"]
+    assert "Since the good night before" in gone["text"]
+    # Untrusted text stays text, and links go only to GitHub and to our own files.
+    failed = project("b-failed")
+    assert HOSTILE in failed["alerts"][0] and HOSTILE in failed["text"]
+    for shown in (gone, failed):
+        assert shown["injected"] == 0 and set(shown["rels"]) == {"noreferrer"}
+        assert all(
+            link.startswith(("https://github.com/", "./", "api/")) for link in shown["links"]
+        )
+
+
+@needs_browser
+def test_broken_changes_hide_only_their_part(tmp_path, serve):
+    folder = built(tmp_path, fixture("good", "no-test"))
+
+    def edit(index):
+        index["projects"][0]["changes"] |= {"marks": None, "night_commits": None}
+
+    change(folder / "api" / "v1" / "index.json", edit)
+    page = show(f"{serve(folder)}?project=bridle&view=details")
+    assert page["errors"] == [] and "Run of samples" in page["text"]
+    assert page["alerts"][-1:] == ["This part cannot be shown: the data is broken."]
 
 
 @needs_browser
@@ -313,7 +457,7 @@ def test_page_without_data(tmp_path, serve):
     path = folder / "api" / "v1" / "index.json"
     path.write_text(json.dumps(read(path) | {"projects": [], "generated": "2026-01-01T00:00:00Z"}))
     page = show(address)
-    assert page["errors"] == [] and page["cards"] == []
+    assert page["errors"] == [] and page["projects"] == []
     assert "The data has no project yet." in page["text"]
     assert "This page was made" in page["text"] and "It is old." in page["text"]
 

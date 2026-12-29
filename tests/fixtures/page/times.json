@@ -1,0 +1,58 @@
+{
+ "bridle": {
+  "times": {
+   "pr_total": {
+    "now_s": 10130,
+    "longer": true,
+    "count": 10,
+    "before": 67,
+    "usual_s": 1944
+   },
+   "pr_wait": {
+    "now_s": 7888,
+    "longer": true,
+    "count": 10,
+    "before": 67,
+    "usual_s": 3
+   },
+   "night": {
+    "now_s": 38592,
+    "longer": false,
+    "count": 1,
+    "before": 29,
+    "usual_s": 42045,
+    "stopped_early": [
+     "samples",
+     "upstream"
+    ]
+   }
+  },
+  "prs": "bridle/prs.json"
+ },
+ "affirmatrix": {
+  "times": {
+   "pr_total": {
+    "now_s": 666,
+    "longer": true,
+    "count": 10,
+    "before": 23,
+    "usual_s": 202
+   },
+   "pr_wait": {
+    "now_s": 3,
+    "longer": false,
+    "count": 10,
+    "before": 23,
+    "usual_s": 3
+   },
+   "night": {
+    "now_s": 210,
+    "longer": false,
+    "count": 1,
+    "before": 11,
+    "usual_s": 134
+   }
+  },
+  "prs": "affirmatrix/prs.json"
+ }
+}

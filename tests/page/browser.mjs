@@ -3,6 +3,11 @@
 // Open a page in Chromium through its debug protocol, and print what it shows.
 // No packages: node has WebSocket. Use:
 //   node browser.mjs <chromium> <address> <width> <light|dark> [screenshot.png] [nojs|<blocked>]
+// STEPS: a JSON list, done one after the other after the page is shown. A text is an
+// expression, and its value goes to `steps` of the output. {"move": <expression>} moves the
+// mouse to the [x, y] of the expression, {"click": <expression>} also clicks there, and
+// {"key": "Enter"} presses a key.
+// NOW: the time at which the page opens, for the page. Without it, the time of the computer.
 import { spawn } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -57,54 +62,72 @@ async function main() {
   const size = { width: Number(width), height: 900, deviceScaleFactor: 1, mobile: Number(width) < 600 };
   await send("Emulation.setDeviceMetricsOverride", size);
   await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: scheme }] });
+  if (process.env.NOW) {
+    const ahead = Date.parse(process.env.NOW) - Date.now();
+    await send("Page.addScriptToEvaluateOnNewDocument", {
+      source: `{ const real = Date.now; Date.now = () => real() + ${ahead}; }`,
+    });
+  }
   if (without === "nojs") await send("Emulation.setScriptExecutionDisabled", { value: true });
   else if (without) await send("Network.setBlockedURLs", { urls: [`*${without}`] });
   await send("Page.navigate", { url: address });
   for (let i = 0; i < 100; i++) {
     await sleep(100);
-    if (await run("!!document.querySelector('.card, [role=alert], footer')")) break;
+    if (await run("!!document.querySelector('main[data-ready]')")) break;
   }
   await sleep(500);
+  const press = async (key, code) => {
+    const text = key === "Enter" ? "\r" : undefined;
+    for (const type of ["keyDown", "keyUp"]) {
+      await send("Input.dispatchKeyEvent", { type, key, code: key, windowsVirtualKeyCode: code, text });
+    }
+  };
+  const steps = [];
+  for (const step of JSON.parse(process.env.STEPS || "[]")) {
+    if (step.key) await press(step.key, { Tab: 9, Enter: 13, " ": 32 }[step.key]);
+    const expression = step.move ?? step.click ?? (typeof step === "string" ? step : "null");
+    const done = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true });
+    if (done.exceptionDetails) errors.push(`step: ${done.exceptionDetails.exception?.description}`);
+    const value = done.result.value ?? null;
+    if (step.move || step.click) {
+      const mouse = { x: value[0], y: value[1], button: "left", clickCount: 1 };
+      await send("Input.dispatchMouseEvent", { ...mouse, button: "none", type: "mouseMoved" });
+      if (step.click) for (const type of ["mousePressed", "mouseReleased"]) await send("Input.dispatchMouseEvent", { ...mouse, type });
+    }
+    steps.push(value);
+    await sleep(300);
+  }
   const shown = await run(`({
+    title: document.title,
     text: document.body.innerText,
     // Also what is behind a closed part.
     all: document.querySelector("main").textContent,
-    cards: [...document.querySelectorAll(".card")].map((c) => c.dataset.project),
-    badges: [...document.querySelectorAll(".badge")].map((b) => b.className),
-    // For each card: its badges and problems, the text of its boxes and rows.
-    shown: [...document.querySelectorAll(".card")].map((c) => ({
-      badges: [...c.querySelectorAll(".badge")].map((b) => ({
-        text: b.textContent, color: getComputedStyle(b).color, background: getComputedStyle(b).backgroundColor,
-      })),
-      problems: [...c.querySelectorAll(".problems li")].map((l) => l.textContent),
-      days: [...c.querySelectorAll(".strip li")].map((b) => ({ class: b.className, text: b.title })),
-      rows: [...c.querySelectorAll("tbody tr")].map((r) => [...r.children].map((cell) => cell.textContent)),
-      links: [...c.querySelectorAll("a")].map((a) => ({ text: a.textContent, rel: a.rel, href: a.getAttribute("href") })),
+    alerts: [...document.querySelectorAll(".alert")].map((a) => a.textContent),
+    menu: [...document.querySelectorAll(".menu a")].map((a) => ({
+      text: a.textContent, href: a.getAttribute("href"), current: a.getAttribute("aria-current"),
     })),
-    boxes: [...document.querySelectorAll(".card .box")].map((b) => b.className),
+    // The overview: for each project the text of its cells and its boxes.
+    projects: [...document.querySelectorAll("tr[data-project]")].map((r) => ({
+      name: r.dataset.project,
+      cells: [...r.children].map((cell) => cell.textContent),
+      days: [...r.querySelectorAll(".strip li")].map((b) => ({ class: b.className, text: b.title })),
+    })),
     rows: [...document.querySelectorAll(".strip")].map(
       (s) => new Set([...s.children].map((b) => b.offsetTop)).size),
+    badges: [...document.querySelectorAll(".badge")].map((b) => ({
+      class: b.className, text: b.textContent, color: getComputedStyle(b).color, background: getComputedStyle(b).backgroundColor,
+    })),
+    tiles: [...document.querySelectorAll(".tile")].map((t) => [...t.children].map((c) => c.textContent)),
     canvases: [...document.querySelectorAll("canvas")].filter((c) => c.width > 0).length,
-    // How far a day of a curve is from its box, in pixels.
-    apart: [...document.querySelectorAll(".card")].filter((c) => c.querySelector("canvas")).map((c) => {
-      const canvas = c.querySelector("canvas");
-      const scale = window.Chart.getChart(canvas).scales.x;
-      const left = canvas.getBoundingClientRect().left;
-      return Math.max(...[...c.querySelectorAll(".box")].map((box, i) => {
-        const at = box.getBoundingClientRect();
-        return Math.abs(left + scale.getPixelForValue(i) - (at.left + at.right) / 2);
-      }));
-    }),
     injected: document.querySelectorAll("img, main script, main iframe").length,
     overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     links: [...document.querySelectorAll("a[href]")].map((a) => a.getAttribute("href")),
+    rels: [...document.querySelectorAll('a[href^="http"]')].map((a) => a.rel),
   })`);
   // Press Tab and note what gets the focus.
   shown.focus = [];
   for (let i = 0; i < 12; i++) {
-    for (const type of ["keyDown", "keyUp"]) {
-      await send("Input.dispatchKeyEvent", { type, key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
-    }
+    await press("Tab", 9);
     shown.focus.push(await run(
       "document.activeElement.tagName + ' ' + getComputedStyle(document.activeElement).outlineStyle"));
   }
@@ -117,7 +140,7 @@ async function main() {
     writeFileSync(picture, Buffer.from(shot.data, "base64"));
   }
   socket.close();
-  console.log(JSON.stringify({ ...shown, errors, requests }));
+  console.log(JSON.stringify({ ...shown, steps, errors, requests }));
 }
 
 try {

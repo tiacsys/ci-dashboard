@@ -21,8 +21,7 @@ test("the worst state comes first, then the name", () => {
   assert.deepEqual(calc.order(list, NOW).map((p) => p.project), [
     "b-failed", "y-failed", "z-notest", "x-fit", "a-report", "none", "old", "fresh",
   ]);
-  assert.equal(calc.hasProblem(project("a"), NOW), false);
-  assert.equal(calc.hasProblem(project("a", { incomplete: true }), NOW), true);
+  assert.ok(calc.rank(project("a", { incomplete: true }), NOW) < calc.rank(project("a"), NOW));
 });
 
 test("a state that the page does not know is with the problems", () => {
@@ -33,7 +32,6 @@ test("a state that the page does not know is with the problems", () => {
   assert.deepEqual(calc.order(list, NOW).map((p) => p.project), [
     "y-report", "z-new", "c-none", "b-old", "a-fresh",
   ]);
-  assert.ok(calc.hasProblem(project("a", { state: "new-state" }), NOW));
 });
 
 test("an old result is old", () => {
@@ -41,7 +39,6 @@ test("an old result is old", () => {
   assert.equal(calc.freshness(project("a"), NOW + 24 * 3600000).old, true);
   assert.equal(calc.freshness(project("a", { collected: null }), NOW).old, true);
   assert.equal(calc.freshness(project("a", { collected: "soon" }), NOW).old, true);
-  assert.ok(calc.hasProblem(project("a"), NOW + 48 * 3600000));
 });
 
 test("one box for each of the last 30 days", () => {
@@ -73,7 +70,6 @@ test("a day with some pushes has the worst state, and says if a later one passed
   assert.deepEqual([box.night, box.count, box.state, box.later], [2, 3, "failed", true]);
   assert.deepEqual(box.passed_by_depth, { run: 2 });
   assert.equal(calc.dayText(push, box), "29 Dec: Failed, the worst of 3 pushes; a later push passed");
-  assert.deepEqual(calc.rows(push, list).map((row) => row.state), ["running", "passed", "failed"]);
 
   push.recent[1].state = "no-report";
   const worse = calc.days(push, "2026-12-29T10:00:00Z")[29];
@@ -92,7 +88,6 @@ test("nights that stop are a problem, but today alone is not", () => {
     date: "2026-12-17", recent: [night], missing_dates: ["2026-12-18", "2026-12-28"],
   });
   assert.equal(calc.stoppedSince(stopped), "2026-12-17");
-  assert.ok(calc.hasProblem(stopped, NOW));
   const old = project("a-old", { collected: "2026-12-01T00:00:00Z" });
   const list = [project("a-fresh"), old, stopped, project("b", { state: "no-report" })];
   assert.deepEqual(calc.order(list, NOW).map((p) => p.project), ["b", "z-stopped", "a-old", "a-fresh"]);
@@ -109,16 +104,6 @@ test("nights that stop are a problem, but today alone is not", () => {
   fine({ collected: "2026-12-18T01:00:00Z" });
 });
 
-test("the table has one row for each day without a night", () => {
-  const list = calc.days(project("a", {
-    recent: [{ night: 1, date: "2026-12-27", state: "failed" }], missing_dates: ["2026-12-28"],
-  }), "2026-12-29T10:00:00Z");
-  const rows = calc.rows(project("a", { recent: [{ night: 1, date: "2026-12-27", state: "failed" }] }), list);
-  assert.deepEqual(rows.map((row) => [row.date, row.state]), [
-    ["2026-12-28", "missing"], ["2026-12-27", "failed"],
-  ]);
-});
-
 test("a pass says how deep it went", () => {
   const word = (passed_by_depth, state = "passed") => calc.stateWord(project("a", { state, passed_by_depth }));
   assert.equal(word({ configure: 2, build: 2, run: 1 }), "Passed");
@@ -126,16 +111,6 @@ test("a pass says how deep it went", () => {
   assert.equal(word({ configure: 2 }), "Passed (only configured)");
   assert.equal(word({}), "Passed");
   assert.equal(word({ configure: 2 }, "failed"), "Failed");
-});
-
-test("a number that is not there is a gap, not 0", () => {
-  const curves = calc.curves([
-    { passed_by_depth: { configure: 257, run: 0 } }, { passed_by_depth: {} },
-    { passed_by_depth: { run: 33 } },
-  ]);
-  assert.deepEqual(curves.map((c) => [c.depth, c.values]), [
-    ["run", [0, null, 33]], ["configure", [257, null, null]],
-  ]);
 });
 
 test("the numbers are not one sum, and a fall is said in words", () => {
@@ -183,6 +158,9 @@ test("only a link to a run on GitHub", () => {
 
 test("an unknown state is shown, not hidden", () => {
   assert.equal(calc.state("new-state").word, "new-state");
+  // Never "undefined" or "[object Object]".
+  assert.deepEqual([undefined, null, {}, "", "constructor"].map((name) => calc.state(name).word),
+    ["unknown", "unknown", "unknown", "unknown", "constructor"]);
   assert.equal(calc.state("no-test-ran").word, "No test ran");
   assert.notEqual(calc.state("no-test-ran").symbol, calc.state("failed").symbol);
 });
@@ -200,14 +178,10 @@ const changes = (more) => ({
   ...more,
 });
 
-test("changes are shown for a problem, or for changed tests", () => {
-  assert.equal(calc.showChanges(project("a", { changes: null })), false);
-  assert.equal(calc.showChanges(project("a", { changes: changes() })), false);
-  assert.equal(calc.showChanges(project("a", { state: "failed", changes: changes() })), true);
+test("changed tests in words", () => {
   const gone = changes();
   gone.tests.missing = { count: 7, list: [{ job: "hil", name: "x", platform: "b", last_date: "2026-12-16" }] };
   const passed = project("a", { changes: gone });
-  assert.equal(calc.showChanges(passed), true);
   assert.equal(calc.changesTitle(passed), "Since the good night before, 17 Dec");
   assert.deepEqual(calc.testLines(passed), ["7 tests missing: hil: x (b), last on 16 Dec, and 6 more."]);
   assert.deepEqual(calc.comparedLines(passed), ["Tests not compared, a report is missing or not complete: samples."]);
@@ -228,7 +202,6 @@ test("changes are shown for a problem, or for changed tests", () => {
   const lost = project("a", { changes: changes({
     removed_jobs: ["apps"], jobs: { hil: { compared: true, was_depth: "run", depth: "build" } },
   }) });
-  assert.equal(calc.showChanges(lost), true);
   assert.deepEqual(calc.testLines(lost), [
     "No longer in projects.yaml: apps.", "hil: the depth in projects.yaml went from run to build.",
   ]);
@@ -252,7 +225,6 @@ test("unusual values in words, and that some are not judged", () => {
     mark({ metric: "run_s", job: "hil", name: "uart", platform: "b", value: 15.55, median: 7.2 }),
     mark({ metric: "flash_b", job: "hil", name: "uart", value: 81000, median: 80000 }),
   ] } }) });
-  assert.equal(calc.showChanges(marked), true);
   assert.deepEqual(calc.markLines(marked), [
     "Start delay 2 h 0 min, usually about 1 h 0 min.",
     "samples: CI time 2 h 0 min, usually about 1 h 0 min.",
@@ -281,4 +253,59 @@ test("times, logs and links", () => {
     assert.equal(calc.githubUrl("a/b", bad), null);
   }
   assert.equal(calc.githubUrl("c/d", run), null);
+});
+
+test("the problem in one line", () => {
+  const stopped = { state: "no-test-ran", failed_step: "Fetch" };
+  const line = (more) => calc.problemLine(project("a", more));
+  assert.equal(line({}), "");
+  assert.equal(line({ problems: { samples: stopped, hil: { state: "failed", failed: 2, failed_step: "Post" } } }),
+    "hil: failed, 2 tests, failed in “Post” · samples: no test ran, stopped in “Fetch”");
+  // All jobs passed, but a test is gone.
+  const gone = changes();
+  gone.tests.missing.count = 1;
+  assert.equal(line({ changes: gone }), "1 test missing");
+  assert.equal(line({ changes: { tests: null } }), "");
+});
+
+test("a note says that the data is old, stopped or not complete", () => {
+  assert.deepEqual(calc.notes(project("a"), NOW), []);
+  const night = { night: 1, date: "2026-12-17", state: "passed" };
+  const all = calc.notes(project("a", {
+    collected: "2026-12-26T00:00:00Z", incomplete: true, date: "2026-12-17", recent: [night], missing_dates: ["2026-12-18"],
+  }), NOW);
+  assert.equal(all[0], "No night since 17 Dec.");
+  assert.match(all[1], /^Data collected 3 days ago\. This is old/);
+  assert.match(all[2], /^The newest runs are left out/);
+});
+
+test("a key number has its usual value, and is not there without data", () => {
+  assert.deepEqual(calc.tiles(project("a")), []);
+  const part = (more) => ({ now_s: 10140, usual_s: 1920, longer: true, count: 10, before: 67, ...more });
+  const tiles = calc.tiles(project("a", {
+    times: { pr_total: part({ count: 4 }), pr_wait: null, night: part({ longer: false, stopped_early: ["samples", "upstream"] }) },
+    passed_by_depth: { configure: 257, build: 11, run: 33 },
+    last_good_passed_by_depth: { configure: 257, build: 769, run: 33 }, last_good_date: "2026-12-17",
+  }));
+  assert.deepEqual(tiles.map((t) => [t.label, t.sign, t.text, t.notes]), [
+    ["Time per PR, last 4", "▲", "2 h 49 min", ["usually 32 min"]],
+    ["Duration of the last night, from the planned start", "", "2 h 49 min",
+      ["usually 32 min", "shorter: samples and upstream stopped early"]],
+    ["Tests that passed", "▼", "33 ran, 11 built", ["last good night, 17 Dec: 33 ran, 769 built"]],
+  ]);
+  const push = calc.tiles(project("a", { event: "push", times: { night: { now_s: 5 } }, passed_by_depth: { configure: 3 } }));
+  assert.deepEqual(push.map((t) => [t.label, t.text, t.notes]), [
+    ["Duration of the last push", "5 s", ["no usual value yet"]], ["Tests that passed", "3 only configured", []],
+  ]);
+  assert.equal(calc.compared({ now_s: null }), null);
+});
+
+test("an address opens the same view", () => {
+  assert.deepEqual(calc.route("?project=a%2Fb&view=details"), { project: "a/b", view: "details", unknown: null });
+  assert.deepEqual(calc.route("?view=x"), { project: null, view: "summary", unknown: "x" });
+  assert.equal(calc.address({}), "./");
+  assert.equal(calc.address({ project: "a b" }), "./?project=a+b");
+  for (const to of [{ project: "a&b", view: "details" }, { project: "c", view: "summary" }]) {
+    assert.deepEqual(calc.route(calc.address(to).slice(2)), { ...to, unknown: null });
+  }
 });

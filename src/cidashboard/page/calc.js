@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 TiaC Systems
 // SPDX-License-Identifier: Apache-2.0
-// The calculations of the start page, from index.json. No DOM here, so node can test them.
+// The calculations and texts of all views, from index.json. No DOM here, so node can test them.
 "use strict";
 
 (function (root) {
@@ -21,8 +21,13 @@
   // The collector starts every three hours, and GitHub often starts it late.
   const OLD_AFTER_H = 24;
 
+  // A text of the data, also if it is missing or not a text.
+  function text(value) {
+    return typeof value === "string" && value ? value : "unknown";
+  }
+
   function state(name) {
-    return STATES[name] || { word: String(name), symbol: "?" };
+    return Object.hasOwn(STATES, name) ? STATES[name] : { word: text(name), symbol: "?" };
   }
 
   // "2026-12-29" as "29 Dec".
@@ -85,10 +90,6 @@
     if (stoppedSince(project)) return SEVERITY.length;
     const old = project.incomplete || freshness(project, now).old;
     return SEVERITY.length + (old ? 1 : 2);
-  }
-
-  function hasProblem(project, now) {
-    return rank(project, now) < SEVERITY.length + 2;
   }
 
   // The worst state first, then by name.
@@ -157,26 +158,6 @@
     return `${day(box.date)}: ${word}`;
   }
 
-  // The rows of the table, the newest first: one for each night or push, and one
-  // for each day without a planned night.
-  function rows(project, list) {
-    return [...list].reverse().flatMap((box) => {
-      if (box.state === "missing") return [{ date: box.date, state: "missing", passed_by_depth: {} }];
-      return (project.recent || []).filter((night) => night.date === box.date).reverse();
-    });
-  }
-
-  // One curve for each depth that occurs. A night without a number is a gap, not 0.
-  function curves(list) {
-    return DEPTHS.filter(([depth]) => list.some((box) => depth in (box.passed_by_depth || {}))).map(
-      ([depth, word]) => ({
-        depth,
-        word,
-        values: list.map((box) => (box.passed_by_depth || {})[depth] ?? null),
-      }),
-    );
-  }
-
   // The numbers of the newest complete night, never as one sum. A number that fell
   // since the last good night says by how much.
   function passedParts(project) {
@@ -213,14 +194,6 @@
 
   // The order of the kinds of changed tests, with their words.
   const KINDS = [["newly_failed", "newly failed"], ["missing", "missing"], ["new", "new"], ["repaired", "repaired"]];
-
-  // Changes are news if not all jobs passed, or if tests are not as before.
-  function showChanges(project) {
-    const changes = project.changes;
-    if (!changes) return false;
-    return project.state !== "passed" || KINDS.some(([kind]) => changes.tests[kind].count > 0)
-      || changes.marks.count > 0 || lostLines(project).length > 0;
-  }
 
   function changesTitle(project) {
     const { base } = project.changes;
@@ -352,9 +325,104 @@
     return `https://github.com/${repo}/actions/runs/${project.night}`;
   }
 
+  // "samples: no test ran, stopped in “Fetch” · 2 tests missing": why to look at the details.
+  function problemLine(project) {
+    const parts = problems(project).map(([job, problem]) => {
+      let text = `${job}: ${state(problem.state).word.toLowerCase()}`;
+      if (problem.failed > 0) text += `, ${several(problem.failed, "test")}`;
+      if (problem.failed_step) {
+        text += `, ${problem.state === "no-test-ran" ? "stopped" : "failed"} in “${problem.failed_step}”`;
+      }
+      return text;
+    });
+    const tests = project.changes?.tests || {};
+    for (const [kind, word] of KINDS.slice(0, 2)) {
+      if (tests[kind]?.count > 0) parts.push(`${several(tests[kind].count, "test")} ${word}`);
+    }
+    return parts.join(" · ");
+  }
+
+  // What to know about the data of a project, for each view.
+  function notes(project, now) {
+    const list = [];
+    const since = stoppedSince(project);
+    if (since) list.push(`No night since ${day(since)}.`);
+    if (freshness(project, now).old) list.push(freshness(project, now).text);
+    if (project.incomplete) list.push("The newest runs are left out, because they could not be processed.");
+    return list;
+  }
+
+  // Under the state on the overview: the last good night.
+  function goodText(project) {
+    if (!project.state || project.state === "passed") return "";
+    const good = project.last_good_date;
+    return good ? `last good: ${day(good)}` : `no good ${unit(project)} yet`;
+  }
+
+  // A time with its usual value, or null: a number without data is not there.
+  function compared(part) {
+    if (!part || !Number.isFinite(part.now_s)) return null;
+    const early = Array.isArray(part.stopped_early) ? part.stopped_early : [];
+    return {
+      text: duration(part.now_s),
+      worse: part.longer === true,
+      usual: Number.isFinite(part.usual_s) ? `usually ${duration(part.usual_s)}` : "no usual value yet",
+      // Such a night is shorter: it must not look fast.
+      early: early.length ? `shorter: ${names(early)} stopped early` : null,
+    };
+  }
+
+  // "33 ran, 11 built". "Only configured" stands there only if it is all there is.
+  function depthText(counts) {
+    const found = DEPTHS.filter(([depth]) => Number.isFinite((counts || {})[depth]));
+    const deep = found.filter(([depth]) => depth !== "configure");
+    return (deep.length ? deep : found).map(([depth, word]) => `${counts[depth]} ${word}`).join(", ");
+  }
+
+  // The key numbers of a project, at most four.
+  function tiles(project) {
+    const times = project.times || {};
+    const push = project.event === "push";
+    const list = [
+      ["pr_total", `Time per PR, last ${times.pr_total?.count || 10}`],
+      ["pr_wait", "of that, waiting for a runner"],
+      ["night", push ? "Duration of the last push" : "Duration of the last night, from the planned start"],
+    ].flatMap(([key, label]) => {
+      const part = compared(times[key]);
+      return part ? [{ label, text: part.text, sign: part.worse ? "▲" : "", worse: part.worse,
+        meaning: "longer than usual", notes: [part.usual, part.early].filter(Boolean) }] : [];
+    });
+    const text = depthText(project.passed_by_depth);
+    if (text) {
+      const good = depthText(project.last_good_passed_by_depth);
+      const fewer = passedParts(project).some((part) => part.fewer);
+      list.push({ label: "Tests that passed", text, sign: fewer ? "▼" : "", worse: fewer,
+        meaning: `fewer than in the last good ${unit(project)}`,
+        notes: good && project.last_good_date ? [`last good ${unit(project)}, ${day(project.last_good_date)}: ${good}`] : [] });
+    }
+    return list;
+  }
+
+  // The address of a view. It can be shared: everybody sees the same.
+  const VIEWS = ["summary", "details"];
+
+  function route(query) {
+    const params = new URLSearchParams(query);
+    const view = params.get("view");
+    return { project: params.get("project"), view: VIEWS.includes(view) ? view : "summary", unknown: VIEWS.includes(view) ? null : view };
+  }
+
+  function address(to) {
+    const params = new URLSearchParams();
+    if (to.project) params.set("project", to.project);
+    if (to.project && to.view === "details") params.set("view", "details");
+    const text = params.toString();
+    return text ? `./?${text}` : "./";
+  }
+
   const calc = {
-    state, stateWord, stoppedSince, day, age, freshness, hasProblem, rank, order, unit, several,
-    days, dayText, rows, curves, passedParts, problemText, showChanges, changesTitle, testLines, comparedLines, causeText, markLines, judgedText,
+    text, state, stateWord, stoppedSince, day, age, freshness, rank, order, unit, several,
+    days, dayText, passedParts, problemLine, notes, goodText, compared, tiles, route, address, problemText, changesTitle, testLines, comparedLines, causeText, markLines, judgedText,
     duration, logsText, githubUrl, problems, runUrl, OLD_AFTER_H, hours,
   };
   if (typeof module === "object" && module.exports) module.exports = calc;
