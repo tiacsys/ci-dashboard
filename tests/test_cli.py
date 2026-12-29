@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 from cidashboard import cli
 
-from .conftest import ROOT
+from .conftest import ROOT, Recorded
 
 
 def run(*args):
@@ -41,3 +41,14 @@ def test_bad_token_is_not_shown(capsys, monkeypatch):
     assert run(ROOT / "projects.yaml") == 1
     out = capsys.readouterr().out
     assert "the token has" in out and "secret" not in out
+
+
+def test_collect(tmp_path, capsys, monkeypatch):
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    monkeypatch.setattr(cli, "GitHub", lambda token: Recorded("runs.json"))
+    args = ["collect", "--projects", str(ROOT / "projects.yaml"), "--data", str(tmp_path)]
+    # affirmatrix has no stored answers: an error, and bridle is stored anyway.
+    assert cli.main([*args, "--days", "3000"]) == 1
+    out = capsys.readouterr().out
+    assert "bridle: 8 new runs" in out
+    assert "error: affirmatrix: " in out

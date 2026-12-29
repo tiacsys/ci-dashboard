@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 TiaC Systems
 # SPDX-License-Identifier: Apache-2.0
-"""Read projects.yaml and check its format."""
+"""Read projects.yaml and exclude.yaml and check their format."""
 
 import datetime
 import json
@@ -21,7 +21,7 @@ NOT_ZONES = {"Factory", "localtime", "posixrules"}
 
 
 class ProjectsError(Exception):
-    """projects.yaml is wrong. `problems` has one message for each fault."""
+    """projects.yaml or exclude.yaml is wrong. `problems` has one message for each fault."""
 
     def __init__(self, problems: list[str]) -> None:
         super().__init__("\n".join(problems))
@@ -88,35 +88,11 @@ class _Loader(yaml.SafeLoader):
 
 def load(path: Path) -> list[Project]:
     """Return the projects of the file, or raise ProjectsError."""
-    try:
-        text = path.read_text(encoding="utf-8")
-    except (OSError, UnicodeError) as error:
-        raise ProjectsError([f"{path}: {error}"]) from None
-    return parse(text)
+    return parse(_text(path))
 
 
 def parse(text: str) -> list[Project]:
-    try:
-        return _parse(text)
-    except ProjectsError:
-        raise
-    except yaml.YAMLError as error:
-        raise ProjectsError([f"not valid YAML: {clean(error, 500)}"]) from None
-    except Exception:  # odd tags, very long numbers, deep nesting
-        raise ProjectsError(
-            ["cannot read the file: write only text, whole numbers and lists, without '!!' tags"]
-        ) from None
-
-
-def _parse(text: str) -> list[Project]:
-    data = yaml.load(text, Loader=_Loader)
-
-    schema_file = resources.files(__package__) / "projects.schema.json"
-    validator = jsonschema.Draft202012Validator(json.loads(schema_file.read_text("utf-8")))
-    errors = sorted(validator.iter_errors(data), key=lambda e: [str(p) for p in e.absolute_path])
-    if errors:
-        raise ProjectsError([_message(error) for error in errors])
-
+    data = _read(text, "projects.schema.json", "projects.yaml")
     problems: list[str] = []
     projects = [_project(name, entry, problems) for name, entry in data.items()]
     if problems:
@@ -124,8 +100,46 @@ def _parse(text: str) -> list[Project]:
     return projects
 
 
-def _message(error: jsonschema.ValidationError) -> str:
-    where = ".".join(str(part) for part in error.absolute_path) or "projects.yaml"
+def load_exclusions(path: Path, projects: list[Project]) -> dict[tuple[str, int], str]:
+    """Return the reason for each hidden run, by project and run id."""
+    data = _read(_text(path), "exclude.schema.json", "exclude.yaml")
+    known = {project.name for project in projects}
+    unknown = [f"exclude.yaml: no project '{clean(name)}'" for name in data if name not in known]
+    if unknown:
+        raise ProjectsError(unknown)
+    return {(name, line["run"]): line["reason"] for name, lines in data.items() for line in lines}
+
+
+def _text(path: Path) -> str:
+    try:
+        return path.read_text(encoding="utf-8")
+    except (OSError, UnicodeError) as error:
+        raise ProjectsError([f"{path}: {error}"]) from None
+
+
+def _read(text: str, schema: str, file: str) -> Any:
+    """Read YAML and check it with a schema of this package."""
+    try:
+        data = yaml.load(text, Loader=_Loader)
+        schema_file = resources.files(__package__) / schema
+        validator = jsonschema.Draft202012Validator(json.loads(schema_file.read_text("utf-8")))
+        errors = sorted(
+            validator.iter_errors(data), key=lambda e: [str(p) for p in e.absolute_path]
+        )
+        messages = [_message(error, file) for error in errors]
+    except yaml.YAMLError as error:
+        raise ProjectsError([f"{file} is not valid YAML: {clean(error, 500)}"]) from None
+    except Exception:  # odd tags, very long numbers, deep nesting
+        raise ProjectsError(
+            [f"cannot read {file}: write only text, whole numbers and lists, without '!!' tags"]
+        ) from None
+    if messages:
+        raise ProjectsError(messages)
+    return data
+
+
+def _message(error: jsonschema.ValidationError, file: str) -> str:
+    where = ".".join(str(part) for part in error.absolute_path) or file
     message = error.message
     if list(error.schema_path)[-1:] == [False] or error.validator is None:
         message = "this field is only for 'event: schedule'"

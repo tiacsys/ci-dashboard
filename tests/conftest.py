@@ -25,8 +25,8 @@ def no_network(monkeypatch):
 class Recorded:
     """Answers like `GitHub.get`, from the stored answers. Filters runs by event."""
 
-    def __init__(self) -> None:
-        self.answers = json.loads((FIXTURES / "answers.json").read_text("utf-8"))
+    def __init__(self, file: str = "answers.json") -> None:
+        self.answers = json.loads((FIXTURES / file).read_text("utf-8"))
         self.calls: list[tuple[str, dict]] = []
 
     def get(self, path: str, **params: object):
