@@ -8,6 +8,18 @@ It only reads the projects.
 The workflow **Collect** starts every three hours. It stores the files on the branch `data`.
 To start it by hand: **Actions**, workflow **Collect**, button **Run workflow** (branch `main`).
 
+As long as the branch `data` does not exist, the workflow does nothing and shows a notice.
+The first import creates the branch:
+
+```sh
+git clone https://github.com/tiacsys/ci-dashboard import
+git -C import switch --orphan data
+GH_TOKEN="$(gh auth token)" uv run cidashboard collect --data import
+git -C import add runs
+git -C import commit --signoff --message "Import runs"
+git -C import push origin data
+```
+
 On your computer, with the [GitHub CLI](https://cli.github.com/) logged in:
 
 ```sh

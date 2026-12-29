@@ -33,7 +33,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      # Without the branch data there is nothing to do. The first import creates it.
       - name: Get the branch data
+        id: data
         run: |
           git init --quiet data
           cd data
@@ -42,11 +44,13 @@ jobs:
           if [ -n "$found" ]; then
             git fetch --quiet --depth 1 origin data
             git checkout --quiet -b data FETCH_HEAD
+            echo "found=true" >> "$GITHUB_OUTPUT"
           else
-            git checkout --quiet --orphan data
+            echo "::notice::There is no branch data yet, so nothing is collected. See docs/collector.md."
           fi
 
       - name: Collect the runs
+        if: steps.data.outputs.found == 'true'
         # Less than the time of the job, so that the next step can push.
         timeout-minutes: 20
         env:
@@ -55,7 +59,7 @@ jobs:
 
       # Also after a failure: the files that are there are complete.
       - name: Push the new files
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.data.outputs.found == 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
         working-directory: data
