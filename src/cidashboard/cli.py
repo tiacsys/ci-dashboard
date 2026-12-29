@@ -11,6 +11,8 @@ from . import projects
 from .check import check
 from .collect import collect
 from .github import GitHub, GitHubError
+from .localcopy import LocalCopy
+from .text import clean
 
 
 def _report(level: str, message: str) -> None:
@@ -66,9 +68,20 @@ def _collect(args: argparse.Namespace) -> int:
     github = _client()
     if entries is None or github is None:
         return 1
+    if args.copy:
+        try:
+            github = LocalCopy(github, args.copy)
+            for artifact in github.damaged:
+                _report("warning", f"the copy has a damaged zip of artifact {artifact}")
+        except (OSError, ValueError, KeyError) as error:
+            _report("error", f"cannot read the copy in {args.copy}: {clean(error)}")
+            return 1
     args.data.mkdir(parents=True, exist_ok=True)
-    today = datetime.datetime.now(datetime.UTC).date()
-    result = collect(entries, github, args.data, today - datetime.timedelta(days=args.days))
+    since = args.since
+    if since is None:
+        today = datetime.datetime.now(datetime.UTC).date()
+        since = today - datetime.timedelta(days=args.days)
+    result = collect(entries, github, args.data, since)
     for name, count in result.stored.items():
         print(f"{name}: {count} new runs")
     for name, count in result.converted.items():
@@ -92,7 +105,10 @@ def main(argv: list[str] | None = None) -> int:
 
     command = commands.add_parser("collect", parents=[common], help="store new runs")
     command.add_argument("--data", type=Path, required=True, help="folder of the branch data")
-    command.add_argument("--days", type=int, default=30, help="how far back (default: 30)")
+    start = command.add_mutually_exclusive_group()
+    start.add_argument("--days", type=int, default=30, help="how far back (default: 30)")
+    start.add_argument("--since", type=datetime.date.fromisoformat, help="first day, 2026-01-31")
+    command.add_argument("--copy", type=Path, help="folder with a local copy of one repo")
     command.set_defaults(run=_collect)
 
     args = parser.parse_args(argv)
