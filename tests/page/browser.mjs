@@ -67,6 +67,8 @@ async function main() {
   await sleep(500);
   const shown = await run(`({
     text: document.body.innerText,
+    // Also what is behind a closed part.
+    all: document.querySelector("main").textContent,
     cards: [...document.querySelectorAll(".card")].map((c) => c.dataset.project),
     badges: [...document.querySelectorAll(".badge")].map((b) => b.className),
     // For each card: its badges and problems, the text of its boxes and rows.

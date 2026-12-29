@@ -40,7 +40,9 @@ p { margin: 0.4rem 0; }
 .badge.old { background: transparent; border: 2px solid var(--muted); color: var(--muted); }
 .oldmark { font-size: 0.9rem; }
 .note { border-left: 4px solid var(--warning); padding-left: 0.6rem; }
-.problems { margin: 0.4rem 0; padding-left: 1.2rem; overflow-wrap: anywhere; }
+.problems, .changes ul { margin: 0.4rem 0; padding-left: 1.2rem; overflow-wrap: anywhere; }
+caption { text-align: left; font-weight: 700; }
+.times td { white-space: nowrap; }
 /* One column for each day. The margin is the width of the y axis of the curve. */
 .strip { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); list-style: none; margin: 0.4rem 0; padding: 0 0 0 44px; }
 .box { height: 1.5rem; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; border-radius: 3px; position: relative; }

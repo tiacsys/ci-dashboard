@@ -115,6 +115,86 @@
     ]);
   }
 
+  function commitLines(project) {
+    const changes = project.changes;
+    const unit = calc.unit(project);
+    const lines = [];
+    const url = calc.githubUrl(project.repo, changes.compare_url);
+    if (changes.night_commits.length > 1) {
+      const list = changes.night_commits.map((commit) => `${commit.commit} (${calc.day(commit.date)})`).join(", ");
+      lines.push(h("li", {}, [
+        `Commits of the ${unit === "push" ? "pushes" : "nights"}: ${list}. `,
+        url ? h("a", { href: url, rel: "noreferrer" }, ["All commits between them on GitHub", of(project.project)]) : null,
+      ]));
+    } else {
+      lines.push(h("li", {}, `No new commit: ${changes.night_commits[0].commit}.`));
+    }
+    return lines;
+  }
+
+  function times(project) {
+    const { base, jobs } = project.changes;
+    const then = calc.day(base.date);
+    const heads = [`CI time, ${then}`, "CI time now", `Build and run time, ${then}`, "Build and run time now"];
+    return h("div", { class: "scroll", tabindex: "0", role: "region", "aria-label": `Times of the jobs of ${project.project}` }, [
+      h("table", { class: "times" }, [
+        h("caption", {}, "Times of the jobs"),
+        h("thead", {}, h("tr", {}, ["Job", ...heads].map((head) => h("th", { scope: "col" }, head)))),
+        h("tbody", {}, Object.keys(jobs).sort().map((name) => h("tr", {}, [
+          h("th", { scope: "row" }, name),
+          ...["was_ci_s", "ci_s", "was_build_run_s", "build_run_s"].map((key) => h("td", {}, calc.duration(jobs[name][key]))),
+        ]))),
+      ]),
+    ]);
+  }
+
+  // A link to the run of the night that is compared with, or of the first bad one.
+  function runLine(project, mark, what, now) {
+    const url = mark && calc.githubUrl(project.repo, mark.run_url);
+    if (!url) return null;
+    const logs = calc.logsText(mark.logs_until, now);
+    return h("li", {}, [
+      h("a", { href: url, rel: "noreferrer" }, [`Run of the ${what}, ${calc.day(mark.date)}`, of(project.project)]),
+      h("span", { class: "muted" }, ` ${logs}`),
+    ]);
+  }
+
+  // Only what is not empty is always there. The rest opens on request.
+  function changesPart(project, now) {
+    const changed = calc.testLines(project);
+    const cause = calc.causeText(project);
+    const { base, first_bad: bad } = project.changes;
+    const unit = calc.unit(project);
+    return h("section", { class: "changes" }, [
+      changed.length ? h("ul", {}, changed.map((line) => h("li", {}, line))) : null,
+      cause ? h("p", {}, h("strong", {}, cause)) : null,
+      h("details", {}, [
+        h("summary", {}, [calc.changesTitle(project), of(project.project)]),
+        base.good
+          ? null
+          : h("p", { class: "muted" }, `There is no good ${unit} in the data, so this compares with the one before.`),
+        h("ul", {}, [
+          ...calc.comparedLines(project).map((line) => h("li", {}, line)),
+          ...commitLines(project),
+          runLine(project, base, base.good ? `last good ${unit}` : `${unit} before`, now),
+          runLine(project, bad, `first ${unit} that was not good`, now),
+        ]),
+        times(project),
+      ]),
+    ]);
+  }
+
+  function problemItem(project, job, problem, now) {
+    const url = calc.githubUrl(project.repo, problem.run_url);
+    const logs = calc.logsText(problem.logs_until, now);
+    return h("li", {}, [
+      calc.problemText(project, job, problem),
+      url ? " " : null,
+      url ? h("a", { href: url, rel: "noreferrer" }, [`Run of ${job}`, of(project.project)]) : null,
+      url && logs ? h("span", { class: "muted" }, ` ${logs}`) : null,
+    ]);
+  }
+
   function card(project, generated, now) {
     const fresh = calc.freshness(project, now);
     const list = calc.days(project, generated);
@@ -153,7 +233,7 @@
       ]),
       ...notes.map((note) => h("p", { class: "note" }, note)),
       problems.length
-        ? h("ul", { class: "problems" }, problems.map(([job, problem]) => h("li", {}, calc.problemText(project, job, problem))))
+        ? h("ul", { class: "problems" }, problems.map(([job, problem]) => problemItem(project, job, problem, now)))
         : null,
       project.state
         ? h("p", { class: "passed" }, parts.length
@@ -163,7 +243,10 @@
           ])]
           : `No test results in this ${unit}.`)
         : null,
-      project.state && project.state !== "passed"
+      calc.showChanges(project) ? changesPart(project, now) : null,
+      // The changes say it themselves.
+      // With a good night, the title of the changes names it.
+      project.state && project.state !== "passed" && !(calc.showChanges(project) && project.changes.base.good)
         ? h("p", { class: "muted" }, project.last_good_date
           ? `Last ${unit} in which all jobs passed: ${calc.day(project.last_good_date)}.`
           : `There is no ${unit} yet in which all jobs passed.`)

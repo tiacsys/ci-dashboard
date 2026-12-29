@@ -186,3 +186,72 @@ test("an unknown state is shown, not hidden", () => {
   assert.equal(calc.state("no-test-ran").word, "No test ran");
   assert.notEqual(calc.state("no-test-ran").symbol, calc.state("failed").symbol);
 });
+
+const changes = (more) => ({
+  base: { night: 1, date: "2026-12-17", commit: "aaaaaaa", good: true },
+  tests: Object.fromEntries(["new", "missing", "newly_failed", "repaired"].map((k) => [k, { count: 0, list: [] }])),
+  jobs: { hil: { compared: true }, samples: { compared: false } },
+  removed_jobs: [],
+  same_commit: null,
+  same_commit_jobs: [],
+  ...more,
+});
+
+test("changes are shown for a problem, or for changed tests", () => {
+  assert.equal(calc.showChanges(project("a", { changes: null })), false);
+  assert.equal(calc.showChanges(project("a", { changes: changes() })), false);
+  assert.equal(calc.showChanges(project("a", { state: "failed", changes: changes() })), true);
+  const gone = changes();
+  gone.tests.missing = { count: 7, list: [{ job: "hil", name: "x", platform: "b", last_date: "2026-12-16" }] };
+  const passed = project("a", { changes: gone });
+  assert.equal(calc.showChanges(passed), true);
+  assert.equal(calc.changesTitle(passed), "Since the good night before, 17 Dec");
+  assert.deepEqual(calc.testLines(passed), ["7 tests missing: hil: x (b), last on 16 Dec, and 6 more."]);
+  assert.deepEqual(calc.comparedLines(passed), ["Tests not compared, a report is missing or not complete: samples."]);
+  // With a good night, "repaired" is not possible.
+  const same = project("a", { changes: changes() });
+  assert.deepEqual(calc.testLines(same), []);
+  assert.equal(calc.comparedLines(same)[1], "In the other jobs, no test is new, missing or newly failed.");
+  const all = project("a", { changes: changes({ jobs: { hil: { compared: true } } }) });
+  assert.deepEqual(calc.comparedLines(all), ["No test is new, missing or newly failed."]);
+  const unknown = project("a", { changes: changes({ jobs: { hil: { compared: true, missing_unknown: true } } }) });
+  assert.match(calc.comparedLines(unknown)[0], /^Missing tests not compared.*: hil\.$/);
+  // Nothing was compared: do not say that nothing changed.
+  const none = project("a", { changes: changes({ jobs: { hil: { compared: false } } }) });
+  assert.deepEqual(calc.comparedLines(none), ["Tests not compared, a report is missing or not complete: hil."]);
+  const before = project("a", { event: "push", changes: changes({ base: { date: "2026-12-17", good: false } }) });
+  assert.equal(calc.changesTitle(before), "Since the push before, 17 Dec");
+  assert.match(calc.comparedLines(before)[1], /newly failed or repaired\.$/);
+  const lost = project("a", { changes: changes({
+    removed_jobs: ["apps"], jobs: { hil: { compared: true, was_depth: "run", depth: "build" } },
+  }) });
+  assert.equal(calc.showChanges(lost), true);
+  assert.deepEqual(calc.testLines(lost), [
+    "No longer in projects.yaml: apps.", "hil: the depth in projects.yaml went from run to build.",
+  ]);
+});
+
+test("the commit is named as the cause only for the jobs that had it", () => {
+  const cause = (same_commit, same_commit_jobs) =>
+    calc.causeText(project("a", { changes: changes({ same_commit, same_commit_jobs }) }));
+  assert.equal(cause(null, []), null);
+  assert.equal(cause(false, []), null);
+  assert.match(cause(true, ["samples"]), /^The problem started without a new commit in this repo\./);
+  assert.match(cause(false, ["samples"]), /^In samples, the problem started without/);
+  assert.match(cause(false, ["apps", "hil", "samples"]), /^In apps, hil and samples, the/);
+});
+
+test("times, logs and links", () => {
+  assert.deepEqual([undefined, 45, 720, 10983].map(calc.duration), ["–", "45 s", "12 min", "3 h 3 min"]);
+  assert.equal(calc.logsText("2027-01-17", NOW), "GitHub keeps the logs until 17 Jan.");
+  assert.equal(calc.logsText("2026-12-28", NOW), "The logs expired after 28 Dec.");
+  assert.equal(calc.logsText(undefined, NOW), "");
+  const run = "https://github.com/a/b/actions/runs/5";
+  const compare = "https://github.com/a/b/compare/aaaaaaa...bbbbbbb";
+  assert.equal(calc.githubUrl("a/b", run), run);
+  assert.equal(calc.githubUrl("a/b", compare), compare);
+  for (const bad of ["javascript:alert(1)", "https://example.org/a/b/actions/runs/5", `${run}?x`, undefined]) {
+    assert.equal(calc.githubUrl("a/b", bad), null);
+  }
+  assert.equal(calc.githubUrl("c/d", run), null);
+});

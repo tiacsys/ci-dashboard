@@ -211,6 +211,106 @@
     );
   }
 
+  // The order of the kinds of changed tests, with their words.
+  const KINDS = [["newly_failed", "newly failed"], ["missing", "missing"], ["new", "new"], ["repaired", "repaired"]];
+
+  // Changes are news if not all jobs passed, or if tests are not as before.
+  function showChanges(project) {
+    const changes = project.changes;
+    if (!changes) return false;
+    return project.state !== "passed" || KINDS.some(([kind]) => changes.tests[kind].count > 0)
+      || lostLines(project).length > 0;
+  }
+
+  function changesTitle(project) {
+    const { base } = project.changes;
+    if (!base.good) return `Since the ${unit(project)} before, ${day(base.date)}`;
+    const which = project.state === "passed" ? `good ${unit(project)} before` : `last good ${unit(project)}`;
+    return `Since the ${which}, ${day(base.date)}`;
+  }
+
+  function testName(test) {
+    const platform = test.platform ? ` (${test.platform})` : "";
+    const last = test.last_date ? `, last on ${day(test.last_date)}` : "";
+    return `${test.job}: ${test.name}${platform}${last}`;
+  }
+
+  function names(jobs) {
+    return jobs.length < 2 ? jobs.join() : `${jobs.slice(0, -1).join(", ")} and ${jobs.at(-1)}`;
+  }
+
+  // One line for each kind of changed tests, and what projects.yaml no longer asks for.
+  function testLines(project) {
+    const { tests } = project.changes;
+    const lines = KINDS.filter(([kind]) => tests[kind].count > 0).map(([kind, word]) => {
+      const { count, list } = tests[kind];
+      const more = count > list.length ? `, and ${count - list.length} more` : "";
+      return `${several(count, "test")} ${word}: ${list.map(testName).join("; ")}${more}.`;
+    });
+    return [...lines, ...lostLines(project)];
+  }
+
+  // What could not be compared, and that the rest has no change. Say first what was
+  // not compared: "no test is missing" holds only for the rest.
+  function comparedLines(project) {
+    const { base, jobs, tests } = project.changes;
+    const all = Object.keys(jobs).sort();
+    const not = all.filter((name) => !jobs[name].compared);
+    const unknown = all.filter((name) => jobs[name].missing_unknown);
+    const lines = [];
+    if (not.length) lines.push(`Tests not compared, a report is missing or not complete: ${not.join(", ")}.`);
+    if (unknown.length) {
+      lines.push(`Missing tests not compared, the job may have stopped early: ${unknown.join(", ")}.`);
+    }
+    if (!testLines(project).length && not.length < all.length) {
+      // A good night has no failed test, so nothing can be repaired since then.
+      const kinds = base.good ? "new, missing or newly failed" : "new, missing, newly failed or repaired";
+      lines.push(`${lines.length ? "In the other jobs, no" : "No"} test is ${kinds}.`);
+    }
+    return lines;
+  }
+
+  // What projects.yaml no longer asks for.
+  function lostLines(project) {
+    const { removed_jobs: removed, jobs } = project.changes;
+    const lines = removed.length ? [`No longer in projects.yaml: ${removed.join(", ")}.`] : [];
+    for (const name of Object.keys(jobs).sort()) {
+      const { was_depth: was, depth: now } = jobs[name];
+      if (was) lines.push(`${name}: the depth in projects.yaml went from ${was} to ${now}.`);
+    }
+    return lines;
+  }
+
+  // The sentence about the commit, or null. A new commit can also be the cause.
+  function causeText(project) {
+    const { same_commit: all, same_commit_jobs: jobs } = project.changes;
+    if (!jobs.length) return null;
+    const start = all ? "The" : `In ${names(jobs)}, the`;
+    return `${start} problem started without a new commit in this repo. The cause is probably `
+      + "outside, for example a runner, a server, or a dependency that follows a branch.";
+  }
+
+  // 10983 seconds as "3 h 3 min".
+  function duration(seconds) {
+    if (!Number.isFinite(seconds)) return "–";
+    if (seconds < 60) return `${Math.round(seconds)} s`;
+    const minutes = Math.round(seconds / 60);
+    if (minutes < 60) return `${minutes} min`;
+    return `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+  }
+
+  function logsText(until, now) {
+    const end = Date.parse(`${until}T23:59:59Z`);
+    if (!Number.isFinite(end)) return "";
+    return end < now ? `The logs expired after ${day(until)}.` : `GitHub keeps the logs until ${day(until)}.`;
+  }
+
+  // A link to GitHub from the data, or null.
+  function githubUrl(repo, url) {
+    const found = /^https:\/\/github\.com\/([^/]+\/[^/]+)\/(actions\/runs\/\d+|compare\/[0-9a-f]+\.\.\.[0-9a-f]+)$/.exec(url || "");
+    return found && found[1] === repo && !String(repo).includes("..") ? url : null;
+  }
+
   // The address of a run on GitHub, or null if the values are not as expected.
   function runUrl(project) {
     const repo = String(project.repo);
@@ -221,7 +321,8 @@
 
   const calc = {
     state, stateWord, stoppedSince, day, age, freshness, hasProblem, rank, order, unit, several,
-    days, dayText, rows, curves, passedParts, problemText, problems, runUrl, OLD_AFTER_H, hours,
+    days, dayText, rows, curves, passedParts, problemText, showChanges, changesTitle, testLines, comparedLines, causeText,
+    duration, logsText, githubUrl, problems, runUrl, OLD_AFTER_H, hours,
   };
   if (typeof module === "object" && module.exports) module.exports = calc;
   else root.calc = calc;

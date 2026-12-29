@@ -114,6 +114,19 @@ def test_page_with_real_runs(tmp_path, serve, width, scheme):
     assert "samples: no test ran. The step “Fetch binary blobs” stopped the job." in page["text"]
     assert "2 built (4 fewer than on 17 Dec)" in page["text"]
     assert "This page was made" not in page["text"]
+    # What changed since the last good night.
+    assert "Since the last good night, 17 Dec" in page["text"]
+    assert "The problem started without a new commit in this repo." in page["text"]
+    assert "a dependency that follows a branch" in page["text"]
+    # The rest is closed.
+    for text in [
+        "a report is missing or not complete: samples, upstream.",
+        "Run of the first night that was not good",
+        "Times of the jobs",
+    ]:
+        assert text in page["all"] and text not in page["text"], text
+    assert "Run of samples" in page["text"]
+    assert "GitHub keeps the logs until" in page["text"] or "The logs expired after" in page["text"]
     # One row of 30 days, also on a phone.
     assert page["rows"] == [1] and len(page["boxes"]) == 30
     # Each box stands above its day of the curve.
@@ -164,6 +177,34 @@ def every_state(folder):
             "recent": [night | {"state": "failed"}, night | {"night": 2}],
         },
     }
+    # All jobs passed, but a test is gone.
+    none = {"count": 0, "list": []}
+    test = {"job": "hil", "name": HOSTILE, "file": "tests/x.json"}
+    cases["m-gone"] = {
+        "state": "passed",
+        "problems": {},
+        "changes": {
+            "base": {
+                "night": 1,
+                "date": "2026-12-16",
+                "commit": "aaaaaaa",
+                "good": True,
+                "run_url": "https://github.com/tiacsys/bridle/actions/runs/1",
+                "logs_until": "2030-01-01",
+            },
+            "first_bad": None,
+            "same_commit": None,
+            "night_commits": [{"night": 1, "date": "2026-12-16", "commit": "aaaaaaa"}],
+            "same_commit_jobs": [],
+            "removed_jobs": ["gone-job"],
+            "compare_url": None,
+            "tests": {"new": none, "repaired": none, "newly_failed": none}
+            | {"missing": {"count": 1, "list": [test | {"last_date": "2026-12-16"}]}},
+            "jobs": {
+                "hil": {"state": "passed", "depth": "build", "was_depth": "run", "compared": True}
+            },
+        },
+    }
     step = {"state": "failed", "depth": "run", "failed": 1, "failed_step": HOSTILE}
     cases["b-failed"]["problems"] = {"hil": step, "samples": step | {"state": "no-test-ran"}}
     # The stored night is old: without this, each pass would be one of stopped nights.
@@ -196,8 +237,8 @@ def test_page_with_each_state(tmp_path, serve):
     page = show(serve(folder), scheme="dark")
     assert page["errors"] == []
     # Only the fresh projects that passed come last.
-    assert page["cards"][-2:] == ["a-passed", "j-pushes"]
-    assert "l-broken" not in page["cards"] and len(page["cards"]) == 11
+    assert page["cards"][-3:] == ["a-passed", "j-pushes", "m-gone"]
+    assert "l-broken" not in page["cards"] and len(page["cards"]) == 12
     assert "3 projects cannot be shown: the data is broken." in page["text"]
     shown = dict(zip(page["cards"], page["shown"], strict=True))
     badges = {name: [b["text"] for b in card["badges"]] for name, card in shown.items()}
@@ -213,6 +254,11 @@ def test_page_with_each_state(tmp_path, serve):
     old = dict(zip(page["cards"], page["badges"], strict=False))
     assert "old" not in old["a-passed"]
     assert "old" in old["f-old"] and "old" in old["g-unknown"]
+    assert f"1 test missing: hil: {HOSTILE}, last on 16 Dec." in page["text"]
+    assert "No longer in projects.yaml: gone-job." in page["text"]
+    assert "hil: the depth in projects.yaml went from run to build." in page["text"]
+    assert "Run of the last good night, 16 Dec" in page["all"]
+    assert "Since the good night before" in page["text"]
     # All problems, the worst first.
     assert [text.split(":")[0] for text in shown["b-failed"]["problems"]] == ["hil", "samples"]
     # A day with a failed push and a later one that passed.
