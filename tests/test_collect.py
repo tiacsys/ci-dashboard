@@ -9,7 +9,7 @@ import pytest
 
 from cidashboard import projects, reports
 from cidashboard.collect import collect, planned_start
-from cidashboard.github import GitHubError, NotFound
+from cidashboard.github import GitHubError, NotFound, RateLimited
 
 from .conftest import ROOT, Recorded, archive
 
@@ -567,3 +567,24 @@ def test_report_error_can_become_bad_tests(github, tmp_path):
     collect([BRIDLE], github, tmp_path, SINCE)
     found = acceptance(tmp_path)
     assert "report_error" not in found and found["bad_tests"] == 1 and "report_id" in found
+
+
+def test_request_limit_stops_and_the_next_start_continues(tmp_path):
+    github = Recorded("runs.json")
+    answer, asked = github.get, []
+
+    def limited(path, **params):
+        if path.endswith("/jobs"):
+            asked.append(path)
+            if len(asked) == 3:
+                raise RateLimited(f"{path}: HTTP 403 (the request limit is used up)")
+        return answer(path, **params)
+
+    github.get = limited
+    result = collect([BRIDLE, BRIDLE], github, tmp_path, SINCE)
+    [error] = result.errors
+    assert error.endswith("The next start continues") and result.warnings == []
+    assert len(asked) == 3 and result.stored == {"bridle": 2}
+
+    github.get = answer
+    assert collect([BRIDLE], github, tmp_path, SINCE).stored == {"bridle": 6}

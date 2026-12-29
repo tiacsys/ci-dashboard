@@ -8,7 +8,7 @@ from email.message import Message
 
 import pytest
 
-from cidashboard.github import GitHub, GitHubError, NotFound, TooLarge, _Redirect
+from cidashboard.github import GitHub, GitHubError, NotFound, RateLimited, TooLarge, _Redirect
 
 
 def test_request():
@@ -28,8 +28,8 @@ def test_request_without_token():
     [
         (404, None, NotFound, "not found"),
         (500, None, GitHubError, "HTTP 500"),
-        (403, "0", GitHubError, "request limit"),
-        (429, None, GitHubError, "request limit"),
+        (403, "0", RateLimited, "request limit"),
+        (429, None, RateLimited, "request limit"),
     ],
 )
 def test_errors(monkeypatch, code, remaining, kind, message):

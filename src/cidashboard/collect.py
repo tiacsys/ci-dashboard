@@ -18,7 +18,7 @@ from typing import Any
 import jsonschema
 
 from . import reports
-from .github import GitHub, GitHubError, NotFound, TooLarge
+from .github import GitHub, GitHubError, NotFound, RateLimited, TooLarge
 from .projects import Job, Planned, Project
 from .runs import BRANCH, all_items, repo_problem, runs_since
 from .text import clean
@@ -53,6 +53,9 @@ def collect(projects: list[Project], github: GitHub, data: Path, since: datetime
         result.stored[project.name] = 0
         try:
             _collect_project(project, github, data, since, result)
+        except RateLimited as error:
+            result.errors.append(f"{project.name}: {clean(error, 300)}. The next start continues")
+            break  # the other projects would fail too
         except GitHubError as error:
             result.errors.append(f"{project.name}: {clean(error, 300)}")
         except Exception as error:  # a fault in one project must not stop the others
@@ -108,6 +111,8 @@ def _collect_project(
                 late = state.jobs and _is_late(run)
                 messages = result.errors if late else result.warnings
                 messages.append(f"{name}: not finished, the next start takes it")
+            except RateLimited:
+                raise
             except Exception as error:
                 messages = result.errors if _is_late(run) else result.warnings
                 messages.append(f"{name}: {_fault(error)}")
@@ -284,6 +289,10 @@ def _convert_again(project: Project, github: GitHub, data: Path, result: Result)
                 changed = True
                 result.warnings.append(f"{label}: GitHub deleted the report. It stays so")
                 continue
+            except RateLimited:
+                if changed:
+                    _write(data, path, record)
+                raise
             except GitHubError as error:
                 result.warnings.append(f"{label}: {clean(error, 300)}")
                 continue

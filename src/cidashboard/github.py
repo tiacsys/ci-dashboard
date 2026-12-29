@@ -24,6 +24,10 @@ class NotFound(GitHubError):
     """GitHub does not have this, or the token cannot see it."""
 
 
+class RateLimited(GitHubError):
+    """The request limit is used up."""
+
+
 class TooLarge(GitHubError):
     """A download is larger than the limit."""
 
@@ -90,7 +94,8 @@ class GitHub:
                     raise NotFound(f"{path}: not found") from None
                 if last or error.code < 500:
                     hint = self._hint(error)
-                    raise GitHubError(f"{path}: HTTP {error.code}{hint}") from None
+                    kind = RateLimited if hint else GitHubError
+                    raise kind(f"{path}: HTTP {error.code}{hint}") from None
             except urllib.error.URLError as error:
                 if last:
                     raise GitHubError(f"{path}: no connection ({error.reason})") from None
