@@ -3,14 +3,15 @@
 import datetime
 import json
 import zoneinfo
+from unittest.mock import ANY
 
 import pytest
 
-from cidashboard import projects
+from cidashboard import projects, reports
 from cidashboard.collect import collect, planned_start
-from cidashboard.github import GitHubError
+from cidashboard.github import GitHubError, NotFound
 
-from .conftest import ROOT, Recorded
+from .conftest import ROOT, Recorded, archive
 
 BRIDLE = projects.load(ROOT / "projects.yaml")[0]
 SINCE = datetime.date(2026, 9, 1)
@@ -69,7 +70,11 @@ def test_successful_night_run(github, tmp_path):
         "logs_until": "2027-01-28",
         "jobs": [
             {
+                "report": "twister-acceptance.xml",
+                "tests": ANY,
+                "skipped": ANY,
                 "job": "acceptance",
+                "depth": "configure",
                 "conclusion": "success",
                 "failed_step": None,
                 "test_step": "success",
@@ -86,6 +91,7 @@ def test_failed_run(github, tmp_path):
     assert "planned" not in record
     assert job(record, "samples") == {
         "job": "samples",
+        "depth": "build",
         "conclusion": "failure",
         "failed_step": "Fetch binary blobs",
         "test_step": "skipped",
@@ -101,6 +107,7 @@ def test_cancelled_run_and_job_that_never_started(github, tmp_path):
     assert job(record, "samples")["ci_s"] == 679
     assert job(record, "upstream") == {
         "job": "upstream",
+        "depth": "build",
         "conclusion": "cancelled",
     }
 
@@ -118,6 +125,7 @@ def test_copied_job(github, tmp_path):
     second = files["runs/bridle/2026-09/36524341228-2.json"]
     assert job(second, "samples") == {
         "job": "samples",
+        "depth": "build",
         "conclusion": "success",
         "copied": True,
         "ci_s": 9775,
@@ -157,12 +165,15 @@ def test_no_planned_start_for_a_repeated_night_run(github, tmp_path):
 def test_run_that_is_not_finished_waits(github, tmp_path, change):
     path = f"{BASE}/runs/52476760109/attempts/1/jobs"
     good = github.answers[path]
+    [run] = github.answers[f"{BASE}/workflows/qa-acceptance.yml/runs"]["workflow_runs"]
+    run["run_started_at"] = "2026-01-01T00:00:00Z"  # more than a day ago
     bad = {"jobs": [good["jobs"][0] | change] if change else []}
     github.answers[path] = bad
     result = collect([BRIDLE], github, tmp_path, SINCE)
-    assert result.stored == {"bridle": 7} and result.errors == []
-    [warning] = result.warnings
-    assert "not finished" in warning
+    assert result.stored == {"bridle": 7}
+    # The run is old. A run without jobs stays so, and does not make each start fail.
+    [message] = result.errors if change else result.warnings
+    assert "not finished" in message
 
     github.answers[path] = good
     assert collect([BRIDLE], github, tmp_path, SINCE).stored == {"bridle": 1}
@@ -208,7 +219,16 @@ def test_stop_in_the_middle(github, tmp_path):
     assert len(stored(tmp_path)) == 8
 
 
-def test_broken_run_is_a_warning(github, tmp_path):
+@pytest.fixture
+def new_runs(github):
+    """All runs started just now: a failure is a warning."""
+    now = datetime.datetime.now(datetime.UTC).isoformat()
+    for answer in github.answers.values():
+        for run in answer.get("workflow_runs", []) if isinstance(answer, dict) else []:
+            run["run_started_at"] = now
+
+
+def test_broken_new_run_is_a_warning(github, tmp_path, new_runs):
     del github.answers[f"{BASE}/runs/46705769405/attempts/1/jobs"]
     result = collect([BRIDLE], github, tmp_path, SINCE)
     assert result.stored == {"bridle": 7} and result.errors == []
@@ -216,7 +236,15 @@ def test_broken_run_is_a_warning(github, tmp_path):
     assert warning.startswith("bridle: run 46705769405, attempt 1: ")
 
 
-def test_stops_after_failures_in_a_row(github, tmp_path):
+def test_broken_old_run_is_an_error_after_all_others(github, tmp_path):
+    del github.answers[f"{BASE}/runs/46705769405/attempts/1/jobs"]
+    result = collect([BRIDLE], github, tmp_path, SINCE)
+    assert result.stored == {"bridle": 7} and result.warnings == []
+    [error] = result.errors
+    assert error.startswith("bridle: run 46705769405, attempt 1: ")
+
+
+def test_stops_after_failures_in_a_row(github, tmp_path, new_runs):
     answer = github.get
 
     def get(path, **params):
@@ -230,7 +258,7 @@ def test_stops_after_failures_in_a_row(github, tmp_path):
     assert len(result.warnings) == 5
 
 
-def test_failures_that_are_not_in_a_row_do_not_stop(github, tmp_path, monkeypatch):
+def test_failures_that_are_not_in_a_row_do_not_stop(github, tmp_path, monkeypatch, new_runs):
     monkeypatch.setattr("cidashboard.collect.MAX_FAILURES", 2)
     answer = github.get
     asked = []
@@ -315,3 +343,227 @@ PLANNED = (
 )
 def test_planned_start(created, planned):
     assert planned_start(PLANNED, utc(created)) == (utc(planned) if planned else None)
+
+
+ACCEPTANCE = f"{BASE}/runs/52476760109"
+
+
+def acceptance(tmp_path) -> dict:
+    record = stored(tmp_path)["runs/bridle/2026-12/52476760109-1.json"]
+    return record["jobs"][0]
+
+
+def test_tests_of_the_report(github, tmp_path):
+    collect([BRIDLE], github, tmp_path, SINCE)
+    found = acceptance(tmp_path)
+    assert found["report"] == "twister-acceptance.xml"
+    assert found["tests"][0]["state"] == "passed"
+    assert found["skipped"]
+    assert ("/repos/tiacsys/bridle/actions/artifacts/18132245400/zip", {}) in github.calls
+
+
+def test_first_report_of_the_entry_counts(github, tmp_path):
+    artifacts = github.answers[f"{ACCEPTANCE}/artifacts"]["artifacts"]
+    [xml] = [a for a in artifacts if a["name"] == "twister-acceptance.xml"]
+    artifacts.append(xml | {"id": 1, "name": "twister-acceptance.json"})
+    collect([BRIDLE], github, tmp_path, SINCE)
+    assert acceptance(tmp_path)["report"] == "twister-acceptance.json"
+
+
+@pytest.mark.parametrize(
+    "change", [{"expired": True}, {"created_at": "2026-12-29T12:00:00Z"}], ids=["expired", "other"]
+)
+def test_artifact_that_does_not_count(github, tmp_path, change):
+    """For example, the artifact of a later attempt."""
+    for artifact in github.answers[f"{ACCEPTANCE}/artifacts"]["artifacts"]:
+        artifact.update(change)
+    result = collect([BRIDLE], github, tmp_path, SINCE)
+    assert result.errors == []
+    assert "report" not in acceptance(tmp_path) and "tests" not in acceptance(tmp_path)
+
+
+ACCEPTANCE_FILE = "runs/bridle/2026-12/52476760109-1.json"
+
+
+def test_damaged_report_is_stored_with_an_error(github, tmp_path):
+    good, github.download = github.download, lambda *args: b"not a zip file"
+    result = collect([BRIDLE], github, tmp_path, SINCE)
+    found = acceptance(tmp_path)
+    assert found["report"] == "twister-acceptance.xml"
+    assert found["report_error"].startswith("damaged report")
+    assert found["report_id"] == 18132245400
+    assert "tests" not in found
+    assert any("damaged report" in error for error in result.errors)
+
+    # The next start: still the same fault. Only a warning, the run ends green.
+    result = collect([BRIDLE], github, tmp_path, SINCE)
+    assert result.errors == [] and result.converted == {}
+    assert any("still: damaged report" in warning for warning in result.warnings)
+    assert acceptance(tmp_path) == found
+
+    # With a converter that can read it, the run gets its tests.
+    github.download = good
+    before = stored(tmp_path)[ACCEPTANCE_FILE]
+    result = collect([BRIDLE], github, tmp_path, SINCE)
+    assert result.converted["bridle"] >= 1 and result.errors == []
+    after = acceptance(tmp_path)
+    assert after["tests"] and "report_error" not in after and "report_id" not in after
+    assert stored(tmp_path)[ACCEPTANCE_FILE] | {"jobs": []} == before | {"jobs": []}
+
+    github.calls.clear()
+    collect([BRIDLE], github, tmp_path, SINCE)
+    assert not [path for path, _ in github.calls if "/artifacts" in path]
+
+
+def test_report_that_github_deletes_stays_without_tests(github, tmp_path):
+    github.download = lambda *args: b"not a zip file"
+    collect([BRIDLE], github, tmp_path, SINCE)
+
+    def gone(path, *args):
+        raise NotFound(path)
+
+    github.download = gone
+    collect([BRIDLE], github, tmp_path, SINCE)
+    found = acceptance(tmp_path)
+    assert found["report_error"] and "report_id" not in found and "tests" not in found
+
+
+def test_converted_tests_must_fit_the_schema(github, tmp_path, monkeypatch):
+    """A fault of the converter is not final either."""
+    wrong = reports.Report(tests=[{"name": "a", "state": "excellent"}])
+    monkeypatch.setattr(reports, "read", lambda archive: wrong)
+    collect([BRIDLE], github, tmp_path, SINCE)
+    assert acceptance(tmp_path)["report_error"] == "the converted tests do not fit the schema"
+
+
+def test_run_must_fit_the_schema(github, tmp_path, monkeypatch):
+    monkeypatch.setattr("cidashboard.collect.FORMAT", 2)
+    result = collect([BRIDLE], github, tmp_path, SINCE)
+    assert result.stored == {"bridle": 0} and stored(tmp_path) == {}
+    assert "do not fit the schema" in (result.errors + result.warnings)[0]
+
+
+def test_too_large_report_is_not_downloaded(github, tmp_path):
+    for artifact in github.answers[f"{ACCEPTANCE}/artifacts"]["artifacts"]:
+        artifact["size_in_bytes"] = 20_000_001
+    result = collect([BRIDLE], github, tmp_path, SINCE)
+    assert acceptance(tmp_path)["report_error"] == "the archive is too large"
+    assert any("too large" in error for error in result.errors)
+    assert not [path for path, _ in github.calls if "18132245400" in path]
+
+
+@pytest.mark.parametrize(
+    ("created", "counts"),
+    [
+        ("2026-12-29T09:23:43Z", True),
+        ("2026-12-29T09:23:45Z", False),
+        ("2026-12-29T08:59:36Z", True),
+        ("2026-12-29T08:59:35Z", False),
+    ],
+)
+def test_time_of_an_artifact(github, tmp_path, created, counts):
+    """The job ran from 08:59:41 to 09:23:39."""
+    for artifact in github.answers[f"{ACCEPTANCE}/artifacts"]["artifacts"]:
+        artifact["created_at"] = created
+    collect([BRIDLE], github, tmp_path, SINCE)
+    assert ("tests" in acceptance(tmp_path)) == counts
+
+
+def test_project_without_a_report_is_normal(tmp_path):
+    """affirmatrix does not upload a report on main yet."""
+    affirmatrix = projects.load(ROOT / "projects.yaml")[1]
+    run = {
+        "id": 1,
+        "event": "push",
+        "head_branch": "main",
+        "head_sha": "0123456789abcdef",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "created_at": "2026-12-28T08:00:00Z",
+        "run_started_at": "2026-12-28T08:00:00Z",
+        "head_repository": {"full_name": "tiacsys/affirmatrix"},
+    }
+    job = {
+        "name": "Tests (Python 3.14)",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-28T08:00:00Z",
+        "started_at": "2026-12-28T08:00:05Z",
+        "completed_at": "2026-12-28T08:02:00Z",
+        "runner_id": 1,
+        "steps": [],
+    }
+    base = "/repos/tiacsys/affirmatrix"
+    github = Recorded("runs.json")
+    github.answers = {
+        base: {"full_name": "tiacsys/affirmatrix", "private": False, "visibility": "public"},
+        f"{base}/actions/workflows/checks.yml/runs": {"workflow_runs": [run]},
+        f"{base}/actions/runs/1/attempts/1/jobs": {"jobs": [job]},
+        f"{base}/actions/runs/1/artifacts": {"artifacts": []},
+    }
+    result = collect([affirmatrix], github, tmp_path, SINCE)
+    assert result.errors == result.warnings == []
+    [record] = stored(tmp_path).values()
+    assert "report" not in record["jobs"][0]
+
+
+def test_deleted_report(github, tmp_path):
+    def gone(path, *args):
+        raise NotFound(path)
+
+    github.download = gone
+    result = collect([BRIDLE], github, tmp_path, SINCE)
+    assert result.errors == result.warnings == []
+    assert "tests" not in acceptance(tmp_path)
+
+
+def test_failed_download_is_tried_again(github, tmp_path):
+    download = github.download
+
+    def fail(path, *args):
+        raise GitHubError(f"{path}: HTTP 500")
+
+    github.download = fail
+    collect([BRIDLE], github, tmp_path, SINCE)
+    assert "runs/bridle/2026-12/52476760109-1.json" not in stored(tmp_path)
+
+    github.download = download
+    collect([BRIDLE], github, tmp_path, SINCE)
+    assert acceptance(tmp_path)["tests"]
+
+
+def junit(*cases: str):
+    return lambda *args: archive({"a.xml": f"<testsuite>{''.join(cases)}</testsuite>"})
+
+
+def test_bad_tests_are_tried_again(github, tmp_path):
+    good = '<testcase name="a"/>'
+    github.download = junit(good, "<testcase/>", "<testcase/>")
+    result = collect([BRIDLE], github, tmp_path, SINCE)
+    found = acceptance(tmp_path)
+    assert (found["bad_tests"], found["report_id"], len(found["tests"])) == (2, 18132245400, 1)
+    assert any("2 tests cannot be read" in error for error in result.errors)
+
+    result = collect([BRIDLE], github, tmp_path, SINCE)
+    assert result.errors == [] and result.converted == {}
+    assert acceptance(tmp_path) == found
+
+    github.download = junit(good, '<testcase name="b"/>', "<testcase/>")
+    collect([BRIDLE], github, tmp_path, SINCE)
+    found = acceptance(tmp_path)
+    assert (found["bad_tests"], len(found["tests"])) == (1, 2) and "report_id" in found
+
+    github.download = junit(good, '<testcase name="b"/>', '<testcase name="c"/>')
+    collect([BRIDLE], github, tmp_path, SINCE)
+    found = acceptance(tmp_path)
+    assert len(found["tests"]) == 3
+    assert "bad_tests" not in found and "report_id" not in found
+
+
+def test_report_error_can_become_bad_tests(github, tmp_path):
+    github.download = lambda *args: b"no"
+    collect([BRIDLE], github, tmp_path, SINCE)
+    github.download = junit('<testcase name="a"/>', "<testcase/>")
+    collect([BRIDLE], github, tmp_path, SINCE)
+    found = acceptance(tmp_path)
+    assert "report_error" not in found and found["bad_tests"] == 1 and "report_id" in found

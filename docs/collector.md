@@ -1,9 +1,12 @@
 # The collector
 
-The collector reads the finished runs of the projects and stores their times.
-It only reads the projects. It does not store the test results yet.
+The collector reads the finished runs of the projects and stores their times and tests.
+It only reads the projects.
 
 ## Start it
+
+The workflow **Collect** starts every three hours. It stores the files on the branch `data`.
+To start it by hand: **Actions**, workflow **Collect**, button **Run workflow** (branch `main`).
 
 On your computer, with the [GitHub CLI](https://cli.github.com/) logged in:
 
@@ -21,11 +24,13 @@ GH_TOKEN="$(gh auth token)" uv run cidashboard collect --data data
 The collector stores runs of the workflows in `projects.yaml`, on `main` of the repo itself.
 It does not store runs of pull requests. It refuses a repo that is not public.
 
-One file for each run and attempt: `runs/<project>/<year-month>/<run>-<attempt>.json`, on the branch `data`.
-A stored file is never changed. The next start stores only what is missing.
+One file for each run and attempt: `runs/<project>/<year-month>/<run>-<attempt>.json`.
+A stored file is not changed, with one exception (see [Reports that cannot be read](#reports-that-cannot-be-read)).
+The next start stores only what is missing.
 So a job that you add to `projects.yaml` later is not in the runs that are stored already.
 
 A run is stored when each of its jobs has a result. If not, the next start takes it.
+If a run that is more than one day old cannot be stored, the collector stores all others and then ends with an error.
 
 | Field | Content |
 |---|---|
@@ -43,6 +48,7 @@ A run is stored when each of its jobs has a result. If not, the next start takes
 | Field of a job | Content |
 |---|---|
 | `job` | Name in `projects.yaml`. |
+| `depth` | `configure`, `build` or `run`, from `projects.yaml` at the time of storage. |
 | `conclusion` | Result of the job. |
 | `failed_step` | Name of the first failed step, or `null` if no step failed. |
 | `test_step` | Result of the test step, for example `success` or `skipped`. |
@@ -54,6 +60,67 @@ A missing value has no field.
 
 - A job that never started has no `wait_s` and no `ci_s`. A copied job has no `wait_s`.
 - GitHub gives no steps for old runs. Then `failed_step` and `test_step` are missing.
+
+## Tests
+
+The collector reads the first artifact of `report` that the job uploaded: `twister.json`, or JUnit XML.
+
+| Field of a job | Content |
+|---|---|
+| `report` | Name of the artifact. |
+| `tests` | One entry for each test that was not skipped. |
+| `skipped` | Names of the skipped tests: `{"reason": {"platform": ["name"]}}`. |
+| `bad_tests` | Number of tests or test cases that cannot be read. They are left out. |
+| `report_error` | Why the report cannot be converted. Then there are no `tests`. |
+| `report_id` | Id of the artifact, as long as the collector tries it again. |
+
+| Field of a test | Content | Source |
+|---|---|---|
+| `name`, `state` | State: `passed`, `failed`, `error`, `blocked`, `not run`, `unknown`. | both |
+| `platform` | Board. A JUnit report that is not from twister has none: then `""` in `skipped`. | both |
+| `run_s` | Run time in seconds. | both |
+| `reason` | Why it failed, see [Reasons](#reasons). | both |
+| `build_s` | Build time in seconds. | `twister.json` |
+| `flash_b`, `ram_b` | Memory in bytes. | `twister.json` |
+| `retries` | Number of repeats. | `twister.json` |
+| `cases` | `[name, state, seconds]`; without a time, `[name, state]`. | `twister.json` |
+
+A time of 0 in a report means "no value", so the field is missing. Log lines are not stored.
+
+One report can hold more than one twister run. Then one `name` and `platform` can occur twice in a job,
+for example one row that only configured and one that ran. All rows are stored.
+A program that needs one result for the pair uses this rule:
+
+1. A row with `failed` or `error` wins.
+2. If not, the row with the greatest depth counts: run, then built, then configured.
+
+A row shows "run" if it has `run_s`, and "built" if it has `build_s` and no `run_s`. Else it shows "configured".
+A JUnit report has no `build_s`, so it cannot tell "built" from "configured": the `depth` of the job says it.
+No row is deeper than the `depth` of its job.
+`blocked` (no result, because of another failure) and `not run` never count as passed for a job with the depth `run`.
+A skipped test does not count. A row in `tests` wins against the same pair in `skipped`.
+
+### Reasons
+
+A message can hold paths, host names and user names. So the collector does not store it as it is.
+
+- A failed test: the known words of twister (for example `Timeout`, `Build failure`, `rc=1`),
+  or the type of a Python error (for example `ValueError`). If there is neither, there is no `reason`.
+- A skipped test: the known words of twister, or `pytest.skip`. A text that starts with `Quarantine: ` is kept,
+  but it becomes `Quarantine` if a part of it looks like a path, a host name, an address or `user@host`.
+
+The names of tests are stored as the report has them.
+
+### Reports that cannot be read
+
+A job has no `report` if it uploaded none, or if GitHub deleted it already. This is normal.
+
+A report can be damaged or too large (20 MB as archive or `twister.json`, 100 MB unpacked),
+or the collector can have a fault. Then the run is stored with `report_error`, or with `bad_tests`
+if only some tests are wrong. The collector ends with an error once.
+Each later start converts the report again. If it gets more tests, the file changes:
+this is the one case in which a stored file changes. When all tests are read, or when GitHub does not
+have the report any more, `report_id` is removed and the file is final.
 
 ## Hide a run
 

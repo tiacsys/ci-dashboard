@@ -71,6 +71,8 @@ def _collect(args: argparse.Namespace) -> int:
     result = collect(entries, github, args.data, today - datetime.timedelta(days=args.days))
     for name, count in result.stored.items():
         print(f"{name}: {count} new runs")
+    for name, count in result.converted.items():
+        print(f"{name}: {count} reports converted again")
     for warning in result.warnings:
         _report("warning", warning)
     for error in result.errors:

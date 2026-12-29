@@ -8,7 +8,7 @@ from email.message import Message
 
 import pytest
 
-from cidashboard.github import GitHub, GitHubError, NotFound, _Redirect
+from cidashboard.github import GitHub, GitHubError, NotFound, TooLarge, _Redirect
 
 
 def test_request():
@@ -110,3 +110,33 @@ def test_token_after_a_redirect(url, sent):
     new = _Redirect().redirect_request(request, None, 301, "moved", Message(), url)
     assert ("Authorization" in new.unredirected_hdrs) == sent
     assert "Authorization" not in new.headers
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        http.client.RemoteDisconnected("closed"),
+        urllib.error.HTTPError("u", 502, "bad", Message(), io.BytesIO()),
+    ],
+)
+def test_one_short_fault_is_tried_again(monkeypatch, fault):
+    results = [fault, b"1"]
+
+    def open_(self, request, timeout):
+        result = results.pop(0)
+        if isinstance(result, Exception):
+            raise result
+        return io.BytesIO(result)
+
+    monkeypatch.setattr(urllib.request.OpenerDirector, "open", open_)
+    assert GitHub().get("/a") == 1
+
+
+def test_download(monkeypatch):
+    answer_with(monkeypatch, b"abc")
+    sha256 = "sha256:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    assert GitHub().download("/a", 3, sha256) == b"abc"
+    with pytest.raises(TooLarge):
+        GitHub().download("/a", 2)
+    with pytest.raises(GitHubError, match="not complete"):
+        GitHub().download("/a", 3, "sha256:00")

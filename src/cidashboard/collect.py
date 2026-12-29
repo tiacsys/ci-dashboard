@@ -15,13 +15,20 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from .github import GitHub, GitHubError, NotFound
+import jsonschema
+
+from . import reports
+from .github import GitHub, GitHubError, NotFound, TooLarge
 from .projects import Job, Planned, Project
 from .runs import BRANCH, all_items, repo_problem, runs_since
 from .text import clean
 
 FORMAT = 1
 MAX_FAILURES = 5  # in a row, then the collector stops for this project
+# A run that still cannot be stored after this time is an error, not a warning.
+LATE = datetime.timedelta(days=1)
+# An artifact belongs to the job and attempt in whose time it was made.
+SLACK = datetime.timedelta(seconds=5)  # the clocks of GitHub are not exactly equal
 
 
 @dataclass
@@ -29,10 +36,15 @@ class Result:
     stored: dict[str, int] = field(default_factory=dict)  # new files of each project
     errors: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+    converted: dict[str, int] = field(default_factory=dict)  # stored runs that got tests
 
 
 class _NotFinished(Exception):
-    """A job of the run has no result yet."""
+    """A job of the run has no result yet, or the run has no job."""
+
+    def __init__(self, jobs: int) -> None:
+        super().__init__()
+        self.jobs = jobs
 
 
 def collect(projects: list[Project], github: GitHub, data: Path, since: datetime.date) -> Result:
@@ -51,6 +63,8 @@ def collect(projects: list[Project], github: GitHub, data: Path, since: datetime
 def _fault(error: Exception) -> str:
     if isinstance(error, GitHubError | OSError):
         return clean(error, 300)
+    if isinstance(error, jsonschema.ValidationError):
+        return "the values do not fit the schema of a run"
     if isinstance(error, KeyError):
         return f"GitHub sent an answer without the field {clean(error)}"
     return "GitHub sent an answer of an unexpected form"
@@ -63,6 +77,7 @@ def _collect_project(
     if problem:
         result.errors.append(f"{project.name}: {problem}")
         return
+    _convert_again(project, github, data, result)
 
     found: list[tuple[str, dict[str, Any]]] = []
     for workflow in dict.fromkeys([project.night.workflow, *(j.workflow for j in project.jobs)]):
@@ -87,11 +102,15 @@ def _collect_project(
                 continue
             name = f"{project.name}: run {int(run['id'])}, attempt {attempt}"
             try:
-                _write(data, path, _record(project, github, workflow, run, attempt))
-            except _NotFinished:
-                result.warnings.append(f"{name}: not finished, the next start takes it")
+                record = _record(project, github, workflow, run, attempt, name, result)
+                _write(data, path, record)
+            except _NotFinished as state:
+                late = state.jobs and _is_late(run)
+                messages = result.errors if late else result.warnings
+                messages.append(f"{name}: not finished, the next start takes it")
             except Exception as error:
-                result.warnings.append(f"{name}: {_fault(error)}")
+                messages = result.errors if _is_late(run) else result.warnings
+                messages.append(f"{name}: {_fault(error)}")
                 failures += 1
                 if failures == MAX_FAILURES:
                     result.errors.append(
@@ -101,6 +120,15 @@ def _collect_project(
             else:
                 failures = 0
                 result.stored[project.name] += 1
+
+
+def _is_late(run: dict[str, Any]) -> bool:
+    """Did the last attempt of the run start more than a day ago?"""
+    try:
+        started = _time(run.get("run_started_at") or run["created_at"])
+    except (KeyError, TypeError, ValueError):
+        return True
+    return datetime.datetime.now(datetime.UTC) - started > LATE
 
 
 def run_file(data: Path, project: str, run: dict[str, Any], attempt: int) -> Path:
@@ -115,6 +143,8 @@ def _record(
     workflow: str,
     run: dict[str, Any],
     attempt: int,
+    name: str,
+    result: Result,
 ) -> dict[str, Any]:
     base = f"/repos/{project.repo}/actions/runs/{int(run['id'])}"
     if int(run["run_attempt"]) > 1:
@@ -123,7 +153,7 @@ def _record(
     jobs = all_items(github, f"{base}/attempts/{attempt}/jobs", "jobs")
     # A stored file is never changed. So wait until all results are there.
     if not jobs or any(j["status"] != "completed" or not j["conclusion"] for j in jobs):
-        raise _NotFinished
+        raise _NotFinished(len(jobs))
 
     created = _time(run["created_at"])
     ends = [_time(job["completed_at"]) for job in jobs if job.get("completed_at")]
@@ -157,16 +187,158 @@ def _record(
     wanted = {job.job: job for job in project.jobs if job.workflow == workflow}
     # A re-run of failed jobs lists the other jobs again, with their old times.
     again = _time(run["run_started_at"]) if attempt > 1 else None
-    record["jobs"] = [_job(wanted[j["name"]], j, again) for j in jobs if j["name"] in wanted]
+    record["jobs"] = []
+    artifacts = None
+    for job in jobs:
+        entry = wanted.get(job["name"])
+        if not entry:
+            continue
+        values = _job(entry, job, again)
+        if entry.report and job.get("runner_id"):
+            if artifacts is None:
+                artifacts = all_items(github, f"{base}/artifacts", "artifacts")
+            where = f"{name}, job '{entry.name}'"
+            values |= _tests(project, github, entry, job, artifacts, where, result)
+        record["jobs"].append(values)
+    reports.run_schema().validate(record)
     return record
 
 
+def _tests(
+    project: Project,
+    github: GitHub,
+    entry: Job,
+    job: dict[str, Any],
+    artifacts: list[dict[str, Any]],
+    where: str,
+    result: Result,
+) -> dict[str, Any]:
+    """The tests from the report of the job, or nothing if there is no report.
+
+    A failed download raises GitHubError: then the run is not stored, and the
+    next start tries again. A report that cannot be converted gives the field
+    `report_error`, and one with tests that cannot be read gives `bad_tests`.
+    The run is stored, and `_convert_again` tries such a report later.
+    """
+    artifact = _artifact(entry, job, artifacts)
+    if not artifact:
+        return {}
+    label = f"{where}: report '{clean(artifact['name'])}'"
+    try:
+        if artifact["size_in_bytes"] > reports.MAX_ZIP:
+            values = {"report_error": "the archive is too large"}
+        else:
+            digest = artifact.get("digest")
+            values = _convert(github, project.repo, int(artifact["id"]), digest, label, result)
+    except NotFound:
+        return {}  # GitHub deleted it
+    if fault := _incomplete(values):
+        values["report_id"] = int(artifact["id"])
+        result.errors.append(f"{label}: {fault}. Stored so; the next starts try again")
+    return {"report": clean(artifact["name"])} | values
+
+
+def _convert(
+    github: GitHub, repo: str, artifact: int, digest: str | None, label: str, result: Result
+) -> dict[str, Any]:
+    """Download a report and convert it: `tests`, or `report_error`."""
+    try:
+        path = f"/repos/{repo}/actions/artifacts/{artifact}/zip"
+        values, unknown = reports.convert(github.download(path, reports.MAX_ZIP, digest))
+    except (reports.ReportError, TooLarge) as error:
+        return {"report_error": clean(error)}
+    if unknown:
+        result.warnings.append(f"{label}: {unknown} tests with an unknown state")
+    return values
+
+
+def _incomplete(values: dict[str, Any]) -> str:
+    """Why the tests of a report are not all there, or an empty text."""
+    if "report_error" in values:
+        return values["report_error"]
+    if "bad_tests" in values:
+        return f"{values['bad_tests']} tests cannot be read and are left out"
+    return ""
+
+
+def _convert_again(project: Project, github: GitHub, data: Path, result: Result) -> None:
+    """Try the stored runs again whose report did not give all its tests.
+
+    This is the one case in which a stored file changes. It ends when the report
+    can be converted completely, or when GitHub does not have it any more.
+    """
+    for path in sorted((data / "runs" / project.name).glob("*/*.json")):
+        text = path.read_text("utf-8")
+        if '"report_id"' not in text:
+            continue
+        record = json.loads(text)
+        changed = False
+        for job in record["jobs"]:
+            if "report_id" not in job:
+                continue
+            label = f"{project.name}: run {record['run']}, job '{job['job']}'"
+            try:
+                values = _convert(github, project.repo, job["report_id"], None, label, result)
+            except NotFound:
+                del job["report_id"]
+                changed = True
+                result.warnings.append(f"{label}: GitHub deleted the report. It stays so")
+                continue
+            except GitHubError as error:
+                result.warnings.append(f"{label}: {clean(error, 300)}")
+                continue
+            if fault := _incomplete(values):
+                result.warnings.append(f"{label}: still: {fault}")
+            # Take the new result only if it has more than the stored one.
+            if "report_error" in values or (
+                "tests" in job
+                and values.get("bad_tests", 0) >= job.get("bad_tests", 0)
+                and "bad_tests" in values
+            ):
+                continue
+            for key in ("report_error", "bad_tests", "tests", "skipped"):
+                job.pop(key, None)
+            if "bad_tests" not in values:
+                del job["report_id"]
+            job |= values
+            changed = True
+            result.converted[project.name] = result.converted.get(project.name, 0) + 1
+        if changed:
+            reports.run_schema().validate(record)
+            _write(data, path, record)
+
+
+def _artifact(
+    entry: Job, job: dict[str, Any], artifacts: list[dict[str, Any]]
+) -> dict[str, Any] | None:
+    """The first name of the entry that the job uploaded."""
+    if not job.get("started_at") or not job.get("completed_at"):
+        return None
+    start = _time(job["started_at"]) - SLACK
+    end = _time(job["completed_at"]) + SLACK
+    for name in entry.report:
+        found = [
+            artifact
+            for artifact in artifacts
+            if artifact["name"] == name
+            and not artifact["expired"]
+            and start <= _time(artifact["created_at"]) <= end
+        ]
+        if found:
+            return max(found, key=lambda artifact: artifact["created_at"])
+    return None
+
+
 def _job(entry: Job, job: dict[str, Any], again: datetime.datetime | None) -> dict[str, Any]:
-    """The values of one job of projects.yaml. The tests of the job belong here.
+    """The times and results of one job of projects.yaml.
 
     `again` is the start of a repeated attempt.
     """
-    record: dict[str, Any] = {"job": entry.name, "conclusion": clean(job["conclusion"])}
+    record: dict[str, Any] = {
+        "job": entry.name,
+        "depth": entry.depth,  # projects.yaml can change later
+        "conclusion": clean(job["conclusion"]),
+    }
     # GitHub gives no steps for old runs. Then nothing is known about them.
     steps = job.get("steps")
     if steps:

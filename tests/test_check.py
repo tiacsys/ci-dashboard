@@ -6,9 +6,9 @@ import pytest
 
 from cidashboard import projects
 from cidashboard.check import check
-from cidashboard.github import GitHubError
+from cidashboard.github import GitHubError, NotFound
 
-from .conftest import ROOT
+from .conftest import ROOT, archive
 
 BRIDLE, AFFIRMATRIX = projects.load(ROOT / "projects.yaml")
 
@@ -172,3 +172,41 @@ def test_answer_of_an_unexpected_form(github, answer):
     assert error.startswith("bridle: GitHub sent an answer ")
     assert "Error" not in error
     assert len(result.warnings) == 1  # affirmatrix was checked
+
+
+def downloads(github) -> list[str]:
+    return [path for path, _ in github.calls if path.endswith("/zip")]
+
+
+def test_one_report_of_each_job_is_converted(github):
+    assert check([BRIDLE], github).errors == []
+    assert len(downloads(github)) == len(BRIDLE.jobs)
+
+
+@pytest.mark.parametrize(
+    ("fault", "message"),
+    [
+        (b"not a zip file", "cannot convert the report"),
+        (archive({"a.xml": '<testsuite><testcase/><testcase name="a"/></testsuite>'}), "1 tests"),
+        (GitHubError("x: HTTP 403"), "cannot download the report"),
+    ],
+)
+def test_report_that_does_not_fit(github, fault, message):
+    def download(*args):
+        if isinstance(fault, Exception):
+            raise fault
+        return fault
+
+    github.download = download
+    result = check([BRIDLE], github)
+    assert len(result.errors) == len(BRIDLE.jobs)
+    assert result.errors[0].startswith("bridle.jobs.acceptance: ") and message in result.errors[0]
+
+
+def test_deleted_report_is_a_warning(github):
+    def download(path, *args):
+        raise NotFound(path)
+
+    github.download = download
+    result = check([BRIDLE], github)
+    assert result.errors == [] and len(result.warnings) == len(BRIDLE.jobs)

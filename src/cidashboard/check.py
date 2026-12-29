@@ -6,7 +6,8 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
-from .github import GitHub, GitHubError, NotFound
+from . import reports
+from .github import GitHub, GitHubError, NotFound, TooLarge
 from .projects import Job, Project
 from .runs import BRANCH, EVENTS, all_items, main_runs, repo_problem
 from .text import clean
@@ -49,6 +50,9 @@ class _Repo:
 
     def error(self, where: str, message: str) -> None:
         self.result.errors.append(f"{self.project.name}.{where}: {message}")
+
+    def warning(self, where: str, message: str) -> None:
+        self.result.warnings.append(f"{self.project.name}.{where}: {message}")
 
     def check(self) -> None:
         if not self.is_public():
@@ -122,11 +126,39 @@ class _Repo:
             )
             return
 
-        wanted = set(job.report)
-        if wanted and not any(
-            wanted & {artifact["name"] for artifact in self.of_run(run["id"], "artifacts")}
-            for run in runs
-        ):
-            self.result.warnings.append(
-                f"{self.project.name}.{where}: no report {_names(job.report)} in {last}"
-            )
+        if job.report:
+            self.check_report(job, runs, last)
+
+    def check_report(self, job: Job, runs: list[dict[str, Any]], last: str) -> None:
+        """Download the newest report of the job and convert it."""
+        where = f"jobs.{job.name}"
+        for run in runs:
+            artifacts = self.of_run(run["id"], "artifacts")
+            for name in job.report:
+                found = [a for a in artifacts if a["name"] == name and not a["expired"]]
+                if found:
+                    newest = max(found, key=lambda a: a["created_at"])
+                    self.convert(where, name, newest)
+                    return
+        self.warning(where, f"no report {_names(job.report)} in {last}")
+
+    def convert(self, where: str, name: str, artifact: dict[str, Any]) -> None:
+        """This also shows if the token may download the reports of the repo."""
+        label = f"report '{clean(name)}'"
+        try:
+            if artifact["size_in_bytes"] > reports.MAX_ZIP:
+                raise reports.ReportError("the archive is too large")
+            path = f"{self.base}/actions/artifacts/{int(artifact['id'])}/zip"
+            archive = self.github.download(path, reports.MAX_ZIP, artifact.get("digest"))
+            values, unknown = reports.convert(archive)
+        except NotFound:
+            self.warning(where, f"GitHub deleted the {label}")
+        except (reports.ReportError, TooLarge) as error:
+            self.error(where, f"cannot convert the {label}: {clean(error)}")
+        except GitHubError as error:
+            self.error(where, f"cannot download the {label}: {clean(error, 300)}")
+        else:
+            if bad := values.get("bad_tests"):
+                self.error(where, f"{label}: {bad} tests cannot be read")
+            if unknown:
+                self.warning(where, f"{label}: {unknown} tests with an unknown state")

@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Read from the REST API of GitHub, with the standard library."""
 
+import hashlib
 import http.client
 import json
 import re
@@ -12,6 +13,7 @@ from typing import Any
 
 API = "https://api.github.com"
 TIMEOUT_S = 30
+TRIES = 2  # a connection sometimes breaks, or GitHub has a short fault
 
 
 class GitHubError(Exception):
@@ -20,6 +22,10 @@ class GitHubError(Exception):
 
 class NotFound(GitHubError):
     """GitHub does not have this, or the token cannot see it."""
+
+
+class TooLarge(GitHubError):
+    """A download is larger than the limit."""
 
 
 class _Redirect(urllib.request.HTTPRedirectHandler):
@@ -60,19 +66,39 @@ class GitHub:
 
     def get(self, path: str, **params: object) -> Any:
         """Return the decoded JSON answer for `path`."""
+        return self._send(path, params, json.load)
+
+    def download(self, path: str, limit: int, digest: str | None = None) -> bytes:
+        """Return the bytes of a file, at most `limit`. NotFound if GitHub deleted it."""
+        data = self._send(path, {}, lambda answer: answer.read(limit + 1))
+        if len(data) > limit:
+            raise TooLarge(f"{path}: more than {limit} bytes")
+        sha256 = "sha256:" + hashlib.sha256(data).hexdigest()
+        if digest and digest.startswith("sha256:") and digest != sha256:
+            raise GitHubError(f"{path}: the download is not complete")
+        return data
+
+    def _send(self, path: str, params: dict[str, object], take) -> Any:
         request = self.request(path, params)
-        try:
-            with self._opener.open(request, timeout=TIMEOUT_S) as answer:
-                return json.load(answer)
-        except urllib.error.HTTPError as error:
-            if error.code == 404:
-                raise NotFound(f"{path}: not found") from None
-            raise GitHubError(f"{path}: HTTP {error.code}{self._hint(error)}") from None
-        except urllib.error.URLError as error:
-            raise GitHubError(f"{path}: no connection ({error.reason})") from None
-        except (OSError, http.client.HTTPException, ValueError, RecursionError) as error:
-            # Only the kind of the error. Its text can contain the request headers.
-            raise GitHubError(f"{path}: broken answer ({type(error).__name__})") from None
+        for attempt in range(1, TRIES + 1):
+            last = attempt == TRIES
+            try:
+                with self._opener.open(request, timeout=TIMEOUT_S) as answer:
+                    return take(answer)
+            except urllib.error.HTTPError as error:
+                if error.code in (404, 410):
+                    raise NotFound(f"{path}: not found") from None
+                if last or error.code < 500:
+                    hint = self._hint(error)
+                    raise GitHubError(f"{path}: HTTP {error.code}{hint}") from None
+            except urllib.error.URLError as error:
+                if last:
+                    raise GitHubError(f"{path}: no connection ({error.reason})") from None
+            except (OSError, http.client.HTTPException, ValueError, RecursionError) as error:
+                if last:
+                    # Only the kind of the error. Its text can contain the request headers.
+                    kind = type(error).__name__
+                    raise GitHubError(f"{path}: broken answer ({kind})") from None
 
     def _hint(self, error: urllib.error.HTTPError) -> str:
         used_up = error.headers.get("x-ratelimit-remaining") == "0"

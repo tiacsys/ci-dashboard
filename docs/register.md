@@ -103,6 +103,7 @@ It does not read the runs of pull requests.
 | error | The format is wrong. |
 | error | The repo is not public. |
 | error | A workflow, job or step is not in these runs. The message shows the names that are there. |
+| error | The newest report of a job cannot be downloaded or converted. |
 | warning | No run has a report with these names. The project can join before it uploads reports. |
 
 To run the check on your computer, with the [GitHub CLI](https://cli.github.com/) logged in:
