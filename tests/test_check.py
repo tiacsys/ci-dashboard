@@ -33,8 +33,10 @@ def test_both_projects_pass(github):
 def test_runs_of_main_only(github):
     check([BRIDLE], github)
     runs = [params for path, params in github.calls if path.endswith("/runs")]
+    [pull] = [params for params in runs if params["event"] == "pull_request"]
+    assert pull["per_page"] == 1
+    runs.remove(pull)
     assert runs and all(params["branch"] == "main" for params in runs)
-    assert "pull_request" not in {params["event"] for params in runs}
     assert runs[0]["event"] == "schedule"
 
 
@@ -210,3 +212,31 @@ def test_deleted_report_is_a_warning(github):
     github.download = download
     result = check([BRIDLE], github)
     assert result.errors == [] and len(result.warnings) == len(BRIDLE.jobs)
+
+
+def with_pulls(**changes):
+    pulls = dataclasses.replace(BRIDLE.pull_requests, **changes)
+    return dataclasses.replace(BRIDLE, pull_requests=pulls)
+
+
+@pytest.mark.parametrize("changes", [{"workflow": "no.yml"}, {"ignore": ("no.yml",)}])
+def test_unknown_workflow_of_pull_requests(github, changes):
+    [error] = check([with_pulls(**changes)], github).errors
+    assert error.startswith(
+        "bridle.pull_requests: no workflow 'no.yml'. Workflows: 'doc-build.yml'"
+    )
+
+
+def test_workflow_that_did_not_pass_in_a_pull_request(github):
+    # The stored answers have no run of a pull request for this workflow.
+    result = check([with_pulls(workflow="qa-integration-hil.yml")], github)
+    assert result.errors == []
+    assert result.warnings == [
+        "bridle.pull_requests: 'qa-integration-hil.yml' has not passed in a pull request yet"
+    ]
+
+
+def test_project_without_pull_requests(github):
+    result = check([dataclasses.replace(BRIDLE, pull_requests=None)], github)
+    assert result.errors == result.warnings == []
+    assert "pull_request" not in {params.get("event") for _, params in github.calls}

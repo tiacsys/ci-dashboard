@@ -12,6 +12,7 @@ from .text import clean
 BRANCH = "main"
 # Not pull_request: the branch of a pull request from a fork can also be `main`.
 EVENTS = ("schedule", "push", "workflow_run", "workflow_dispatch")
+PULL = "pull_request"
 PAGES = 10  # of 100 entries. GitHub also gives at most 1000 runs for a filter.
 
 
@@ -95,6 +96,12 @@ def runs_since(
         cut = cut or len(answer) >= PAGES * 100
         found += [run for run in answer if counts(run, repo)]
     return found, cut
+
+
+def passed_pull_run(github: GitHub, repo: str, workflow: str) -> bool:
+    """Did the workflow pass in at least one pull request?"""
+    answer = github.get(_runs_path(repo, workflow), event=PULL, status="success", per_page=1)
+    return bool(answer["workflow_runs"])
 
 
 def _runs_path(repo: str, workflow: str) -> str:

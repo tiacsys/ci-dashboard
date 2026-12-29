@@ -7,6 +7,9 @@ bridle:
     event: schedule
     planned:
       - {from: 2026-01-01, at: "02:00 Europe/Berlin"}
+  pull_requests:
+    workflow: qa-acceptance.yml
+    ignore: [doc-remove.yml] # starts when a pull request is closed
   logs_days: 30
   jobs:
     acceptance:
@@ -46,6 +49,8 @@ affirmatrix:
   night:
     workflow: checks.yml
     event: push
+  pull_requests:
+    workflow: checks.yml
   jobs:
     tests:
       workflow: checks.yml

@@ -100,6 +100,15 @@ def test_report_is_optional():
     assert demo.jobs[0].report == ()
 
 
+def test_pull_requests():
+    lines = "  pull_requests: {workflow: t.yml, ignore: [close.yml]}\n"
+    [demo] = projects.parse(GOOD + lines)
+    assert demo.pull_requests == projects.PullRequests("t.yml", ("close.yml",))
+    assert projects.parse(GOOD)[0].pull_requests is None
+    assert "'t.yml' has the tests" in problems(GOOD + lines.replace("close.yml", "t.yml"))
+    assert "demo.pull_requests.workflow" in problems(GOOD + lines.replace("t.yml", "../t.yml"))
+
+
 def test_merge_keys():
     text = GOOD.replace("tests: {", "tests: &tests {") + (
         "    more: &more {<<: *tests, job: More}\n    last: {<<: *more, job: Last}\n"

@@ -55,12 +55,21 @@ class Job:
 
 
 @dataclass(frozen=True)
+class PullRequests:
+    """The workflow with the tests of a pull request, and the workflows that do not count."""
+
+    workflow: str
+    ignore: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
 class Project:
     name: str
     repo: str
     night: Night
     jobs: tuple[Job, ...]
     logs_days: int = DEFAULT_LOGS_DAYS
+    pull_requests: PullRequests | None = None
 
 
 class _Loader(yaml.SafeLoader):
@@ -191,10 +200,19 @@ def _project(name: str, entry: dict[str, Any], problems: list[str]) -> Project:
         if other != job.name:
             problems.append(f"{name}.jobs.{job.name}: same workflow and job as '{other}'")
 
+    pulls = None
+    if entry_pulls := entry.get("pull_requests"):
+        pulls = PullRequests(entry_pulls["workflow"], tuple(entry_pulls.get("ignore", ())))
+        if pulls.workflow in pulls.ignore:
+            problems.append(
+                f"{name}.pull_requests: '{pulls.workflow}' has the tests, it cannot be in 'ignore'"
+            )
+
     return Project(
         name,
         entry["repo"],
         Night(night["workflow"], night["event"], tuple(planned)),
         jobs,
         logs_days,
+        pulls,
     )

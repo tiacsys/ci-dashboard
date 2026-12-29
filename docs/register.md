@@ -35,6 +35,8 @@ affirmatrix:                    # short name: a-z, 0-9, "-" and "_"
   night:
     workflow: checks.yml        # file name in .github/workflows/
     event: push
+  pull_requests:                # optional
+    workflow: checks.yml
   jobs:
     tests:                      # short name of the job in the dashboard
       workflow: checks.yml
@@ -52,6 +54,9 @@ affirmatrix:                    # short name: a-z, 0-9, "-" and "_"
 | `night.workflow` | The lead workflow. One finished run of it is one night. |
 | `night.event` | `schedule` for a night run. `push` if there is no night run: then each push to `main` counts. |
 | `night.planned` | Only for `schedule`, and necessary there. See [Planned time](#planned-time). |
+| `pull_requests` | Optional. Without it, the dashboard has no times of pull requests. |
+| `pull_requests.workflow` | File name of the workflow with the tests of a pull request. The checks of a pull request count when it passed. |
+| `pull_requests.ignore` | Optional. File names of workflows that do not count, for example one that starts when a pull request is closed. |
 | `logs_days` | Optional. How many days GitHub keeps the logs of the repo. The default is 90. |
 | `jobs` | The jobs that have tests. The workflow can be a different one from the lead workflow. |
 | `jobs.<name>.workflow` | File name of the workflow. |
@@ -96,14 +101,16 @@ old nights keep their old value.
 ## Check
 
 The check reads the last 20 finished runs of each workflow on `main` of the repo itself.
-It does not read the runs of pull requests.
+For `pull_requests`, it reads the list of workflows and the newest run that passed in a pull request.
 
 | Result | Cause |
 |---|---|
 | error | The format is wrong. |
 | error | The repo is not public. |
 | error | A workflow, job or step is not in these runs. The message shows the names that are there. |
+| error | A workflow of `pull_requests` does not exist. |
 | error | The newest report of a job cannot be downloaded or converted. |
+| warning | The workflow of `pull_requests` has not passed in a pull request yet. |
 | warning | No run has a report with these names. The project can join before it uploads reports. |
 
 To run the check on your computer, with the [GitHub CLI](https://cli.github.com/) logged in:

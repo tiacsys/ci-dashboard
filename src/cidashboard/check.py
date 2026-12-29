@@ -9,7 +9,7 @@ from typing import Any
 from . import reports
 from .github import GitHub, GitHubError, NotFound, TooLarge
 from .projects import Job, Project
-from .runs import BRANCH, EVENTS, all_items, main_runs, repo_problem
+from .runs import BRANCH, EVENTS, all_items, main_runs, passed_pull_run, repo_problem
 from .text import clean
 
 RUNS = 20  # how far back the check looks, in runs of one workflow
@@ -66,6 +66,7 @@ class _Repo:
             )
         for job in self.project.jobs:
             self.check_job(job)
+        self.check_pull_requests()
 
     def is_public(self) -> bool:
         # Nothing else is read from a repo that is not public.
@@ -81,10 +82,31 @@ class _Repo:
         try:
             return main_runs(self.github, self.project.repo, workflow, RUNS, events)
         except NotFound:
-            found = self.github.get(f"{self.base}/actions/workflows", per_page=100)["workflows"]
-            files = [item["path"].rsplit("/", 1)[-1] for item in found]
-            self.error(where, f"no workflow '{workflow}'. Workflows: {_names(files)}")
+            self.no_workflow(where, workflow, self.workflows())
             return None
+
+    def workflows(self) -> list[str]:
+        """The file names of all workflows of the repo."""
+        found = all_items(self.github, f"{self.base}/actions/workflows", "workflows")
+        return [item["path"].rsplit("/", 1)[-1] for item in found]
+
+    def no_workflow(self, where: str, workflow: str, files: list[str]) -> None:
+        self.error(where, f"no workflow '{workflow}'. Workflows: {_names(files)}")
+
+    def check_pull_requests(self) -> None:
+        pulls = self.project.pull_requests
+        if not pulls:
+            return
+        files = self.workflows()
+        for workflow in (pulls.workflow, *pulls.ignore):
+            if workflow not in files:
+                self.no_workflow("pull_requests", workflow, files)
+        if pulls.workflow in files and not passed_pull_run(
+            self.github, self.project.repo, pulls.workflow
+        ):
+            self.warning(
+                "pull_requests", f"'{pulls.workflow}' has not passed in a pull request yet"
+            )
 
     def of_run(self, run: int, what: str) -> list[dict[str, Any]]:
         """Return all jobs or artifacts of one run."""
