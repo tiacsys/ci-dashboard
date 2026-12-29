@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "One run and attempt, a file on the branch data",
+  "type": "object",
+  "required": ["format", "project", "workflow", "run", "attempt", "event", "branch", "commit",
+               "conclusion", "created", "logs_until", "jobs"],
+  "additionalProperties": false,
+  "properties": {
+    "format": {"const": 1},
+    "project": {"$ref": "#/$defs/name"},
+    "workflow": {"$ref": "#/$defs/name"},
+    "run": {"type": "integer", "minimum": 1},
+    "attempt": {"type": "integer", "minimum": 1},
+    "event": {"enum": ["schedule", "push", "workflow_run", "workflow_dispatch"]},
+    "branch": {"const": "main"},
+    "commit": {"type": "string", "pattern": "^[0-9a-f]{8}$"},
+    "conclusion": {"$ref": "#/$defs/name"},
+    "planned": {"$ref": "#/$defs/time"},
+    "created": {"$ref": "#/$defs/time"},
+    "ended": {"$ref": "#/$defs/time"},
+    "logs_until": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "jobs": {"type": "array", "items": {"$ref": "#/$defs/job"}}
+  },
+  "$defs": {
+    "name": {"type": "string", "maxLength": 300},
+    "time": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"},
+    "amount": {"type": "number", "exclusiveMinimum": 0},
+    "state": {"enum": ["passed", "failed", "error", "blocked", "not run", "skipped", "unknown"]},
+    "job": {
+      "type": "object",
+      "required": ["job", "depth", "conclusion"],
+      "additionalProperties": false,
+      "properties": {
+        "job": {"$ref": "#/$defs/name"},
+        "depth": {"enum": ["configure", "build", "run"]},
+        "conclusion": {"$ref": "#/$defs/name"},
+        "failed_step": {"anyOf": [{"$ref": "#/$defs/name"}, {"type": "null"}]},
+        "test_step": {"$ref": "#/$defs/name"},
+        "copied": {"const": true},
+        "wait_s": {"type": "integer", "minimum": 0},
+        "ci_s": {"type": "integer", "minimum": 0},
+        "report": {"$ref": "#/$defs/name"},
+        "report_error": {"type": "string", "maxLength": 200},
+        "report_id": {"type": "integer", "minimum": 1},
+        "bad_tests": {"type": "integer", "minimum": 1},
+        "tests": {
+          "description": "One name and platform can occur twice. Then failed or error wins; otherwise the row with the greatest depth counts (run, built, configured).",
+          "type": "array",
+          "items": {"$ref": "#/$defs/test"}
+        },
+        "skipped": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {"type": "array", "items": {"$ref": "#/$defs/name"}}
+          }
+        }
+      },
+      "dependentRequired": {
+        "tests": ["report"],
+        "skipped": ["tests"],
+        "report_error": ["report"],
+        "report_id": ["report"]
+      },
+      "allOf": [
+        {
+          "if": {"required": ["report"]},
+          "then": {"oneOf": [{"required": ["tests"]}, {"required": ["report_error"]}]}
+        },
+        {
+          "if": {"required": ["report_id"]},
+          "then": {"anyOf": [{"required": ["report_error"]}, {"required": ["bad_tests"]}]}
+        }
+      ]
+    },
+    "test": {
+      "type": "object",
+      "required": ["name", "state"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"$ref": "#/$defs/name"},
+        "platform": {"$ref": "#/$defs/name"},
+        "state": {"$ref": "#/$defs/state"},
+        "build_s": {"$ref": "#/$defs/amount"},
+        "run_s": {"$ref": "#/$defs/amount"},
+        "flash_b": {"type": "integer", "minimum": 0},
+        "ram_b": {"type": "integer", "minimum": 0},
+        "retries": {"type": "integer", "minimum": 0},
+        "reason": {"type": "string", "maxLength": 300},
+        "cases": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "prefixItems": [{"$ref": "#/$defs/name"}, {"$ref": "#/$defs/state"}, {"$ref": "#/$defs/amount"}],
+            "items": false,
+            "minItems": 2
+          }
+        }
+      }
+    }
+  }
+}

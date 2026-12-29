@@ -1,0 +1,163 @@
+{
+ "environment": {
+  "zephyr_version": "v4.4.0-13492-g94185f081c76"
+ },
+ "testsuites": [
+  {
+   "name": "arch.arm.custom_interrupt",
+   "arch": "arm",
+   "platform": "mps2/an385",
+   "path": "tests/arch/arm/arm_custom_interrupt",
+   "runnable": true,
+   "retries": 0,
+   "toolchain": "zephyr/gnu",
+   "status": "passed",
+   "execution_time": "1.03",
+   "build_time": "13.49",
+   "testcases": [
+    {
+     "identifier": "arch.arm.custom_interrupt.arm_custom_interrupt.arm_custom_interrupt",
+     "execution_time": "1.03",
+     "status": "passed"
+    }
+   ]
+  },
+  {
+   "name": "arch.arm.interrupt.hardfault_validation",
+   "arch": "arm",
+   "platform": "mps2/an385",
+   "path": "tests/arch/arm/arm_hardfault_validation",
+   "runnable": true,
+   "retries": 0,
+   "toolchain": "zephyr/gnu",
+   "status": "passed",
+   "execution_time": "1.05",
+   "build_time": "16.24",
+   "testcases": [
+    {
+     "identifier": "arch.arm.interrupt.hardfault_validation.arm_hardfault_validation.arm_hardfault",
+     "execution_time": "1.05",
+     "status": "passed"
+    }
+   ]
+  },
+  {
+   "name": "arch.arm.interrupt.no_optimizations",
+   "arch": "arm",
+   "platform": "mps2/an385",
+   "path": "tests/arch/arm/arm_interrupt",
+   "runnable": true,
+   "retries": 0,
+   "toolchain": "zephyr/gnu",
+   "status": "failed",
+   "log": "a line of the log\n",
+   "reason": "Timeout",
+   "execution_time": "59.93",
+   "build_time": "21.57",
+   "testcases": [
+    {
+     "identifier": "arch.arm.interrupt.no_optimizations.arm_interrupt.arm_esf_collection",
+     "execution_time": "0.00",
+     "status": "blocked",
+     "reason": "Timeout"
+    },
+    {
+     "identifier": "arch.arm.interrupt.no_optimizations.arm_interrupt.arm_interrupt",
+     "execution_time": "0.00",
+     "status": "blocked",
+     "reason": "Timeout"
+    },
+    {
+     "identifier": "arch.arm.interrupt.no_optimizations.arm_interrupt.arm_user_interrupt",
+     "execution_time": "0.00",
+     "status": "blocked",
+     "reason": "Timeout"
+    },
+    {
+     "identifier": "arch.arm.interrupt.no_optimizations.arm_interrupt.arm_null_pointer_exception",
+     "execution_time": "0.00",
+     "status": "blocked",
+     "reason": "Timeout"
+    }
+   ]
+  },
+  {
+   "name": "arch.arm.switch",
+   "arch": "arm",
+   "platform": "mps2/an385",
+   "path": "tests/arch/arm/arm_switch",
+   "runnable": true,
+   "retries": 0,
+   "toolchain": "zephyr/gnu",
+   "status": "error",
+   "log": "a line of the log\n",
+   "reason": "Build failure - error: r7 cannot be used in 'asm' here",
+   "execution_time": "0.00",
+   "build_time": "7.35",
+   "testcases": [
+    {
+     "identifier": "arch.arm.switch.arm_m_switch.smoke",
+     "execution_time": "0.00",
+     "status": "blocked",
+     "reason": "Build failure"
+    }
+   ]
+  },
+  {
+   "name": "kernel.timer.starve.soak",
+   "arch": "arm",
+   "platform": "mps2/an385",
+   "path": "tests/kernel/timer/timer_starve",
+   "runnable": false,
+   "retries": 0,
+   "toolchain": "zephyr/gnu",
+   "status": "not run",
+   "reason": null,
+   "execution_time": "0.00",
+   "build_time": "13.08",
+   "testcases": [
+    {
+     "identifier": "kernel.timer.starve.soak.starve_fn.timer_starve",
+     "execution_time": "0.00",
+     "status": "not run",
+     "reason": "Test was built only"
+    }
+   ]
+  },
+  {
+   "name": "kernel.mutex.system.nouser",
+   "arch": "arm",
+   "platform": "mps2/an385",
+   "path": "tests/kernel/mutex/sys_mutex",
+   "runnable": true,
+   "retries": 0,
+   "toolchain": "zephyr/gnu",
+   "status": "passed",
+   "execution_time": "1.10",
+   "build_time": "13.39",
+   "testcases": [
+    {
+     "identifier": "kernel.mutex.system.nouser.mutex_complex.mutex",
+     "execution_time": "8.05",
+     "status": "passed"
+    },
+    {
+     "identifier": "kernel.mutex.system.nouser.mutex_complex.supervisor_access",
+     "execution_time": "0.40",
+     "status": "passed"
+    },
+    {
+     "identifier": "kernel.mutex.system.nouser.mutex_complex.user_access",
+     "execution_time": "0.38",
+     "status": "skipped",
+     "reason": "ztest skip"
+    },
+    {
+     "identifier": "kernel.mutex.system.nouser.mutex_complex.mutex_multithread_competition",
+     "execution_time": "0.51",
+     "status": "passed"
+    }
+   ]
+  }
+ ]
+}

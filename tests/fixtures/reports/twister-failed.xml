@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuites>
+	<testsuite name="native_sim/native/64" timestamp="2026-12-28T22:35:22.447114" time="195.35999999999996" tests="3" failures="1" errors="0" skipped="0">
+		<properties>
+			<property name="version" value="9b5d6efcdee5" />
+		</properties>
+		<testcase classname="native_sim/native/64:bridle.sample.reins.launcher" name="bridle.sample.reins.launcher" time="2.62" />
+		<testcase classname="native_sim/native/64:bridle.sample.reins.launcher.stories" name="bridle.sample.reins.launcher.stories" time="2.34" />
+		<testcase classname="native_sim/native/64:bridle.reins.core_parts.asan" name="bridle.reins.core_parts.asan" time="0.02">
+			<failure type="failure" message="rc=1">*** Booting Zephyr OS build 9b5d6efcdee5 ***
+a line of the log
+</failure>
+		</testcase>
+		</testsuite>
+	</testsuites>

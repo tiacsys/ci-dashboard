@@ -1,0 +1,55 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuites>
+	<testsuite name="cytron_motion_2350_pro/rp2350a/hazard3_0" timestamp="2026-12-29T09:05:32.516872" time="0.0" tests="4" failures="0" errors="0" skipped="2">
+		<properties>
+			<property name="version" value="9b5d6efcdee5" />
+		</properties>
+		<testcase classname="cytron_motion_2350_pro/rp2350a/hazard3_0:grove.base.v2.x_grove_testbed.gpio.b4l6" name="grove.base.v2.x_grove_testbed.gpio.b4l6" time="0">
+			<skipped type="skipped" message="Quarantine: shield(grove.connectors.x_grove_testbed.b17l27): invalid board/shield condition." />
+		</testcase>
+		<testcase classname="cytron_motion_2350_pro/rp2350a/hazard3_0:grove.base.v2.x_grove_testbed.pwm.b4l6" name="grove.base.v2.x_grove_testbed.pwm.b4l6" time="0">
+			<skipped type="skipped" message="Quarantine: shield(grove.connectors.x_grove_testbed.b17l27): invalid board/shield condition." />
+		</testcase>
+		<testcase classname="cytron_motion_2350_pro/rp2350a/hazard3_0:grove.connectors.x_grove_testbed.pwm.b17l27" name="grove.connectors.x_grove_testbed.pwm.b17l27" time="0.00" />
+		<testcase classname="cytron_motion_2350_pro/rp2350a/hazard3_0:snippets.usb-console" name="snippets.usb-console" time="0.00" />
+	</testsuite>
+	<testsuite name="xiao_rp2350/rp2350a/hazard3_0/bbe" timestamp="2026-12-29T09:05:32.516872" time="0.0" tests="4" failures="0" errors="0" skipped="2">
+		<properties>
+			<property name="version" value="9b5d6efcdee5" />
+		</properties>
+		<testcase classname="xiao_rp2350/rp2350a/hazard3_0/bbe:grove.base.v2" name="grove.base.v2" time="0">
+			<skipped type="skipped" message="Quarantine: shield(grove.base): invalid board/shield condition." />
+		</testcase>
+		<testcase classname="xiao_rp2350/rp2350a/hazard3_0/bbe:grove.base.v2.pwms" name="grove.base.v2.pwms" time="0">
+			<skipped type="skipped" message="Quarantine: shield(grove.base): (yet) completely unsupported platform." />
+		</testcase>
+		<testcase classname="xiao_rp2350/rp2350a/hazard3_0/bbe:grove.xiao.v1" name="grove.xiao.v1" time="0.00" />
+		<testcase classname="xiao_rp2350/rp2350a/hazard3_0/bbe:grove.xiao.v1.pwms" name="grove.xiao.v1.pwms" time="0.00" />
+		</testsuite>
+	<testsuite name="mini_usb_rp2040@chipled/rp2040" timestamp="2026-12-29T09:05:32.516872" time="0.0" tests="4" failures="0" errors="0" skipped="2">
+		<properties>
+			<property name="version" value="9b5d6efcdee5" />
+		</properties>
+		<testcase classname="mini_usb_rp2040@chipled/rp2040:grove.base.v2.x_grove_testbed.gpio.b4l6" name="grove.base.v2.x_grove_testbed.gpio.b4l6" time="0">
+			<skipped type="skipped" message="Quarantine: shield(grove.connectors.x_grove_testbed.pwm.b16l17): invalid board/shield condition." />
+		</testcase>
+		<testcase classname="mini_usb_rp2040@chipled/rp2040:grove.base.v2.x_grove_testbed.pwm.b4l6" name="grove.base.v2.x_grove_testbed.pwm.b4l6" time="0">
+			<skipped type="skipped" message="Quarantine: shield(grove.connectors.x_grove_testbed.pwm.b16l17): invalid board/shield condition." />
+		</testcase>
+		<testcase classname="mini_usb_rp2040@chipled/rp2040:grove.connectors.x_grove_testbed.pwm.b16l17" name="grove.connectors.x_grove_testbed.pwm.b16l17" time="0.00" />
+		<testcase classname="mini_usb_rp2040@chipled/rp2040:boards.usb-console" name="boards.usb-console" time="0.00" />
+	</testsuite>
+	<testsuite name="arduino_zero/samd21g18a/bbe" timestamp="2026-12-29T09:05:32.516872" time="0.0" tests="4" failures="0" errors="0" skipped="2">
+		<properties>
+			<property name="version" value="9b5d6efcdee5" />
+		</properties>
+		<testcase classname="arduino_zero/samd21g18a/bbe:grove.base.v2" name="grove.base.v2" time="0.00" />
+		<testcase classname="arduino_zero/samd21g18a/bbe:grove.base.v2.pwms" name="grove.base.v2.pwms" time="0">
+			<skipped type="skipped" message="Quarantine: shield(grove.base): (yet) completely unsupported platform." />
+		</testcase>
+		<testcase classname="arduino_zero/samd21g18a/bbe:grove.base.v2.arduino" name="grove.base.v2.arduino" time="0">
+			<skipped type="skipped" message="Quarantine: shield(grove.base): (yet) completely unsupported platform." />
+		</testcase>
+		<testcase classname="arduino_zero/samd21g18a/bbe:grove.base.v1" name="grove.base.v1" time="0.00" />
+		</testsuite>
+	</testsuites>
