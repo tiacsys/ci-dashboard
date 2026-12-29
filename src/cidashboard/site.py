@@ -37,7 +37,9 @@ DEPTHS = {
     "run": "ran",
 }
 SCHEMAS = ("index", "latest", "nights", "tests", "test", "run")
-RECENT = 30  # nights in index.json, for a start page
+RECENT = 30  # nights in nights-30.json
+DAYS = 30  # calendar days in index.json, for the start page
+RECENT_MAX = 300  # nights in index.json: a project with many pushes has more than one a day
 MISSING = 30  # dates in latest.json
 FAILURES = 20  # failed tests of one job in latest.json
 NAME_LENGTH = 180  # of a file name, without the hash
@@ -72,8 +74,12 @@ def build(
     now: datetime.datetime,
     hidden: dict[tuple[str, int], str],
 ) -> Built:
-    """Write `out`/api/v1. A problem of one project does not stop the others."""
+    """Write the page to `out` and the data to `out`/api/v1.
+
+    A problem of one project does not stop the others.
+    """
     root = out / "api" / VERSION
+    _copy(resources.files(__package__) / "page", out)
     for name in SCHEMAS:
         _write(root / "schema" / f"{name}.schema.json", _schema(name))
     entries, built = [], Built()
@@ -118,6 +124,16 @@ def build(
         },
     )
     return built
+
+
+def _copy(source, target: Path) -> None:
+    """Copy the files of the page."""
+    target.mkdir(parents=True, exist_ok=True)
+    for item in source.iterdir():
+        if item.is_dir():
+            _copy(item, target / item.name)
+        else:
+            (target / item.name).write_bytes(item.read_bytes())
 
 
 def _load(data: Path, project: str, built: Built) -> list[nights.Run]:
@@ -269,7 +285,13 @@ def _project(
         for name, job in latest.get("jobs", {}).items()
         if job["state"] != nights.PASSED
     }
+    first_day = str(now.date() - datetime.timedelta(days=DAYS - 1))
+    good_row = next((row for row in rows if good and row["night"] == good.night), None)
+    newest_row = next((row for row in rows if newest and row["night"] == newest.night), None)
     entry = {
+        "event": project.night.event,
+        "passed_by_depth": _passed(newest_row) if newest_row else {},
+        "last_good_passed_by_depth": _passed(good_row) if good_row else {},
         "project": project.name,
         "repo": project.repo,
         "state": newest.state if newest else None,
@@ -286,9 +308,11 @@ def _project(
         "nights": f"{project.name}/nights.json",
         "nights_30": f"{project.name}/nights-30.json",
         "tests": f"{project.name}/tests.json",
+        "missing_dates": [date for date in missing if date >= first_day],
         "recent": [
-            {key: row[key] for key in ("night", "date", "state")} | {"passed": _passed(row)}
-            for row in rows[-RECENT:]
+            {key: row[key] for key in ("night", "date", "state")}
+            | {"passed_by_depth": _passed(row)}
+            for row in [r for r in rows if r["date"] >= first_day][-RECENT_MAX:]
         ],
     }
     return entry
@@ -299,11 +323,14 @@ def _rank(row: dict[str, Any]) -> tuple[bool, bool, int]:
 
 
 def _passed(row: dict[str, Any]) -> dict[str, int]:
-    """The passed tests of a night, for each depth on its own."""
+    """The passed tests of a night, for each depth on its own.
+
+    A job in which no test ran counts 0. Without a report for other reasons, the number is unknown.
+    """
     sums: dict[str, int] = {}
     for job in row["jobs"].values():
-        if "passed" in job:
-            sums[job["depth"]] = sums.get(job["depth"], 0) + job["passed"]
+        if "passed" in job or job["state"] == nights.NO_TEST:
+            sums[job["depth"]] = sums.get(job["depth"], 0) + job.get("passed", 0)
     return sums
 
 

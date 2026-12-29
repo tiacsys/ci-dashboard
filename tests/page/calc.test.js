@@ -1,0 +1,188 @@
+// SPDX-FileCopyrightText: 2026 TiaC Systems
+// SPDX-License-Identifier: Apache-2.0
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const calc = require("../../src/cidashboard/page/calc.js");
+
+const NOW = Date.parse("2026-12-29T18:00:00Z");
+const project = (name, more) => ({
+  project: name, state: "passed", collected: "2026-12-29T15:00:00Z", recent: [], ...more,
+});
+
+test("the worst state comes first, then the name", () => {
+  const list = [
+    project("fresh"), project("a-report", { state: "no-report" }),
+    project("z-notest", { state: "no-test-ran" }), project("y-failed", { state: "failed" }),
+    project("x-fit", { state: "entry-does-not-fit" }), project("old", { collected: null }),
+    project("none", { state: null }), project("b-failed", { state: "failed" }),
+  ];
+  assert.deepEqual(calc.order(list, NOW).map((p) => p.project), [
+    "b-failed", "y-failed", "z-notest", "x-fit", "a-report", "none", "old", "fresh",
+  ]);
+  assert.equal(calc.hasProblem(project("a"), NOW), false);
+  assert.equal(calc.hasProblem(project("a", { incomplete: true }), NOW), true);
+});
+
+test("a state that the page does not know is with the problems", () => {
+  const list = [
+    project("a-fresh"), project("b-old", { collected: null }), project("c-none", { state: null }),
+    project("z-new", { state: "new-state" }), project("y-report", { state: "no-report" }),
+  ];
+  assert.deepEqual(calc.order(list, NOW).map((p) => p.project), [
+    "y-report", "z-new", "c-none", "b-old", "a-fresh",
+  ]);
+  assert.ok(calc.hasProblem(project("a", { state: "new-state" }), NOW));
+});
+
+test("an old result is old", () => {
+  assert.equal(calc.freshness(project("a"), NOW).old, false);
+  assert.equal(calc.freshness(project("a"), NOW + 24 * 3600000).old, true);
+  assert.equal(calc.freshness(project("a", { collected: null }), NOW).old, true);
+  assert.equal(calc.freshness(project("a", { collected: "soon" }), NOW).old, true);
+  assert.ok(calc.hasProblem(project("a"), NOW + 48 * 3600000));
+});
+
+test("one box for each of the last 30 days", () => {
+  const days = calc.days(project("a", {
+    recent: [
+      { night: 1, date: "2026-11-30", state: "passed", passed: { run: 1 } },
+      { night: 2, date: "2026-12-28", state: "failed", passed: {} },
+    ],
+    missing_dates: ["2026-11-01", "2026-12-01"],
+  }), "2026-12-29T10:00:00Z");
+  assert.equal(days.length, 30);
+  assert.deepEqual([days[0].date, days[0].state], ["2026-11-30", "passed"]);
+  assert.deepEqual([days[1].date, days[1].state], ["2026-12-01", "missing"]);
+  assert.deepEqual([days[29].date, days[29].state], ["2026-12-29", "quiet"]);
+  assert.equal(days[28].state, "failed");
+});
+
+test("a day with some pushes has the worst state, and says if a later one passed", () => {
+  const push = project("a", {
+    event: "push",
+    recent: [
+      { night: 1, date: "2026-12-29", state: "failed", passed_by_depth: { run: 1 } },
+      { night: 2, date: "2026-12-29", state: "passed", passed_by_depth: { run: 2 } },
+      { night: 3, date: "2026-12-29", state: "running", passed_by_depth: {} },
+    ],
+  });
+  const list = calc.days(push, "2026-12-29T10:00:00Z");
+  const box = list[29];
+  assert.deepEqual([box.night, box.count, box.state, box.later], [2, 3, "failed", true]);
+  assert.deepEqual(box.passed_by_depth, { run: 2 });
+  assert.equal(calc.dayText(push, box), "29 Dec: Failed, the worst of 3 pushes; a later push passed");
+  assert.deepEqual(calc.rows(push, list).map((row) => row.state), ["running", "passed", "failed"]);
+
+  push.recent[1].state = "no-report";
+  const worse = calc.days(push, "2026-12-29T10:00:00Z")[29];
+  assert.deepEqual([worse.state, worse.later], ["failed", false]);
+  assert.equal(calc.dayText(push, worse), "29 Dec: Failed, the worst of 3 pushes; the newest: no report");
+
+  push.recent = push.recent.slice(1, 2);
+  push.recent.unshift({ night: 0, date: "2026-12-29", state: "new-state" });
+  push.recent[1].state = "passed";
+  assert.equal(calc.days(push, "2026-12-29T10:00:00Z")[29].state, "new-state");
+});
+
+test("nights that stop are a problem, but today alone is not", () => {
+  const night = { night: 1, date: "2026-12-17", state: "passed", passed_by_depth: { run: 1 } };
+  const stopped = project("z-stopped", {
+    date: "2026-12-17", recent: [night], missing_dates: ["2026-12-18", "2026-12-28"],
+  });
+  assert.equal(calc.stoppedSince(stopped), "2026-12-17");
+  assert.ok(calc.hasProblem(stopped, NOW));
+  const old = project("a-old", { collected: "2026-12-01T00:00:00Z" });
+  const list = [project("a-fresh"), old, stopped, project("b", { state: "no-report" })];
+  assert.deepEqual(calc.order(list, NOW).map((p) => p.project), ["b", "z-stopped", "a-old", "a-fresh"]);
+  // The first night after the stop still runs: it is not over.
+  const running = { night: 2, date: "2026-12-29", state: "running" };
+  assert.equal(calc.stoppedSince({ ...stopped, running: true, recent: [night, running] }), "2026-12-17");
+  // Nothing is missing yet, a gap is over, or the project counts pushes.
+  const fine = (more) => assert.equal(calc.stoppedSince({ ...stopped, ...more }), null);
+  fine({ missing_dates: [] });
+  fine({ missing_dates: ["2026-12-16"] });
+  fine({ event: "push" });
+  fine({ recent: [night, { ...running, state: "passed" }] });
+  // What the collector did not read is not missing.
+  fine({ collected: "2026-12-18T01:00:00Z" });
+});
+
+test("the table has one row for each day without a night", () => {
+  const list = calc.days(project("a", {
+    recent: [{ night: 1, date: "2026-12-27", state: "failed" }], missing_dates: ["2026-12-28"],
+  }), "2026-12-29T10:00:00Z");
+  const rows = calc.rows(project("a", { recent: [{ night: 1, date: "2026-12-27", state: "failed" }] }), list);
+  assert.deepEqual(rows.map((row) => [row.date, row.state]), [
+    ["2026-12-28", "missing"], ["2026-12-27", "failed"],
+  ]);
+});
+
+test("a pass says how deep it went", () => {
+  const word = (passed_by_depth, state = "passed") => calc.stateWord(project("a", { state, passed_by_depth }));
+  assert.equal(word({ configure: 2, build: 2, run: 1 }), "Passed");
+  assert.equal(word({ configure: 2, build: 2, run: 0 }), "Passed (only built)");
+  assert.equal(word({ configure: 2 }), "Passed (only configured)");
+  assert.equal(word({}), "Passed");
+  assert.equal(word({ configure: 2 }, "failed"), "Failed");
+});
+
+test("a number that is not there is a gap, not 0", () => {
+  const curves = calc.curves([
+    { passed_by_depth: { configure: 257, run: 0 } }, { passed_by_depth: {} },
+    { passed_by_depth: { run: 33 } },
+  ]);
+  assert.deepEqual(curves.map((c) => [c.depth, c.values]), [
+    ["run", [0, null, 33]], ["configure", [257, null, null]],
+  ]);
+});
+
+test("the numbers are not one sum, and a fall is said in words", () => {
+  const parts = calc.passedParts(project("a", {
+    passed_by_depth: { configure: 257, build: 11, run: 33 },
+    last_good_passed_by_depth: { configure: 257, build: 769, run: 33 },
+    last_good_date: "2026-12-17",
+  }));
+  assert.deepEqual(parts.map((p) => [p.text, p.fewer]), [
+    ["33 ran", false], ["11 built (758 fewer than on 17 Dec)", true], ["257 only configured", false],
+  ]);
+  const none = project("a", { passed_by_depth: {}, last_good_passed_by_depth: { run: 2 }, last_good_date: "2026-12-17" });
+  assert.equal(calc.passedParts(none)[0].text, "0 ran (2 fewer than on 17 Dec)");
+  assert.deepEqual(calc.passedParts(project("a")), []);
+});
+
+test("a problem in words", () => {
+  const problem = {
+    state: "no-test-ran", depth: "build", failed_step: "Fetch", nights_in_state: 12,
+    since_date: "2026-12-18",
+  };
+  assert.equal(
+    calc.problemText(project("a"), "samples", problem),
+    "samples: no test ran. The step “Fetch” stopped the job. 12 nights, since 18 Dec.",
+  );
+  const push = project("a", { event: "push" });
+  assert.match(calc.problemText(push, "tests", problem), /12 pushes, since 18 Dec\./);
+  const failed = { state: "failed", depth: "run", failed: 1, failed_step: "Post", nights_in_state: 1 };
+  assert.equal(
+    calc.problemText(push, "hil", { ...failed, since_date: "2026-12-18" }),
+    "hil: failed. 1 test failed. The step “Post” failed. 1 push, since 18 Dec.",
+  );
+});
+
+test("only a link to a run on GitHub", () => {
+  assert.equal(
+    calc.runUrl({ repo: "tiacsys/bridle", night: 5 }),
+    "https://github.com/tiacsys/bridle/actions/runs/5",
+  );
+  for (const repo of ["a/b/c", "../x", "a/..", "javascript:1//", undefined]) {
+    assert.equal(calc.runUrl({ repo, night: 5 }), null);
+  }
+  assert.equal(calc.runUrl({ repo: "a/b", night: "5" }), null);
+});
+
+test("an unknown state is shown, not hidden", () => {
+  assert.equal(calc.state("new-state").word, "new-state");
+  assert.equal(calc.state("no-test-ran").word, "No test ran");
+  assert.notEqual(calc.state("no-test-ran").symbol, calc.state("failed").symbol);
+});

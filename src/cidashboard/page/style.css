@@ -1,0 +1,71 @@
+/* SPDX-FileCopyrightText: 2026 TiaC Systems */
+/* SPDX-License-Identifier: Apache-2.0 */
+:root {
+  color-scheme: light dark;
+  --page: #f4f4f4; --surface: #ffffff; --text: #191919; --muted: #585858; --line: #d8d8d8;
+  --link: #1757ac; --run: #257de0; --build: #c2540f; --configure: #00836a;
+  --good: #0aac23; --warning: #fbb315; --serious: #f18a59; --critical: #c52f30; --neutral: #c4c4c4;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101010; --surface: #1c1c1c; --text: #efefef; --muted: #aeaeae; --line: #3a3a3a;
+    --link: #84b9f3; --run: #519ced; --build: #e76624; --configure: #00a888;
+    --neutral: #505050;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text); font: 1rem/1.45 system-ui, sans-serif; }
+main { max-width: 60rem; margin: 0 auto; padding: 0.75rem; }
+h1 { font-size: 1.4rem; margin: 0.5rem 0 0; }
+h2 { font-size: 1.2rem; margin: 0; overflow-wrap: anywhere; }
+a { color: var(--link); }
+:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+p { margin: 0.4rem 0; }
+.muted, .when, figcaption { color: var(--muted); font-size: 0.9rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem; margin: 0.75rem 0; }
+.card.problem { border-left: 6px solid var(--text); }
+.head { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+/* A state that the page does not know keeps these colours. */
+.badge { border: 2px solid transparent; border-radius: 4px; padding: 0.05rem 0.5rem; font-weight: 700; background: var(--neutral); color: var(--text); }
+.s-passed { background: var(--good); color: #111; }
+.s-failed { background: var(--critical); color: #fff; }
+.badge.s-failed { color: #fff; }
+/* No test ran looks different from failed also without colour: striped, with a dark frame. */
+.s-no-test-ran { background: repeating-linear-gradient(135deg, var(--warning) 0 5px, #ffe2a0 5px 10px); color: #111; }
+.badge.s-no-test-ran { border: 2px dashed var(--text); }
+.s-entry-does-not-fit { background: var(--serious); color: #111; }
+.s-no-report, .s-none, .s-running { background: var(--neutral); color: var(--text); }
+.badge.s-no-report, .badge.s-none, .badge.s-running { color: var(--text); }
+.badge.s-missing { background: transparent; border: 2px dashed var(--text); }
+.badge.old { background: transparent; border: 2px solid var(--muted); color: var(--muted); }
+.oldmark { font-size: 0.9rem; }
+.note { border-left: 4px solid var(--warning); padding-left: 0.6rem; }
+.problems { margin: 0.4rem 0; padding-left: 1.2rem; overflow-wrap: anywhere; }
+/* One column for each day. The margin is the width of the y axis of the curve. */
+.strip { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); list-style: none; margin: 0.4rem 0; padding: 0 0 0 44px; }
+.box { height: 1.5rem; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; border-radius: 3px; position: relative; }
+.strip .box { margin: 0 1px; }
+.legend .box { width: 1.1rem; }
+.s-quiet { border-bottom: 1px solid var(--muted); border-radius: 0; }
+@media (max-width: 600px) { .box { font-size: 0.6rem; } .strip .box { margin: 0 0.5px; border-radius: 1px; } }
+/* These colours have less than 3:1 to the background in one of the two schemes. */
+.box.s-no-test-ran, .box.s-entry-does-not-fit, .box.s-no-report, .box.s-running, .box.s-none { border: 1px solid var(--muted); }
+/* A failed push, and a later one of the day passed. */
+.box.later::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--good); border-top: 2px solid var(--surface); }
+.box.s-no-test-ran { outline: 1px solid var(--text); outline-offset: -1px; }
+.box.s-missing { border: 1px dashed var(--muted); background: transparent; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; list-style: none; padding: 0; }
+.legend li { display: flex; align-items: center; gap: 0.3rem; }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+figure { margin: 0.2rem 0 0.6rem; }
+.curve { position: relative; height: 8rem; }
+.key { display: inline-block; margin-left: 0.8rem; white-space: nowrap; }
+.swatch { display: inline-block; width: 1.6rem; border-top: 3px solid; vertical-align: middle; margin-right: 0.3rem; }
+.swatch.run { border-color: var(--run); }
+.swatch.build { border-color: var(--build); border-top-style: dashed; }
+.swatch.configure { border-color: var(--configure); border-top-style: dotted; }
+summary { cursor: pointer; }
+.scroll { max-height: 18rem; overflow: auto; }
+table { border-collapse: collapse; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 0.15rem 0.6rem 0.15rem 0; border-bottom: 1px solid var(--line); }
+.links { display: flex; flex-wrap: wrap; gap: 1.2rem; }

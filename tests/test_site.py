@@ -200,7 +200,7 @@ def test_depth_and_no_sum_over_depths(built):
     index = read(built / "index.json")
     assert set(index["depths"]) == {"configure", "build", "run"}
     recent = index["projects"][0]["recent"]
-    assert recent[0]["passed"] == {"configure": 2, "build": 6, "run": 2}
+    assert recent[0]["passed_by_depth"] == {"configure": 2, "build": 6, "run": 2}
     night = read(built / "bridle" / "nights.json")["nights"][0]
     assert [job["depth"] for job in night["jobs"].values()] == [
         "configure",
@@ -465,3 +465,12 @@ def test_a_failure_counts_if_two_jobs_have_the_test(tmp_path):
         site.build([BRIDLE], out / "data", out, NOW, {})
         tests = read(out / "api" / "v1" / "bridle" / "tests.json")["tests"]
         assert next(t for t in tests if t["name"] == "same")["last_state"] == "failed"
+
+
+def test_a_job_without_a_test_that_ran_counts_0():
+    jobs = {
+        "tests": {"depth": "run", "state": "passed", "passed": 3},
+        "samples": {"depth": "build", "state": "no-test-ran"},
+        "hil": {"depth": "configure", "state": "no-report"},
+    }
+    assert site._passed({"jobs": jobs}) == {"run": 3, "build": 0}

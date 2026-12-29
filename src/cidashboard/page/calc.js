@@ -1,0 +1,228 @@
+// SPDX-FileCopyrightText: 2026 TiaC Systems
+// SPDX-License-Identifier: Apache-2.0
+// The calculations of the start page, from index.json. No DOM here, so node can test them.
+"use strict";
+
+(function (root) {
+  const STATES = {
+    "passed": { word: "Passed", symbol: "✓" },
+    "failed": { word: "Failed", symbol: "✕" },
+    "no-test-ran": { word: "No test ran", symbol: "∅" },
+    "entry-does-not-fit": { word: "Setup does not fit", symbol: "?" },
+    "no-report": { word: "No report", symbol: "–" },
+    "running": { word: "Running", symbol: "…" },
+    "missing": { word: "No night", symbol: "" },
+    "quiet": { word: "No data", symbol: "" },
+    "none": { word: "No data yet", symbol: "–" },
+  };
+  // What a passed test says, the deepest first.
+  const DEPTHS = [["run", "ran"], ["build", "built"], ["configure", "only configured"]];
+  const MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+  // The collector starts every three hours, and GitHub often starts it late.
+  const OLD_AFTER_H = 24;
+
+  function state(name) {
+    return STATES[name] || { word: String(name), symbol: "?" };
+  }
+
+  // "2026-12-29" as "29 Dec".
+  function day(date) {
+    const found = /^(\d{4})-(\d{2})-(\d{2})/.exec(date || "");
+    return found ? `${Number(found[3])} ${MONTHS[found[2] - 1]}` : "an unknown date";
+  }
+
+  function hours(from, now) {
+    return (now - Date.parse(from)) / 3600000;
+  }
+
+  function age(from, now) {
+    const h = hours(from, now);
+    if (!Number.isFinite(h)) return "at an unknown time";
+    if (h < 1) return "less than 1 hour ago";
+    if (h < 48) return plural(Math.floor(h), "hour") + " ago";
+    return plural(Math.floor(h / 24), "day") + " ago";
+  }
+
+  function plural(count, word) {
+    return `${count} ${word}${count === 1 ? "" : "s"}`;
+  }
+
+  // Is the result of a project old? Then "passed" is not news.
+  function freshness(project, now) {
+    if (!project.collected) {
+      return { old: true, text: "It is not known when data was last collected." };
+    }
+    const collected = `Data collected ${age(project.collected, now)}.`;
+    if (!(hours(project.collected, now) < OLD_AFTER_H)) {
+      return { old: true, text: `${collected} This is old: newer nights can be missing.` };
+    }
+    return { old: false, text: collected };
+  }
+
+  // The order of docs/states.md, the worst first.
+  const SEVERITY = ["failed", "no-test-ran", "entry-does-not-fit", "no-report"];
+
+  // A state that the page does not know is a problem: after the known ones, before "passed".
+  function severity(name) {
+    const found = SEVERITY.indexOf(name);
+    if (found >= 0) return found;
+    return !name || name === "passed" ? SEVERITY.length : SEVERITY.length - 0.5;
+  }
+
+  // The day of the newest night if a planned night after it is missing, else null.
+  // Only what was missing before the day of the last collection counts. A night that
+  // still runs does not end this.
+  function stoppedSince(project) {
+    if (project.event === "push" || !project.date) return null;
+    const complete = (project.recent || []).filter((night) => night.state !== "running");
+    const seen = [project.date, ...complete.map((night) => night.date)].sort().at(-1);
+    const read = String(project.collected || "").slice(0, 10);
+    return (project.missing_dates || []).some((date) => date > seen && date < read) ? seen : null;
+  }
+
+  function rank(project, now) {
+    if (project.state !== "passed") return severity(project.state);
+    if (stoppedSince(project)) return SEVERITY.length;
+    const old = project.incomplete || freshness(project, now).old;
+    return SEVERITY.length + (old ? 1 : 2);
+  }
+
+  function hasProblem(project, now) {
+    return rank(project, now) < SEVERITY.length + 2;
+  }
+
+  // The worst state first, then by name.
+  function order(projects, now) {
+    return [...projects].sort(
+      (a, b) => rank(a, now) - rank(b, now) || a.project.localeCompare(b.project),
+    );
+  }
+
+  // A pass says how deep it went: "Passed" alone means that tests ran.
+  function stateWord(project) {
+    const counts = project.passed_by_depth || {};
+    if (project.state === "passed" && !counts.run) {
+      if (counts.build) return "Passed (only built)";
+      if (counts.configure) return "Passed (only configured)";
+    }
+    return state(project.state || "none").word;
+  }
+
+  // "push" for a project without planned runs: there a night is a push to main.
+  function unit(project) {
+    return project.event === "push" ? "push" : "night";
+  }
+
+  function several(count, word) {
+    return `${count} ${word}${count === 1 ? "" : word.endsWith("sh") ? "es" : "s"}`;
+  }
+
+  // One entry for each of the last 30 calendar days, the oldest first. A day with
+  // some pushes has the worst state of them. The numbers are of the newest complete one.
+  function days(project, generated) {
+    const nights = project.recent || [];
+    let end = String(generated).slice(0, 10);
+    if (nights.length && nights[nights.length - 1].date > end) end = nights[nights.length - 1].date;
+    const last = Date.parse(`${end}T00:00:00Z`);
+    const empty = !nights.length && !(project.missing_dates || []).length;
+    if (empty || !Number.isFinite(last)) return [];
+    const missing = new Set(project.missing_dates || []);
+    return Array.from({ length: 30 }, (_, i) => {
+      const date = new Date(last - (29 - i) * 86400000).toISOString().slice(0, 10);
+      const found = nights.filter((night) => night.date === date);
+      const complete = found.filter((night) => night.state !== "running");
+      const shown = complete.at(-1) || found.at(-1);
+      if (!shown) {
+        return { date, state: missing.has(date) ? "missing" : "quiet", count: 0, passed_by_depth: {} };
+      }
+      const worst = complete.map((night) => night.state).sort((a, b) => severity(a) - severity(b))[0];
+      const state = worst || shown.state;
+      return {
+        ...shown, state, latest: shown.state, count: found.length,
+        later: shown.state === "passed" && state !== "passed",
+      };
+    });
+  }
+
+  function dayText(project, box) {
+    let word = state(box.state).word;
+    if (box.state === "missing") word = `No ${unit(project)}`;
+    if (box.state === "quiet") word = project.event === "push" ? "No push" : "No data";
+    if (box.count > 1) {
+      const all = several(box.count, unit(project));
+      if (box.state === box.latest) word += `, the newest of ${all}`;
+      else if (box.later) word += `, the worst of ${all}; a later ${unit(project)} passed`;
+      else word += `, the worst of ${all}; the newest: ${state(box.latest).word.toLowerCase()}`;
+    }
+    return `${day(box.date)}: ${word}`;
+  }
+
+  // The rows of the table, the newest first: one for each night or push, and one
+  // for each day without a planned night.
+  function rows(project, list) {
+    return [...list].reverse().flatMap((box) => {
+      if (box.state === "missing") return [{ date: box.date, state: "missing", passed_by_depth: {} }];
+      return (project.recent || []).filter((night) => night.date === box.date).reverse();
+    });
+  }
+
+  // One curve for each depth that occurs. A night without a number is a gap, not 0.
+  function curves(list) {
+    return DEPTHS.filter(([depth]) => list.some((box) => depth in (box.passed_by_depth || {}))).map(
+      ([depth, word]) => ({
+        depth,
+        word,
+        values: list.map((box) => (box.passed_by_depth || {})[depth] ?? null),
+      }),
+    );
+  }
+
+  // The numbers of the newest complete night, never as one sum. A number that fell
+  // since the last good night says by how much.
+  function passedParts(project) {
+    const now = project.passed_by_depth || {};
+    const good = project.last_good_passed_by_depth || {};
+    return DEPTHS.filter(([depth]) => depth in now || depth in good).map(([depth, word]) => {
+      const count = now[depth] || 0;
+      const fewer = (good[depth] || 0) - count;
+      const note = fewer > 0 ? ` (${fewer} fewer than on ${day(project.last_good_date)})` : "";
+      return { text: `${count} ${word}${note}`, fewer: fewer > 0 };
+    });
+  }
+
+  function problemText(project, job, problem) {
+    let text = `${job}: ${state(problem.state).word.toLowerCase()}.`;
+    if (problem.state === "failed" && problem.failed > 0) {
+      text += ` ${several(problem.failed, "test")} failed.`;
+    }
+    if (problem.failed_step) {
+      const stopped = problem.state === "no-test-ran" ? "stopped the job" : "failed";
+      text += ` The step “${problem.failed_step}” ${stopped}.`;
+    }
+    if (problem.nights_in_state) {
+      text += ` ${several(problem.nights_in_state, unit(project))}, since ${day(problem.since_date)}.`;
+    }
+    return text;
+  }
+
+  function problems(project) {
+    return Object.entries(project.problems || {}).sort(
+      ([a, x], [b, y]) => severity(x.state) - severity(y.state) || a.localeCompare(b),
+    );
+  }
+
+  // The address of a run on GitHub, or null if the values are not as expected.
+  function runUrl(project) {
+    const repo = String(project.repo);
+    if (!/^[A-Za-z0-9_-][A-Za-z0-9_.-]*\/[A-Za-z0-9_-][A-Za-z0-9_.-]*$/.test(repo)) return null;
+    if (!Number.isSafeInteger(project.night)) return null;
+    return `https://github.com/${repo}/actions/runs/${project.night}`;
+  }
+
+  const calc = {
+    state, stateWord, stoppedSince, day, age, freshness, hasProblem, rank, order, unit, several,
+    days, dayText, rows, curves, passedParts, problemText, problems, runUrl, OLD_AFTER_H, hours,
+  };
+  if (typeof module === "object" && module.exports) module.exports = calc;
+  else root.calc = calc;
+})(globalThis);

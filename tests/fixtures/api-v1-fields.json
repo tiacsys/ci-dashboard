@@ -69,6 +69,13 @@
 "index.projects.items.date|1": {
 "type": "null"
 },
+"index.projects.items.event": {
+"enum": [
+"schedule",
+"push"
+],
+"required": true
+},
 "index.projects.items.incomplete": {
 "required": true,
 "type": "boolean"
@@ -92,8 +99,32 @@
 "index.projects.items.last_good_night|1": {
 "type": "null"
 },
+"index.projects.items.last_good_passed_by_depth": {
+"required": true,
+"type": "object"
+},
+"index.projects.items.last_good_passed_by_depth.build": {
+"required": false,
+"type": "integer"
+},
+"index.projects.items.last_good_passed_by_depth.configure": {
+"required": false,
+"type": "integer"
+},
+"index.projects.items.last_good_passed_by_depth.run": {
+"required": false,
+"type": "integer"
+},
 "index.projects.items.latest": {
 "required": true,
+"type": "string"
+},
+"index.projects.items.missing_dates": {
+"required": true,
+"type": "array"
+},
+"index.projects.items.missing_dates.items": {
+"format": "date",
 "type": "string"
 },
 "index.projects.items.night": {
@@ -112,6 +143,22 @@
 },
 "index.projects.items.night|1": {
 "type": "null"
+},
+"index.projects.items.passed_by_depth": {
+"required": true,
+"type": "object"
+},
+"index.projects.items.passed_by_depth.build": {
+"required": false,
+"type": "integer"
+},
+"index.projects.items.passed_by_depth.configure": {
+"required": false,
+"type": "integer"
+},
+"index.projects.items.passed_by_depth.run": {
+"required": false,
+"type": "integer"
 },
 "index.projects.items.problems": {
 "required": true,
@@ -179,19 +226,19 @@
 "required": true,
 "type": "integer"
 },
-"index.projects.items.recent.items.passed": {
+"index.projects.items.recent.items.passed_by_depth": {
 "required": true,
 "type": "object"
 },
-"index.projects.items.recent.items.passed.build": {
+"index.projects.items.recent.items.passed_by_depth.build": {
 "required": false,
 "type": "integer"
 },
-"index.projects.items.recent.items.passed.configure": {
+"index.projects.items.recent.items.passed_by_depth.configure": {
 "required": false,
 "type": "integer"
 },
-"index.projects.items.recent.items.passed.run": {
+"index.projects.items.recent.items.passed_by_depth.run": {
 "required": false,
 "type": "integer"
 },

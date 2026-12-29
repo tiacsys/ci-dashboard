@@ -80,7 +80,11 @@
      "nights",
      "nights_30",
      "tests",
-     "recent"
+     "missing_dates",
+     "recent",
+     "event",
+     "passed_by_depth",
+     "last_good_passed_by_depth"
     ],
     "properties": {
      "started": {
@@ -239,7 +243,7 @@
         "night",
         "date",
         "state",
-        "passed"
+        "passed_by_depth"
        ],
        "properties": {
         "night": {
@@ -259,7 +263,7 @@
           "running"
          ]
         },
-        "passed": {
+        "passed_by_depth": {
          "type": "object",
          "required": [],
          "properties": {
@@ -274,6 +278,49 @@
           }
          }
         }
+       }
+      }
+     },
+     "missing_dates": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     "event": {
+      "enum": [
+       "schedule",
+       "push"
+      ]
+     },
+     "passed_by_depth": {
+      "type": "object",
+      "required": [],
+      "properties": {
+       "configure": {
+        "type": "integer"
+       },
+       "build": {
+        "type": "integer"
+       },
+       "run": {
+        "type": "integer"
+       }
+      }
+     },
+     "last_good_passed_by_depth": {
+      "type": "object",
+      "required": [],
+      "properties": {
+       "configure": {
+        "type": "integer"
+       },
+       "build": {
+        "type": "integer"
+       },
+       "run": {
+        "type": "integer"
        }
       }
      }

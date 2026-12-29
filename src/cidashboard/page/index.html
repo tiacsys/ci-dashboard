@@ -1,0 +1,26 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 TiaC Systems -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>CI results of the projects</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script src="vendor/vue.runtime.global.prod.js" defer></script>
+  <script src="vendor/chart.umd.min.js" defer></script>
+  <script src="calc.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main id="app">
+    <p>Loading the results… If this text stays, your browser cannot show the page. The data is in
+      <a href="api/v1/index.json">index.json</a>.</p>
+  </main>
+  <noscript><p>This page needs JavaScript. The data is also in <a href="api/v1/index.json">index.json</a>.</p></noscript>
+</body>
+</html>
