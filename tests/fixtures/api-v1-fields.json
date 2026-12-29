@@ -1886,6 +1886,29 @@
 "run.jobs.items.skipped.additionalProperties.additionalProperties.items": {
 "type": "string"
 },
+"run.jobs.items.steps": {
+"required": false,
+"type": "array"
+},
+"run.jobs.items.steps.items": {
+"type": "object"
+},
+"run.jobs.items.steps.items.conclusion": {
+"required": true,
+"type": "string"
+},
+"run.jobs.items.steps.items.duration_s": {
+"required": false,
+"type": "integer"
+},
+"run.jobs.items.steps.items.name": {
+"required": true,
+"type": "string"
+},
+"run.jobs.items.steps.items.start_s": {
+"required": false,
+"type": "integer"
+},
 "run.jobs.items.test_step": {
 "required": false,
 "type": "string"

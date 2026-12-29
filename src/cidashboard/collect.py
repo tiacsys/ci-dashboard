@@ -381,7 +381,25 @@ def _job(entry: Job, job: dict[str, Any], again: datetime.datetime | None) -> di
             seconds(record, "wait_s", job.get("created_at"), utc(job["started_at"]))
         if job.get("completed_at"):
             seconds(record, "ci_s", job["started_at"], utc(job["completed_at"]))
+    if found := steps_of(job):
+        record["steps"] = found
     return record
+
+
+def steps_of(job: dict[str, Any]) -> list[dict[str, Any]]:
+    """The steps that ended. Their start counts from the start of the job."""
+    found = []
+    for step in job.get("steps") or []:
+        if not step.get("conclusion"):
+            continue
+        values = {"name": clean(step["name"]), "conclusion": clean(step["conclusion"])}
+        if step["conclusion"] != "skipped" and step.get("started_at"):
+            start = utc(step["started_at"])
+            seconds(values, "start_s", job.get("started_at"), start)
+            if step.get("completed_at"):
+                seconds(values, "duration_s", step["started_at"], utc(step["completed_at"]))
+        found.append(values)
+    return found
 
 
 def seconds(record: dict, key: str, start: str | None, end: datetime.datetime) -> None:

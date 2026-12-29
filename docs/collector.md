@@ -93,11 +93,19 @@ If a run that is more than one day old cannot be stored, the collector stores al
 | `copied` | `true` if the job ran in an earlier attempt. Do not count its time again. |
 | `wait_s` | Seconds from the creation of the job to its start. |
 | `ci_s` | Seconds from the start of the job to its end. |
+| `steps` | The steps that ended, see below. |
+
+| Field of a step | Content |
+|---|---|
+| `name`, `conclusion` | Name and result. |
+| `start_s` | Seconds from the start of the job to the start of the step. |
+| `duration_s` | Seconds from the start of the step to its end. |
 
 A missing value has no field.
 
 - A job that never started has no `wait_s` and no `ci_s`. A copied job has no `wait_s`.
-- GitHub gives no steps for old runs. Then `failed_step` and `test_step` are missing.
+- GitHub gives no steps for old runs. Then `failed_step`, `test_step` and `steps` are missing.
+- A step that was skipped has no times. Older files have no `steps`.
 
 ## Tests
 

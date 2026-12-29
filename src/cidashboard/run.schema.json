@@ -39,6 +39,7 @@
         "copied": {"const": true},
         "wait_s": {"type": "integer", "minimum": 0},
         "ci_s": {"type": "integer", "minimum": 0},
+        "steps": {"type": "array", "items": {"$ref": "#/$defs/step"}},
         "report": {"$ref": "#/$defs/name"},
         "report_error": {"type": "string", "maxLength": 200},
         "report_id": {"type": "integer", "minimum": 1},
@@ -72,6 +73,17 @@
           "then": {"anyOf": [{"required": ["report_error"]}, {"required": ["bad_tests"]}]}
         }
       ]
+    },
+    "step": {
+      "type": "object",
+      "required": ["name", "conclusion"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"$ref": "#/$defs/name"},
+        "conclusion": {"$ref": "#/$defs/name"},
+        "start_s": {"type": "integer", "minimum": 0},
+        "duration_s": {"type": "integer", "minimum": 0}
+      }
     },
     "test": {
       "type": "object",

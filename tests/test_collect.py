@@ -80,9 +80,33 @@ def test_successful_night_run(github, tmp_path):
                 "test_step": "success",
                 "wait_s": 3907,
                 "ci_s": 1438,
+                "steps": ANY,
             }
         ],
     }
+
+
+def test_steps_with_their_times(github, tmp_path):
+    collect([BRIDLE], github, tmp_path, SINCE)
+    files = stored(tmp_path)
+    steps = files["runs/bridle/2026-12/52476760109-1.json"]["jobs"][0]["steps"]
+    assert steps[:2] == [
+        {"name": "Set up job", "conclusion": "success", "start_s": 2, "duration_s": 3},
+        {"name": "Initialize containers", "conclusion": "success", "start_s": 5, "duration_s": 7},
+    ]
+    # A step that did not run has no times.
+    failed = job(files["runs/bridle/2026-12/52490517267-1.json"], "samples")["steps"]
+    assert {"name": "Build samples", "conclusion": "skipped"} in failed
+    # GitHub gives no steps for an old run.
+    assert "steps" not in files["runs/bridle/2026-09/36524341228-1.json"]["jobs"][0]
+
+
+def test_name_of_a_step_is_cleaned(github, tmp_path):
+    jobs = github.answers[f"{BASE}/runs/52476760109/attempts/1/jobs"]["jobs"]
+    jobs[0]["steps"][0]["name"] = "a\n::error::b"
+    collect([BRIDLE], github, tmp_path, SINCE)
+    record = stored(tmp_path)["runs/bridle/2026-12/52476760109-1.json"]
+    assert record["jobs"][0]["steps"][0]["name"] == "a ::error::b"
 
 
 def test_failed_run(github, tmp_path):
@@ -97,6 +121,7 @@ def test_failed_run(github, tmp_path):
         "test_step": "skipped",
         "wait_s": 1087,
         "ci_s": 447,
+        "steps": ANY,
     }
 
 
