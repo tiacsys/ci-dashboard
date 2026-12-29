@@ -30,6 +30,30 @@ GH_TOKEN="$(gh auth token)" uv run cidashboard collect --data data
 |---|---|
 | `--data <folder>` | Where the files go. Necessary. |
 | `--days <number>` | How old a run can be. The default is 30. |
+| `--since <date>` | First day, for example `2026-01-31`. Instead of `--days`. |
+| `--copy <folder>` | A local copy of one repo, see [Import old runs](#import-old-runs). |
+
+If the collector reaches the request limit of GitHub, it stops. The next start continues.
+
+## Import old runs
+
+GitHub deletes reports after some weeks (`bridle`: 30 days), and later the steps of old jobs.
+An import stores what is still there, once:
+
+```sh
+GH_TOKEN="$(gh auth token)" uv run cidashboard collect --since 2026-01-01 --data data
+```
+
+Old runs have less data: no `tests` if GitHub deleted the report, no `failed_step` and `test_step`
+if GitHub gives no steps.
+
+A copy that was made earlier has more. `--copy` reads it in the same way as GitHub, and takes from
+GitHub what the copy does not have, also for a zip that is damaged. The folder has `runs-main.jsonl` (one run of `main` in each line),
+`jobs/<run id>.json`, `artifacts.tsv` (id, name, size, created, expires, run id, branch) and `zip/<artifact id>.zip`.
+
+To create the branch `data` with such an import, use the commands in [Start it](#start-it), with
+`--since <date> --copy <folder>`. A file that is stored stays, also if the copy has more for this run.
+So import before the first start of **Collect** that finds the branch.
 
 ## What it stores
 
