@@ -4,6 +4,7 @@ This repo collects the test results of public tiacsys repos over many nights.
 It only reads the projects. The page is not ready yet.
 
 - [Personas, stories and needs](docs/personas.md)
+- [Register a project](docs/register.md)
 
 ## Work on the code
 
