@@ -20,7 +20,7 @@ Links in the files are relative to the root (`index.json`) or to the folder of t
 
 | Address | Content |
 |---|---|
-| `index.json` | All projects: state of the newest complete night, its problems, the last 30 nights. It lists the other files. |
+| `index.json` | All projects: state of the newest complete night, its problems, the last 30 days. It lists the other files. |
 | `<project>/latest.json` | The newest complete night: state and numbers of each job, failed tests. Small. |
 | `<project>/nights.json` | One row for each night, the oldest first, and the dates without a night. |
 | `<project>/nights-30.json` | The same for the last 30 nights. Small: use it first. |
@@ -60,8 +60,10 @@ The states and the dates of nights: [states.md](states.md).
 | `running` | `index.json`: `true` if there is such a night. |
 | `incomplete` | `true`: the newest runs of the project are left out, because the files could not be made with them. |
 | `last_good_night`, `last_good_date` | Id and date of the newest night with only passed jobs, or `null`. |
-| `missing_dates` | Dates without a night. `latest.json` has the last 30. |
-| `recent` | `index.json`: the last 30 nights with `night`, `date`, `state`, and the `passed` tests of each depth. |
+| `missing_dates` | Dates without a night. `latest.json` has the last 30, `index.json` those of the last 30 days. |
+| `recent` | `index.json`: the nights of the last 30 calendar days (at most 300) with `night`, `date`, `state` and `passed_by_depth`. |
+| `passed_by_depth`, `last_good_passed_by_depth` | `index.json`: the passed tests of the newest night and of the last good night, for each depth. A job in which no test ran counts 0. |
+| `event` | `index.json`: `schedule` (a night is a planned run) or `push` (each push to `main` counts as a night). |
 | `last_state`, `last_night`, `last_date` | `tests.json`: the result of a test in the last night that had it. This can be an old night: compare with `date` of `latest.json`. |
 | `problems` | `index.json`: the jobs that are not passed. |
 | `since_night`, `since_date`, `nights_in_state` | The first night of the row of nights with this state, and their number. Missing nights do not count. |
