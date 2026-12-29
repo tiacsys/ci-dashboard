@@ -8,11 +8,10 @@ from typing import Any
 
 from .github import GitHub, GitHubError, NotFound
 from .projects import Job, Project
-from .runs import BRANCH, EVENTS, main_runs
+from .runs import BRANCH, EVENTS, all_items, main_runs, repo_problem
 from .text import clean
 
 RUNS = 20  # how far back the check looks, in runs of one workflow
-PAGES = 10  # of 100 jobs or artifacts of one run
 
 
 @dataclass
@@ -65,20 +64,11 @@ class _Repo:
             self.check_job(job)
 
     def is_public(self) -> bool:
-        repo = self.project.repo
-        try:
-            answer = self.github.get(self.base)
-        except NotFound:
-            self.error("repo", f"'{repo}' does not exist, or it is not public")
-            return False
         # Nothing else is read from a repo that is not public.
-        if answer.get("visibility") != "public" or answer.get("private") is not False:
-            self.error("repo", f"'{repo}' is not public")
-            return False
-        if answer["full_name"].lower() != repo.lower():
-            self.error("repo", f"'{repo}' now has the name '{clean(answer['full_name'])}'")
-            return False
-        return True
+        problem = repo_problem(self.github, self.project.repo)
+        if problem:
+            self.error("repo", problem)
+        return not problem
 
     def runs(
         self, workflow: str, where: str, events: tuple[str, ...] = EVENTS
@@ -96,13 +86,7 @@ class _Repo:
         """Return all jobs or artifacts of one run."""
         path = f"{self.base}/actions/runs/{int(run)}/{what}"
         if path not in self._cache:
-            items: list[dict[str, Any]] = []
-            for page in range(1, PAGES + 1):
-                answer = self.github.get(path, per_page=100, page=page)[what]
-                items += answer
-                if len(answer) < 100:
-                    break
-            self._cache[path] = items
+            self._cache[path] = all_items(self.github, path, what)
         return self._cache[path]
 
     def check_job(self, job: Job) -> None:
