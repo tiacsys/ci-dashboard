@@ -117,3 +117,30 @@ To check only the format, without the network:
 ```sh
 uv run cidashboard check --offline
 ```
+
+## Remove a project and its data
+
+Do this for example if a repo is private now. The collector and **Publish** leave such a repo out
+by themselves, but its stored data stays on the branch `data`, which everybody can read.
+
+1. Remove the entry from `projects.yaml`, and its lines from `exclude.yaml`, by a pull request.
+2. Delete the files:
+
+   ```sh
+   git clone --branch data https://github.com/tiacsys/ci-dashboard data
+   git -C data rm -r runs/<project>
+   git -C data commit --signoff -m "Remove <project>"
+   git -C data push
+   ```
+
+3. Start the workflow **Publish**. The new site does not have the project.
+
+The history of the branch still has the files. To remove them from the history too, replace the branch
+by one new commit, and ask GitHub Support to delete the old commits:
+
+```sh
+git -C data switch --orphan new
+git -C data checkout data -- runs collected.json
+git -C data commit --signoff -m "Import runs"
+git -C data push --force origin new:data
+```

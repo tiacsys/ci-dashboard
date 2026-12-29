@@ -15,7 +15,7 @@ The first import creates the branch:
 git clone https://github.com/tiacsys/ci-dashboard import
 git -C import switch --orphan data
 GH_TOKEN="$(gh auth token)" uv run cidashboard collect --data import
-git -C import add runs
+git -C import add runs collected.json
 git -C import commit --signoff --message "Import runs"
 git -C import push origin data
 ```
@@ -59,6 +59,8 @@ So import before the first start of **Collect** that finds the branch.
 
 The collector stores runs of the workflows in `projects.yaml`, on `main` of the repo itself.
 It does not store runs of pull requests. It refuses a repo that is not public.
+
+`collected.json` has, for each project, the time when the collector last read its list of runs.
 
 One file for each run and attempt: `runs/<project>/<year-month>/<run>-<attempt>.json`.
 A stored file is not changed, with one exception (see [Reports that cannot be read](#reports-that-cannot-be-read)).

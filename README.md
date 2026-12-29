@@ -7,6 +7,7 @@ It only reads the projects. The page is not ready yet.
 - [Register a project](docs/register.md)
 - [The collector and its files](docs/collector.md)
 - [Nights and states](docs/states.md)
+- [The API: the data as files](docs/api.md)
 
 ## Work on the code
 
