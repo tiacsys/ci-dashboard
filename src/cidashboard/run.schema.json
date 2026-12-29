@@ -44,7 +44,7 @@
         "report_id": {"type": "integer", "minimum": 1},
         "bad_tests": {"type": "integer", "minimum": 1},
         "tests": {
-          "description": "One name and platform can occur twice. Then failed or error wins; otherwise the row with the greatest depth counts (run, built, configured).",
+          "description": "One name and platform can occur twice. Then failed, error or blocked wins; otherwise the row with the greatest depth counts (run, built, configured).",
           "type": "array",
           "items": {"$ref": "#/$defs/test"}
         },

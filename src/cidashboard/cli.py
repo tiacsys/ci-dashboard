@@ -7,7 +7,7 @@ import datetime
 import os
 from pathlib import Path
 
-from . import projects
+from . import nights, projects
 from .check import check
 from .collect import collect
 from .github import GitHub, GitHubError
@@ -93,6 +93,53 @@ def _collect(args: argparse.Namespace) -> int:
     return 1 if result.errors else 0
 
 
+def _job_text(job: dict) -> str:
+    notes = []
+    if job["state"] != "passed" and "failed_step" in job:
+        notes.append(f"step '{clean(job['failed_step'])}'")
+    if job.get("not_run"):
+        notes.append(f"{job['not_run']} not run")
+    return job["state"] + (f"({', '.join(notes)})" if notes else "")
+
+
+def _ranges(dates: list[datetime.date]) -> str:
+    ranges = [[dates[0], dates[0]]]
+    for date in dates[1:]:
+        if date - ranges[-1][1] == datetime.timedelta(days=1):
+            ranges[-1][1] = date
+        else:
+            ranges.append([date, date])
+    return ", ".join(str(a) if a == b else f"{a} to {b}" for a, b in ranges)
+
+
+def _nights(args: argparse.Namespace) -> int:
+    entries = _load(args)
+    if entries is None:
+        return 1
+    exclude = args.projects.with_name("exclude.yaml")
+    hidden = projects.load_exclusions(exclude, entries) if exclude.exists() else {}
+    now = datetime.datetime.now(datetime.UTC)
+    for project in entries:
+        found = nights.nights(
+            project,
+            nights.load(args.data, project.name),
+            now,
+            frozenset(run for name, run in hidden if name == project.name),
+        )
+        print(f"{project.name}: {len(found)} nights")
+        for night in found[-args.last :]:
+            jobs = " ".join(f"{name}={_job_text(job)}" for name, job in night.jobs.items())
+            date = night.date or f"{night.started:%Y-%m-%d}"
+            state = night.state or "running"
+            print(f"  {date} {night.started:%H:%M} {night.night} {state}  {jobs}")
+        if dates := nights.missing(project, found, now):
+            print(f"  no night for {len(dates)} dates: {_ranges(dates)}")
+        good = nights.last_good(found)
+        if good:
+            print(f"  last good night: {good.date or good.started.date()} {good.night}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="cidashboard", description=__doc__)
     commands = parser.add_subparsers(required=True)
@@ -110,6 +157,11 @@ def main(argv: list[str] | None = None) -> int:
     start.add_argument("--since", type=datetime.date.fromisoformat, help="first day, 2026-01-31")
     command.add_argument("--copy", type=Path, help="folder with a local copy of one repo")
     command.set_defaults(run=_collect)
+
+    command = commands.add_parser("nights", parents=[common], help="print the nights")
+    command.add_argument("--data", type=Path, required=True, help="folder of the branch data")
+    command.add_argument("--last", type=int, default=30, help="how many nights (default: 30)")
+    command.set_defaults(run=_nights)
 
     args = parser.parse_args(argv)
     return args.run(args)
