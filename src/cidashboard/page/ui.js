@@ -8,15 +8,29 @@
   const { h, shallowRef } = Vue;
 
   // The view of the address. The page changes it without a new load.
-  const route = shallowRef(calc.route(location.search));
-  addEventListener("popstate", () => { route.value = calc.route(location.search); });
+  const here = () => calc.route(location.search, location.hash);
+  const route = shallowRef(here());
+  addEventListener("popstate", () => { route.value = here(); });
+  // The part to scroll to, as soon as the data above it is there.
+  let target = route.value.at;
 
-  function go(to) {
+  // `stay`: only a part of the view changes. Else the new view starts at its top, or at `at`.
+  function go(to, stay) {
     history.pushState(null, "", calc.address(to));
-    route.value = calc.route(location.search);
+    route.value = here();
+    target = stay ? "" : route.value.at;
+    if (stay || target) return;
     scrollTo(0, 0);
     // A screen reader and the keyboard start at the new view.
     setTimeout(() => document.querySelector("h1")?.focus(), 0);
+  }
+
+  function reveal() {
+    const found = target && document.getElementById(target);
+    target = "";
+    if (!found) return;
+    found.scrollIntoView();
+    found.focus({ preventScroll: true });
   }
 
   // A link to a view: also for a new tab, and for sharing.
@@ -68,12 +82,29 @@
     }
   }
 
-  async function get(file) {
+  // `list` is the name of the list that the file must have.
+  async function get(file, list) {
     const answer = await fetch(file, { cache: "no-cache" });
     if (!answer.ok) throw new Error(`HTTP ${answer.status}`);
     const data = await answer.json();
-    if (!data || data.format !== 1) throw new Error("unknown format");
+    if (!data || data.format !== 1 || (list && !Array.isArray(data[list]))) throw new Error("unknown format");
     return data;
+  }
+
+  // A data file: `data` or `error` is set when it is there. Each file loads once.
+  const files = new Map();
+
+  function file(address, list) {
+    if (!files.has(address)) {
+      const state = shallowRef({});
+      files.set(address, state);
+      if (!address) state.value = { error: "The address of the file is not as expected." };
+      else get(address, list).then(
+        (data) => { state.value = { data }; },
+        (fault) => { state.value = { error: `The data does not load. (${fault.message})` }; },
+      );
+    }
+    return files.get(address).value;
   }
 
   // A table that scrolls in its own box, also with the keyboard.
@@ -89,5 +120,5 @@
     ]);
   }
 
-  root.ui = { route, go, link, hidden, of, sign, badge, external, alert, part, get, table };
+  root.ui = { route, go, reveal, link, hidden, of, sign, badge, external, alert, part, get, file, table };
 })(globalThis);

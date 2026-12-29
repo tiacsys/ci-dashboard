@@ -4,7 +4,7 @@
 "use strict";
 
 (function (root) {
-  const { h } = Vue;
+  const { h, onMounted, watch } = Vue;
   const { of, external, table, part } = ui;
 
   function items(lines) {
@@ -108,6 +108,7 @@
 
   function view(project, now) {
     return [
+      h(pulls.Details, { key: project.project, project }),
       h("h2", {}, `The newest ${calc.unit(project)}`),
       part(() => newest(project, now)),
       project.changes ? part(() => changes(project, now)) : null,
@@ -115,5 +116,17 @@
     ];
   }
 
-  root.details = { view };
+  // The parts of the view, and then the one that the address asks for.
+  const Details = {
+    props: ["project", "now"],
+    setup(props) {
+      const ready = () => pulls.ready(props.project);
+      const reveal = () => { if (ready()) ui.reveal(); };
+      onMounted(reveal);
+      watch(() => [ui.route.value, ready()], reveal, { flush: "post" });
+      return () => view(props.project, props.now);
+    },
+  };
+
+  root.details = { Details };
 })(globalThis);

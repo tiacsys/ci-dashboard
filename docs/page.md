@@ -8,10 +8,11 @@ shows one project at a time.
 | View | Address | Content |
 |---|---|---|
 | Overview | `./` | One row for each project: state, last 30 days, time per PR, waiting time, last night. |
-| Summary | `./?project=<name>` | The problem in one line, and at most four key numbers with their usual value. |
-| Details | `./?project=<name>&view=details` | The newest night, and what changed since the last good night. |
+| Summary | `./?project=<name>` | The problem in one line, at most four key numbers with their usual value, and the charts. |
+| Details | `./?project=<name>&view=details` | One pull request (`&pr=<number>`), the newest night, and what changed since the last good night. |
 
-- An address opens the same view for everybody. A name that does not exist gives a message.
+- An address opens the same view for everybody. If a project or a pull request does not exist, the page
+  says it. It never shows another one.
 - The order is that of the [states](states.md), the worst first, then the name. A passed project comes
   before a fresh one if its planned nights stopped or if its data is old.
 - Data is old if the collector did not read the runs for 24 hours. Each view then says so.
@@ -21,6 +22,15 @@ shows one project at a time.
 - A number without data is not there. ▲ is longer than usual, ▼ is fewer tests than in the last good
   night. The rules are in [states.md](states.md).
 - A broken entry does not hide the others, and a broken part does not hide the rest of a view.
+
+## Charts
+
+- Hover shows the values, and a click opens the details. A click on a name of the legend switches its
+  curve or bars off and on. The axis then fits what is visible. The numbers are also there as a table, for the keyboard and a screen reader.
+- **Time until all checks are done:** grey bars for the earlier pull requests, dots for the last 10. The
+  title says if the last 10 took longer, with the rule for [longer than usual](states.md). With fewer
+  than 5 earlier ones, nothing is compared.
+- If some pull requests took more than 3 times as long as nine of ten, the last bar has all of them.
 
 ## Open it on your computer
 
@@ -35,8 +45,9 @@ Then open <http://127.0.0.1:8000/>.
 ## How it is made
 
 - The files are in `src/cidashboard/page`. There is no build step. `cidashboard site` copies them.
-- `calc.js` has the calculations and texts, without a DOM. `ui.js` has what all views share,
-  `details.js` the details, `app.js` the menu, the overview and the summary.
+- `calc.js` and `prs.js` have the calculations and texts, without a DOM. `ui.js` has what all views
+  share, `plot.js` the chart, `pulls.js` the pull requests, `details.js` the details, `app.js` the
+  menu, the overview and the summary.
 - Vue and Chart.js are files in the repo, see [vendor](../src/cidashboard/page/vendor/README.md).
   The page asks no other server.
 - The Content-Security-Policy allows only files of the site. It needs no `unsafe-inline` and no

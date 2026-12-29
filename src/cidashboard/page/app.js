@@ -4,7 +4,7 @@
 "use strict";
 
 (function () {
-  const { h, createApp, ref, shallowRef, computed, watchEffect, onMounted } = Vue;
+  const { h, createApp, ref, shallowRef, computed, watch, watchEffect, onMounted } = Vue;
   const { route, link, hidden, sign, badge, alert, part } = ui;
 
   // The state in the menu and on the overview. A pass is no news if the nights stopped after it.
@@ -156,13 +156,16 @@
         h("b", { class: tile.worse ? "worse" : null }, [...worse(tile.worse, tile.sign, tile.meaning), tile.text]),
         ...tile.notes.map((note) => h("em", {}, note)),
       ]))) : null,
+      h(pulls.Summary, { key: project.project, project }),
     ];
   }
 
   function projectView(project, now) {
     return [
       ...heading(project, now),
-      ...(route.value.view === "details" ? details.view(project, now) : [part(() => h("div", {}, summary(project)))]),
+      route.value.view === "details"
+        ? h(details.Details, { key: project.project, project, now })
+        : part(() => h("div", {}, summary(project))),
       h("p", { class: "muted" }, h("a", { href: `api/v1/${encodeURIComponent(project.project)}/latest.json` },
         ["Data of this project (JSON)", ui.of(project.project)])),
     ];
@@ -200,6 +203,9 @@
           error.value = `The data does not load. Try again later. (${fault.message})`;
         }
       });
+      // On a phone, the menu can be wider than the screen.
+      watch([route, projects], () => document.querySelector(".menu [aria-current]")
+        ?.scrollIntoView({ block: "nearest", inline: "nearest" }), { flush: "post" });
       watchEffect(() => {
         const { project, view } = route.value;
         document.title = ["CI dashboard", project, view === "details" ? "Details" : null].filter(Boolean).reverse().join(" – ");

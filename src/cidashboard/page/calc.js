@@ -317,13 +317,14 @@
     return found && found[1] === repo && !String(repo).includes("..") ? url : null;
   }
 
-  // The address of a run on GitHub, or null if the values are not as expected.
-  function runUrl(project) {
-    const repo = String(project.repo);
-    if (!/^[A-Za-z0-9_-][A-Za-z0-9_.-]*\/[A-Za-z0-9_-][A-Za-z0-9_.-]*$/.test(repo)) return null;
-    if (!Number.isSafeInteger(project.night)) return null;
-    return `https://github.com/${repo}/actions/runs/${project.night}`;
+  // An address on GitHub, or null if the values are not as expected.
+  function onGithub(repo, part, number) {
+    if (!/^[A-Za-z0-9_-][A-Za-z0-9_.-]*\/[A-Za-z0-9_-][A-Za-z0-9_.-]*$/.test(String(repo))) return null;
+    return Number.isSafeInteger(number) ? `https://github.com/${repo}/${part}/${number}` : null;
   }
+
+  const runUrl = (project) => onGithub(project.repo, "actions/runs", project.night);
+  const pullUrl = (repo, number) => onGithub(repo, "pull", number);
 
   // "samples: no test ran, stopped in “Fetch” · 2 tests missing": why to look at the details.
   function problemLine(project) {
@@ -403,27 +404,63 @@
     return list;
   }
 
-  // The address of a view. It can be shared: everybody sees the same.
+  // The address of a view. It can be shared: everybody sees the same. What it asks for
+  // stays as it is: the view says if it does not exist. `at` is the part to scroll to.
   const VIEWS = ["summary", "details"];
 
-  function route(query) {
+  function route(query, hash) {
     const params = new URLSearchParams(query);
     const view = params.get("view");
-    return { project: params.get("project"), view: VIEWS.includes(view) ? view : "summary", unknown: VIEWS.includes(view) ? null : view };
+    return {
+      project: params.get("project"), view: VIEWS.includes(view) ? view : params.has("pr") ? "details" : "summary",
+      unknown: VIEWS.includes(view) ? null : view, // a view that does not exist
+      pr: params.get("pr"), at: String(hash || "").slice(1),
+    };
   }
 
   function address(to) {
     const params = new URLSearchParams();
     if (to.project) params.set("project", to.project);
-    if (to.project && to.view === "details") params.set("view", "details");
+    if (to.project && to.view === "details") {
+      params.set("view", "details");
+      if (to.pr != null) params.set("pr", to.pr);
+    }
     const text = params.toString();
-    return text ? `./?${text}` : "./";
+    return (text ? `./?${text}` : "./") + (to.at ? `#${to.at}` : "");
+  }
+
+  // The address of a data file of a project, or null if the name is not as expected.
+  function file(project, name) {
+    const found = /^(?:(runs|tests)\/)?([^/\\]+\.json)$/.exec(typeof name === "string" ? name : "");
+    if (!found || found[2].startsWith(".")) return null;
+    const folder = found[1] ? `${found[1]}/` : "";
+    return `api/v1/${encodeURIComponent(project)}/${folder}${encodeURIComponent(found[2])}`;
+  }
+
+  // The first round step (1, 2 or 5 and zeros) from `wanted` on.
+  function roundStep(wanted) {
+    const ten = 10 ** Math.floor(Math.log10(wanted));
+    // The small part is for the last digit of 0.1 + 0.2.
+    return ten * [1, 2, 5, 10].find((size) => size * ten >= wanted * (1 - 1e-9));
+  }
+
+  // The unit that fits to a time, with its seconds.
+  function timeUnit(seconds, hoursFrom = 7200) {
+    return seconds > hoursFrom ? ["hours", 3600] : seconds > 180 ? ["minutes", 60] : ["seconds", 1];
+  }
+
+  // The axis of a chart of times: a unit that fits, from 0 on, with at most `parts` round steps.
+  function timeAxis(values, parts = 8) {
+    const most = Math.max(0, ...values.filter(Number.isFinite));
+    const [unit, size] = timeUnit(most);
+    const step = roundStep(Math.max(most / size, 1) / parts);
+    return { unit, size, step, max: Math.max(Math.ceil(most / size / step - 1e-9), 1) * step };
   }
 
   const calc = {
     text, state, stateWord, stoppedSince, day, age, freshness, rank, order, unit, several,
-    days, dayText, passedParts, problemLine, notes, goodText, compared, tiles, route, address, problemText, changesTitle, testLines, comparedLines, causeText, markLines, judgedText,
-    duration, logsText, githubUrl, problems, runUrl, OLD_AFTER_H, hours,
+    days, dayText, passedParts, problemLine, notes, goodText, compared, tiles, route, address, file, roundStep, timeUnit, timeAxis, problemText, changesTitle, testLines, comparedLines, causeText, markLines, judgedText,
+    duration, logsText, githubUrl, problems, runUrl, pullUrl, OLD_AFTER_H, hours,
   };
   if (typeof module === "object" && module.exports) module.exports = calc;
   else root.calc = calc;

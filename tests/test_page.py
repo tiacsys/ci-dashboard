@@ -121,6 +121,19 @@ def add_times(folder) -> None:
     change(folder / "api" / "v1" / "index.json", edit)
 
 
+def add_prs(folder, edit=lambda content: None) -> None:
+    """Give the built bridle the file of the pull requests."""
+    content = read(PAGE / "prs.json")
+    edit(content)
+    root = folder / "api" / "v1"
+    (root / "bridle" / "prs.json").write_text(json.dumps(content))
+
+    def link(index):
+        next(p for p in index["projects"] if p["project"] == "bridle")["prs"] = "bridle/prs.json"
+
+    change(root / "index.json", link)
+
+
 def built(tmp_path, runs):
     """A site from real stored runs, collected at NOW."""
     store(tmp_path / "data", runs)
@@ -466,3 +479,181 @@ def test_page_without_data(tmp_path, serve):
     assert "The data does not load. Try again later. (HTTP 404)" in page["text"]
     # The browser notes the missing file; the page itself has no fault.
     assert all("404" in error for error in page["errors"])
+
+
+def chart(number: int) -> str:
+    return f"Chart.getChart(document.querySelectorAll('canvas')[{number}])"
+
+
+def element(number: int, of: str) -> str:
+    """For a step: where a bar or dot of a chart is, after scrolling to it."""
+    return (
+        f"(() => {{ const c = {chart(number)}; c.canvas.scrollIntoView({{ block: 'center' }});"
+        f" const at = c.canvas.getBoundingClientRect(), e = c.getDatasetMeta({of};"
+        " const p = e.getCenterPoint(); return [at.left + p.x, at.top + p.y]; })()"
+    )
+
+
+def popup(number: int) -> str:
+    tooltip = f"{chart(number)}.tooltip"
+    return f"[...{tooltip}.title, ...{tooltip}.body.flatMap((b) => b.lines), ...{tooltip}.footer]"
+
+
+HERE = "location.search + location.hash"
+
+
+@needs_browser
+def test_charts_of_the_pull_requests(tmp_path, serve):
+    folder = built(tmp_path, fixture("good"))
+
+    def hostile(content):
+        content["prs"][0]["title"] = HOSTILE
+
+    add_prs(folder, hostile)
+    address = serve(folder)
+    steps = [
+        # The dots stand in front of the bars. The first PR is the first dot.
+        {"move": element(0, "0).data[0]")},
+        popup(0),
+        {"move": element(1, "0).data[3]")},
+        popup(1),
+        {"click": center(".keys button")},
+        f"[{chart(1)}.isDatasetVisible(0), {chart(1)}.isDatasetVisible(1)]",
+        # The axis fits what is still visible: the longest run, not the longest wait.
+        f"[{chart(1)}.scales.x.options.title.text, {chart(1)}.scales.x.max]",
+        "document.querySelector('.keys button').ariaPressed",
+        {"click": center(".keys button")},
+        f"{chart(1)}.isDatasetVisible(0)",
+        {"click": element(0, "0).data[4]")},  # a dot opens its own PR
+        HERE,
+        "history.back()",
+        "new Promise((done) => setTimeout(done, 300))",
+        f"[0, 1].map((i) => i ? {chart(1)}.scales.x.options.title.text"
+        f" : ['x', 'y'].map((k) => {chart(0)}.scales[k].options.title.text))",
+        {"click": element(1, "0).data[3]")},
+        HERE,
+        "document.activeElement.id",
+    ]
+    page = show(f"{address}?project=bridle", steps=steps)
+    assert page["errors"] == []
+    dot, parts, hidden, fitted, pressed, again, picked, _, _, axes, opened, focus = [
+        value for step, value in zip(steps, page["steps"], strict=True) if isinstance(step, str)
+    ]
+    assert dot[-2:] == [f"#684 {HOSTILE}", "35 min"]
+    assert parts[0].startswith("#627 ") and " waiting: 6 h 27 min" in parts
+    assert " running: 35 min" in parts
+    assert parts[-1] == "Total: 7 h 2 min. Last: QA Acceptance Test"
+    assert fitted == ["minutes", 60]
+    assert picked == "?project=bridle&view=details&pr=617#pr"
+    assert hidden == [False, True] and pressed == "false" and again is True
+    assert axes == [["hours", "number of PRs"], "hours"]
+    assert opened == "?project=bridle&view=details&pr=627#pr" and focus == "pr"
+    assert "7 h 2 min until all checks were done" in page["text"]
+    assert "Run integration tests for shields" in page["text"] and page["injected"] == 0
+
+
+@needs_browser
+def test_pull_requests_with_the_keyboard_and_the_table(tmp_path, serve):
+    folder = built(tmp_path, fixture("good"))
+    add_prs(folder)
+    steps = [
+        "document.querySelector('.numbers summary').focus()",
+        {"key": "Enter"},
+        {"key": "Tab"},
+        {"key": "Tab"},
+        "document.activeElement.textContent",
+        "document.querySelectorAll('.numbers tbody tr').length",
+        {"key": "Enter"},
+        HERE,
+        "(() => { const s = document.querySelector('select'); s.value = '631';"
+        " s.dispatchEvent(new Event('change')); })()",
+        HERE,
+        "document.querySelector('.panel h3').textContent",
+    ]
+    page = show(f"{serve(folder)}?project=bridle", 360, steps=steps)
+    first, rows, opened, chosen, title = [page["steps"][i] for i in (4, 5, 7, 9, 10)]
+    assert first.startswith("#684 ") and rows == 24
+    assert opened == "?project=bridle&view=details&pr=684#pr"
+    assert chosen == "?project=bridle&view=details&pr=631#pr"
+    assert title == "46 min until all checks were done"
+    assert page["errors"] == [] and page["overflow"] <= 0
+
+
+@needs_browser
+def test_pull_requests_that_do_not_fit(tmp_path, serve):
+    folder = built(tmp_path, fixture("good"))
+    add_prs(folder, lambda content: content["prs"].extend([None, {"pr": 1}]))
+    address = serve(folder)
+    # An unknown PR: say it, and never show another one.
+    for query in ("pr=9999", "pr=x", "pr="):
+        page = show(f"{address}?project=bridle&view=details&{query}")
+        wanted = query.removeprefix("pr=")
+        said = f"There is no data for the pull request “{wanted}” of this address."
+        assert said in page["alerts"], query
+        assert "until all checks were done" not in page["all"]
+        assert "Choose a pull request" in page["all"] and page["errors"] == []
+    assert "2 pull requests cannot be shown: the data is broken." in page["alerts"]
+
+    path = folder / "api" / "v1" / "bridle" / "prs.json"
+    path.write_text(json.dumps({"format": 1, "prs": [None]}))
+    page = show(f"{address}?project=bridle")
+    assert "1 pull request cannot be shown: the data is broken." in page["alerts"]
+    assert "There is no pull request" not in page["text"]
+    path.write_text(json.dumps({"format": 1, "prs": []}))
+    assert "There is no pull request in the data yet." in show(f"{address}?project=bridle")["text"]
+    wrong = [("null", "unknown format"), ('{"format": 1}', "unknown format"), ("{", "JSON")]
+    for content, reason in [*wrong, (None, "HTTP 404")]:
+        path.write_text(content) if content else path.unlink()
+        page = show(f"{address}?project=bridle")
+        assert any("The pull requests do not load." in a and reason in a for a in page["alerts"])
+        # The rest of the summary stays.
+        assert page["tiles"] and "Time until all checks are done" not in page["text"]
+
+
+@needs_browser
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_legend_and_headings_on_a_phone(tmp_path, serve, scheme):
+    folder = built(tmp_path, fixture("good"))
+
+    def edit(content):
+        content["prs"][3]["jobs"][0] |= {"attempt": 2}
+        del content["prs"][3]["jobs"][1]["workflow"]
+
+    add_prs(folder, edit)
+    address = serve(folder)
+    style = "getComputedStyle(document.querySelector('{}')).{}"
+    heading = "[document.querySelector('#pr').getBoundingClientRect().top,"
+    heading += " document.querySelector('nav').getBoundingClientRect().bottom, innerHeight]"
+    steps = [
+        f"[{style.format('.keys .c-wait', 'backgroundColor')},"
+        f" {style.format('.panel', 'backgroundColor')}]",
+        {"click": center(".keys button")},
+        f"[{style.format('.keys button', 'color')}, {style.format('.keys button', 'opacity')},"
+        " document.querySelector('.keys button').getBoundingClientRect().height]",
+        {"click": center(".keys button")},
+        {"click": element(1, "1).data[3]")},
+        heading,
+        "[...document.querySelectorAll('.scroll tbody tr')].map((r) => r.innerText)",
+    ]
+    page = show(f"{address}?project=bridle", 390, scheme, steps=steps)
+    assert page["errors"] == [] and page["overflow"] <= 0
+    wait, card = page["steps"][0]
+    colour, opacity, height = page["steps"][2]
+    assert contrast(wait, card) >= 3 and contrast(colour, card) >= 4.5
+    assert opacity == "1" and height >= 24
+    # The heading is below the bar, also if the address asks for it.
+    direct = show(f"{address}?project=bridle&pr=627#pr", 390, scheme, steps=[heading])
+    for top, bar, screen in (page["steps"][5], direct["steps"][0]):
+        assert bar <= top < screen / 2
+    assert "7 h 2 min until all checks were done" in direct["text"]
+    assert "undefined" not in page["all"] and "unknown" in page["all"]
+    assert "success, attempt 2" in page["all"]
+
+
+@needs_browser
+def test_few_pull_requests(tmp_path, serve):
+    folder = built(tmp_path, fixture("good"))
+    add_prs(folder, lambda content: content.update(prs=content["prs"][:3]))
+    page = show(f"{serve(folder)}?project=bridle")
+    assert "Fewer than 5 earlier PRs: no comparison. Dots: the last 3, " in page["text"]
+    assert "Where the time went, last 3 PRs" in page["text"]
