@@ -1,0 +1,118 @@
+# Makes the files of the API from the branch `data` and publishes them with GitHub Pages.
+# Their description: docs/api.md.
+name: Publish
+
+on:
+  workflow_run: # the pushes of Collect do not start a workflow by themselves
+    workflows: [Collect]
+    types: [completed]
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Make the files
+    # Only main publishes. A run of a fork can also have a branch `main`.
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      ready: ${{ steps.ready.outputs.ready }}
+      partial: ${{ steps.files.outputs.partial }}
+    steps:
+      # Without GitHub Pages or the branch data there is nothing to do yet.
+      - name: Check what is there
+        id: ready
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          skip() {
+            echo "::warning::Nothing is published: $1 See docs/api.md."
+            echo "Nothing is published: $1 See docs/api.md." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          }
+          if ! answer=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>&1); then
+            case "$answer" in
+              *"HTTP 404"*) skip "GitHub Pages is not switched on (Settings, Pages, source GitHub Actions)." ;;
+              *) echo "$answer"; exit 1 ;;
+            esac
+          fi
+          [ "$answer" = workflow ] || skip "The source of GitHub Pages is not GitHub Actions (Settings, Pages)."
+          found=$(git ls-remote --heads "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" data)
+          [ -n "$found" ] || skip "There is no branch data yet."
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - name: Check out
+        if: steps.ready.outputs.ready == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check out the branch data
+        if: steps.ready.outputs.ready == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: data
+          path: data
+          persist-credentials: false
+
+      - name: Install uv
+        if: steps.ready.outputs.ready == 'true'
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+
+      - name: Make the files
+        id: files
+        if: steps.ready.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # Exit code 2: some data is left out. Publish the rest, then end red.
+        run: |
+          code=0
+          uv run --locked --no-dev cidashboard site --ask-visibility --data data --out site || code=$?
+          if [ "$code" = 2 ]; then echo "partial=true" >> "$GITHUB_OUTPUT"; else exit "$code"; fi
+
+      - name: Upload the site
+        if: steps.ready.outputs.ready == 'true'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site
+
+  deploy:
+    name: Publish
+    needs: build
+    if: needs.build.outputs.ready == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - name: Publish with GitHub Pages
+        id: pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+      - name: Report data that is left out
+        if: needs.build.outputs.partial == 'true'
+        run: |
+          echo "::error::The site is published without some data. See the step 'Make the files'."
+          exit 1
