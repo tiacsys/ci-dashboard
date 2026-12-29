@@ -1,0 +1,55 @@
+# The projects of the dashboard. How to add one: docs/register.md
+
+bridle:
+  repo: tiacsys/bridle
+  night:
+    workflow: qa-acceptance.yml
+    event: schedule
+    planned:
+      - {from: 2026-01-01, at: "02:00 Europe/Berlin"}
+  logs_days: 30
+  jobs:
+    acceptance:
+      workflow: qa-acceptance.yml
+      job: "Run integration tests for shields"
+      step: "Build integration tests for shields and snippets"
+      report: [twister-acceptance.json, twister-acceptance.xml]
+      depth: configure
+    samples:
+      workflow: qa-integration.yml
+      job: "Run integration tests for samples"
+      step: "Build samples"
+      report: [twister-samples.json, twister-samples.xml]
+      depth: build
+    upstream:
+      workflow: qa-integration.yml
+      job: "Run integration tests from upstream"
+      step: "Build tests"
+      report: [twister-tests.json, twister-tests.xml]
+      depth: build
+    apps:
+      workflow: qa-integration-apps.yml
+      job: "Run integration tests for cannectivity"
+      step: "Build samples"
+      report: [twister-samples.json, twister-samples.xml]
+      depth: build
+    hil:
+      workflow: qa-integration-hil.yml
+      job: "Run integration tests on TiaC Magpie (magpie_f777ni)"
+      step: "Execute integration tests on tiac_magpie"
+      report: [twister-targets.json, twister-targets.xml]
+      depth: run
+
+affirmatrix:
+  repo: tiacsys/affirmatrix
+  # No night run: each push to main counts.
+  night:
+    workflow: checks.yml
+    event: push
+  jobs:
+    tests:
+      workflow: checks.yml
+      job: "Tests (Python 3.14)"
+      step: "Run the tests"
+      report: [test-report-3.14]
+      depth: run

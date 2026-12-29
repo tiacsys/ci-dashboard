@@ -1,0 +1,1067 @@
+{
+ "/repos/tiacsys/bridle": {
+  "full_name": "tiacsys/bridle",
+  "private": false,
+  "visibility": "public",
+  "default_branch": "main"
+ },
+ "/repos/tiacsys/bridle/actions/workflows": {
+  "workflows": [
+   {
+    "path": ".github/workflows/doc-build.yml"
+   },
+   {
+    "path": ".github/workflows/doc-publish.yml"
+   },
+   {
+    "path": ".github/workflows/doc-remove.yml"
+   },
+   {
+    "path": ".github/workflows/labeler.yml"
+   },
+   {
+    "path": ".github/workflows/qa-acceptance.yml"
+   },
+   {
+    "path": ".github/workflows/qa-compliance.yml"
+   },
+   {
+    "path": ".github/workflows/qa-conflict.yml"
+   },
+   {
+    "path": ".github/workflows/qa-integration-apps.yml"
+   },
+   {
+    "path": ".github/workflows/qa-integration-hil.yml"
+   },
+   {
+    "path": ".github/workflows/qa-integration.yml"
+   },
+   {
+    "path": ".github/workflows/qa-licenses.yml"
+   },
+   {
+    "path": ".github/workflows/qa-manifest.yml"
+   },
+   {
+    "path": ".github/workflows/qa-pull-request.yml"
+   },
+   {
+    "path": ".github/workflows/qa-reins-memory.yml"
+   },
+   {
+    "path": ".github/workflows/qa-rigc.yml"
+   },
+   {
+    "path": ".github/workflows/stale.yml"
+   },
+   {
+    "path": "dynamic/dependabot/update-graph"
+   }
+  ]
+ },
+ "/repos/tiacsys/bridle/actions/workflows/qa-acceptance.yml/runs": {
+  "workflow_runs": [
+   {
+    "id": 52476760109,
+    "event": "schedule",
+    "head_branch": "main",
+    "conclusion": "success",
+    "created_at": "2026-12-29T07:54:34Z",
+    "head_repository": {
+     "full_name": "tiacsys/bridle"
+    }
+   }
+  ]
+ },
+ "/repos/tiacsys/bridle/actions/runs/52476760109/jobs": {
+  "jobs": [
+   {
+    "name": "Run integration tests for shields",
+    "conclusion": "success",
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success"
+     },
+     {
+      "name": "Initialize containers",
+      "conclusion": "success"
+     },
+     {
+      "name": "Apply container owner mismatch workaround",
+      "conclusion": "success"
+     },
+     {
+      "name": "Apply container HTTP/2 framing layer workaround",
+      "conclusion": "success"
+     },
+     {
+      "name": "Update GitHub PATH for west",
+      "conclusion": "success"
+     },
+     {
+      "name": "Clean working directory",
+      "conclusion": "success"
+     },
+     {
+      "name": "Checkout the code",
+      "conclusion": "success"
+     },
+     {
+      "name": "Install uv",
+      "conclusion": "success"
+     },
+     {
+      "name": "Create and enter Python 3.12 virtual environment",
+      "conclusion": "success"
+     },
+     {
+      "name": "Setup Zephyr SDK",
+      "conclusion": "success"
+     },
+     {
+      "name": "Install base dependencies",
+      "conclusion": "success"
+     },
+     {
+      "name": "West init and update",
+      "conclusion": "success"
+     },
+     {
+      "name": "Install build and test dependencies",
+      "conclusion": "success"
+     },
+     {
+      "name": "Build integration tests for shields and snippets",
+      "conclusion": "success"
+     },
+     {
+      "name": "Upload integration test logging",
+      "conclusion": "success"
+     },
+     {
+      "name": "Upload integration test results",
+      "conclusion": "success"
+     },
+     {
+      "name": "Post Install uv",
+      "conclusion": "success"
+     },
+     {
+      "name": "Post Checkout the code",
+      "conclusion": "success"
+     },
+     {
+      "name": "Post Clean working directory",
+      "conclusion": "success"
+     },
+     {
+      "name": "Stop containers",
+      "conclusion": "success"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success"
+     }
+    ]
+   }
+  ]
+ },
+ "/repos/tiacsys/bridle/actions/runs/52476760109/artifacts": {
+  "artifacts": [
+   {
+    "name": "twister-acceptance.xml"
+   },
+   {
+    "name": "twister-acceptance.log"
+   }
+  ]
+ },
+ "/repos/tiacsys/bridle/actions/workflows/qa-integration.yml/runs": {
+  "workflow_runs": [
+   {
+    "id": 52490517267,
+    "event": "workflow_run",
+    "head_branch": "main",
+    "conclusion": "failure",
+    "created_at": "2026-12-29T09:23:42Z",
+    "head_repository": {
+     "full_name": "tiacsys/bridle"
+    }
+   },
+   {
+    "id": 49999617029,
+    "event": "workflow_run",
+    "head_branch": "main",
+    "conclusion": "success",
+    "created_at": "2026-12-17T07:19:07Z",
+    "head_repository": {
+     "full_name": "tiacsys/bridle"
+    }
+   }
+  ]
+ },
+ "/repos/tiacsys/bridle/actions/runs/52490517267/jobs": {
+  "jobs": [
+   {
+    "name": "Run integration tests from upstream",
+    "conclusion": "failure",
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success"
+     },
+     {
+      "name": "Initialize containers",
+      "conclusion": "success"
+     },
+     {
+      "name": "Apply container owner mismatch workaround",
+      "conclusion": "success"
+     },
+     {
+      "name": "Apply container HTTP/2 framing layer workaround",
+      "conclusion": "success"
+     },
+     {
+      "name": "Update GitHub PATH for west",
+      "conclusion": "success"
+     },
+     {
+      "name": "Clean working directory",
+      "conclusion": "success"
+     },
+     {
+      "name": "Checkout the code",
+      "conclusion": "success"
+     },
+     {
+      "name": "Install uv",
+      "conclusion": "success"
+     },
+     {
+      "name": "Create and enter Python 3.12 virtual environment",
+      "conclusion": "success"
+     },
+     {
+      "name": "Setup Zephyr SDK",
+      "conclusion": "success"
+     },
+     {
+      "name": "Install base dependencies",
+      "conclusion": "success"
+     },
+     {
+      "name": "West init and update",
+      "conclusion": "success"
+     },
+     {
+      "name": "Install build and test dependencies",
+      "conclusion": "success"
+     },
+     {
+      "name": "Fetch binary blobs",
+      "conclusion": "failure"
+     },
+     {
+      "name": "Build tests",
+      "conclusion": "skipped"
+     },
+     {
+      "name": "Upload integration test logging",
+      "conclusion": "skipped"
+     },
+     {
+      "name": "Upload integration test results",
+      "conclusion": "skipped"
+     },
+     {
+      "name": "Post Install uv",
+      "conclusion": "skipped"
+     },
+     {
+      "name": "Post Checkout the code",
+      "conclusion": "success"
+     },
+     {
+      "name": "Post Clean working directory",
+      "conclusion": "success"
+     },
+     {
+      "name": "Stop containers",
+      "conclusion": "success"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success"
+     }
+    ]
+   },
+   {
+    "name": "Run integration tests for samples",
+    "conclusion": "failure",
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success"
+     },
+     {
+      "name": "Initialize containers",
+      "conclusion": "success"
+     },
+     {
+      "name": "Apply container owner mismatch workaround",
+      "conclusion": "success"
+     },
+     {
+      "name": "Apply container HTTP/2 framing layer workaround",
+      "conclusion": "success"
+     },
+     {
+      "name": "Update GitHub PATH for west",
+      "conclusion": "success"
+     },
+     {
+      "name": "Clean working directory",
+      "conclusion": "success"
+     },
+     {
+      "name": "Checkout the code",
+      "conclusion": "success"
+     },
+     {
+      "name": "Install uv",
+      "conclusion": "success"
+     },
+     {
+      "name": "Create and enter Python 3.12 virtual environment",
+      "conclusion": "success"
+     },
+     {
+      "name": "Setup Zephyr SDK",
+      "conclusion": "success"
+     },
+     {
+      "name": "Install base dependencies",
+      "conclusion": "success"
+     },
+     {
+      "name": "West init and update",
+      "conclusion": "success"
+     },
+     {
+      "name": "Install build and test dependencies",
+      "conclusion": "success"
+     },
+     {
+      "name": "Fetch binary blobs",
+      "conclusion": "failure"
+     },
+     {
+      "name": "Build samples",
+      "conclusion": "skipped"
+     },
+     {
+      "name": "Upload integration test logging",
+      "conclusion": "skipped"
+     },
+     {
+      "name": "Upload integration test results",
+      "conclusion": "skipped"
+     },
+     {
+      "name": "Post Install uv",
+      "conclusion": "skipped"
+     },
+     {
+      "name": "Post Checkout the code",
+      "conclusion": "success"
+     },
+     {
+      "name": "Post Clean working directory",
+      "conclusion": "success"
+     },
+     {
+      "name": "Stop containers",
+      "conclusion": "success"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success"
+     }
+    ]
+   }
+  ]
+ },
+ "/repos/tiacsys/bridle/actions/runs/52490517267/artifacts": {
+  "artifacts": []
+ },
+ "/repos/tiacsys/bridle/actions/runs/49999617029/jobs": {
+  "jobs": [
+   {
+    "name": "Run integration tests from upstream",
+    "conclusion": "success",
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success"
+     },
+     {
+      "name": "Initialize containers",
+      "conclusion": "success"
+     },
+     {
+      "name": "Apply container owner mismatch workaround",
+      "conclusion": "success"
+     },
+     {
+      "name": "Apply container HTTP/2 framing layer workaround",
+      "conclusion": "success"
+     },
+     {
+      "name": "Update GitHub PATH for west",
+      "conclusion": "success"
+     },
+     {
+      "name": "Clean working directory",
+      "conclusion": "success"
+     },
+     {
+      "name": "Checkout the code",
+      "conclusion": "success"
+     },
+     {
+      "name": "Install uv",
+      "conclusion": "success"
+     },
+     {
+      "name": "Create and enter Python 3.12 virtual environment",
+      "conclusion": "success"
+     },
+     {
+      "name": "Setup Zephyr SDK",
+      "conclusion": "success"
+     },
+     {
+      "name": "Install base dependencies",
+      "conclusion": "success"
+     },
+     {
+      "name": "West init and update",
+      "conclusion": "success"
+     },
+     {
+      "name": "Install build and test dependencies",
+      "conclusion": "success"
+     },
+     {
+      "name": "Fetch binary blobs",
+      "conclusion": "success"
+     },
+     {
+      "name": "Build tests",
+      "conclusion": "success"
+     },
+     {
+      "name": "Upload integration test logging",
+      "conclusion": "success"
+     },
+     {
+      "name": "Upload integration test results",
+      "conclusion": "success"
+     },
+     {
+      "name": "Post Install uv",
+      "conclusion": "success"
+     },
+     {
+      "name": "Post Checkout the code",
+      "conclusion": "success"
+     },
+     {
+      "name": "Post Clean working directory",
+      "conclusion": "success"
+     },
+     {
+      "name": "Stop containers",
+      "conclusion": "success"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success"
+     }
+    ]
+   },
+   {
+    "name": "Run integration tests for samples",
+    "conclusion": "success",
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success"
+     },
+     {
+      "name": "Initialize containers",
+      "conclusion": "success"
+     },
+     {
+      "name": "Apply container owner mismatch workaround",
+      "conclusion": "success"
+     },
+     {
+      "name": "Apply container HTTP/2 framing layer workaround",
+      "conclusion": "success"
+     },
+     {
+      "name": "Update GitHub PATH for west",
+      "conclusion": "success"
+     },
+     {
+      "name": "Clean working directory",
+      "conclusion": "success"
+     },
+     {
+      "name": "Checkout the code",
+      "conclusion": "success"
+     },
+     {
+      "name": "Install uv",
+      "conclusion": "success"
+     },
+     {
+      "name": "Create and enter Python 3.12 virtual environment",
+      "conclusion": "success"
+     },
+     {
+      "name": "Setup Zephyr SDK",
+      "conclusion": "success"
+     },
+     {
+      "name": "Install base dependencies",
+      "conclusion": "success"
+     },
+     {
+      "name": "West init and update",
+      "conclusion": "success"
+     },
+     {
+      "name": "Install build and test dependencies",
+      "conclusion": "success"
+     },
+     {
+      "name": "Fetch binary blobs",
+      "conclusion": "success"
+     },
+     {
+      "name": "Build samples",
+      "conclusion": "success"
+     },
+     {
+      "name": "Upload integration test logging",
+      "conclusion": "success"
+     },
+     {
+      "name": "Upload integration test results",
+      "conclusion": "success"
+     },
+     {
+      "name": "Post Install uv",
+      "conclusion": "success"
+     },
+     {
+      "name": "Post Checkout the code",
+      "conclusion": "success"
+     },
+     {
+      "name": "Post Clean working directory",
+      "conclusion": "success"
+     },
+     {
+      "name": "Stop containers",
+      "conclusion": "success"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success"
+     }
+    ]
+   }
+  ]
+ },
+ "/repos/tiacsys/bridle/actions/runs/49999617029/artifacts": {
+  "artifacts": [
+   {
+    "name": "twister-samples.xml"
+   },
+   {
+    "name": "twister-samples.log"
+   },
+   {
+    "name": "twister-tests.log"
+   },
+   {
+    "name": "twister-tests.xml"
+   }
+  ]
+ },
+ "/repos/tiacsys/bridle/actions/workflows/qa-integration-apps.yml/runs": {
+  "workflow_runs": [
+   {
+    "id": 52490517190,
+    "event": "workflow_run",
+    "head_branch": "main",
+    "conclusion": "success",
+    "created_at": "2026-12-29T09:23:42Z",
+    "head_repository": {
+     "full_name": "tiacsys/bridle"
+    }
+   }
+  ]
+ },
+ "/repos/tiacsys/bridle/actions/runs/52490517190/jobs": {
+  "jobs": [
+   {
+    "name": "Run integration tests for cannectivity",
+    "conclusion": "success",
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success"
+     },
+     {
+      "name": "Initialize containers",
+      "conclusion": "success"
+     },
+     {
+      "name": "Apply container owner mismatch workaround",
+      "conclusion": "success"
+     },
+     {
+      "name": "Apply container HTTP/2 framing layer workaround",
+      "conclusion": "success"
+     },
+     {
+      "name": "Update GitHub PATH for west",
+      "conclusion": "success"
+     },
+     {
+      "name": "Clean working directory",
+      "conclusion": "success"
+     },
+     {
+      "name": "Checkout the code",
+      "conclusion": "success"
+     },
+     {
+      "name": "Install uv",
+      "conclusion": "success"
+     },
+     {
+      "name": "Create and enter Python 3.12 virtual environment",
+      "conclusion": "success"
+     },
+     {
+      "name": "Setup Zephyr SDK",
+      "conclusion": "success"
+     },
+     {
+      "name": "Install base dependencies",
+      "conclusion": "success"
+     },
+     {
+      "name": "West init and update",
+      "conclusion": "success"
+     },
+     {
+      "name": "Install build and test dependencies",
+      "conclusion": "success"
+     },
+     {
+      "name": "Fetch binary blobs",
+      "conclusion": "success"
+     },
+     {
+      "name": "Build samples",
+      "conclusion": "success"
+     },
+     {
+      "name": "Upload integration test logging",
+      "conclusion": "success"
+     },
+     {
+      "name": "Upload integration test results",
+      "conclusion": "success"
+     },
+     {
+      "name": "Post Install uv",
+      "conclusion": "success"
+     },
+     {
+      "name": "Post Checkout the code",
+      "conclusion": "success"
+     },
+     {
+      "name": "Post Clean working directory",
+      "conclusion": "success"
+     },
+     {
+      "name": "Stop containers",
+      "conclusion": "success"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success"
+     }
+    ]
+   }
+  ]
+ },
+ "/repos/tiacsys/bridle/actions/runs/52490517190/artifacts": {
+  "artifacts": [
+   {
+    "name": "twister-samples.xml"
+   },
+   {
+    "name": "twister-samples.log"
+   }
+  ]
+ },
+ "/repos/tiacsys/bridle/actions/workflows/qa-integration-hil.yml/runs": {
+  "workflow_runs": [
+   {
+    "id": 52254247116,
+    "event": "workflow_run",
+    "head_branch": "main",
+    "conclusion": "success",
+    "created_at": "2026-12-28T08:11:21Z",
+    "head_repository": {
+     "full_name": "tiacsys/bridle"
+    }
+   }
+  ]
+ },
+ "/repos/tiacsys/bridle/actions/runs/52254247116/jobs": {
+  "jobs": [
+   {
+    "name": "Run integration tests on TiaC Magpie (magpie_f777ni)",
+    "conclusion": "success",
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success"
+     },
+     {
+      "name": "Apply container HTTP/2 framing layer workaround",
+      "conclusion": "success"
+     },
+     {
+      "name": "Clean working directory",
+      "conclusion": "success"
+     },
+     {
+      "name": "Checkout the code",
+      "conclusion": "success"
+     },
+     {
+      "name": "Install uv",
+      "conclusion": "success"
+     },
+     {
+      "name": "Create and enter Python 3.12 virtual environment",
+      "conclusion": "success"
+     },
+     {
+      "name": "Install base dependencies",
+      "conclusion": "success"
+     },
+     {
+      "name": "West init and update",
+      "conclusion": "success"
+     },
+     {
+      "name": "Install build and test dependencies",
+      "conclusion": "success"
+     },
+     {
+      "name": "Execute integration tests on tiac_magpie",
+      "conclusion": "success"
+     },
+     {
+      "name": "Upload integration test logging",
+      "conclusion": "success"
+     },
+     {
+      "name": "Upload integration test results",
+      "conclusion": "success"
+     },
+     {
+      "name": "Post Install uv",
+      "conclusion": "success"
+     },
+     {
+      "name": "Post Checkout the code",
+      "conclusion": "success"
+     },
+     {
+      "name": "Post Clean working directory",
+      "conclusion": "success"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success"
+     }
+    ]
+   }
+  ]
+ },
+ "/repos/tiacsys/bridle/actions/runs/52254247116/artifacts": {
+  "artifacts": [
+   {
+    "name": "twister-targets.log"
+   },
+   {
+    "name": "twister-targets.xml"
+   }
+  ]
+ },
+ "/repos/tiacsys/affirmatrix": {
+  "full_name": "tiacsys/affirmatrix",
+  "private": false,
+  "visibility": "public",
+  "default_branch": "main"
+ },
+ "/repos/tiacsys/affirmatrix/actions/workflows": {
+  "workflows": [
+   {
+    "path": ".github/workflows/checks.yml"
+   },
+   {
+    "path": ".github/workflows/docs.yml"
+   }
+  ]
+ },
+ "/repos/tiacsys/affirmatrix/actions/workflows/checks.yml/runs": {
+  "workflow_runs": [
+   {
+    "id": 52257837643,
+    "event": "push",
+    "head_branch": "main",
+    "conclusion": "success",
+    "created_at": "2026-12-28T08:34:46Z",
+    "head_repository": {
+     "full_name": "tiacsys/affirmatrix"
+    }
+   }
+  ]
+ },
+ "/repos/tiacsys/affirmatrix/actions/runs/52257837643/jobs": {
+  "jobs": [
+   {
+    "name": "Scenarios",
+    "conclusion": "success",
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success"
+     },
+     {
+      "name": "Check out",
+      "conclusion": "success"
+     },
+     {
+      "name": "Set up Python",
+      "conclusion": "success"
+     },
+     {
+      "name": "Install Python packages",
+      "conclusion": "success"
+     },
+     {
+      "name": "Run the scenarios",
+      "conclusion": "success"
+     },
+     {
+      "name": "Keep the report",
+      "conclusion": "success"
+     },
+     {
+      "name": "Post Set up Python",
+      "conclusion": "success"
+     },
+     {
+      "name": "Post Check out",
+      "conclusion": "success"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success"
+     }
+    ]
+   },
+   {
+    "name": "Lint",
+    "conclusion": "success",
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success"
+     },
+     {
+      "name": "Check out",
+      "conclusion": "success"
+     },
+     {
+      "name": "Set up Python",
+      "conclusion": "success"
+     },
+     {
+      "name": "Install ruff",
+      "conclusion": "success"
+     },
+     {
+      "name": "Check the code",
+      "conclusion": "success"
+     },
+     {
+      "name": "Check the format",
+      "conclusion": "success"
+     },
+     {
+      "name": "Post Set up Python",
+      "conclusion": "success"
+     },
+     {
+      "name": "Post Check out",
+      "conclusion": "success"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success"
+     }
+    ]
+   },
+   {
+    "name": "Tests (Python 3.14)",
+    "conclusion": "success",
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success"
+     },
+     {
+      "name": "Check out",
+      "conclusion": "success"
+     },
+     {
+      "name": "Set up Python",
+      "conclusion": "success"
+     },
+     {
+      "name": "Install Python packages",
+      "conclusion": "success"
+     },
+     {
+      "name": "Run the tests",
+      "conclusion": "success"
+     },
+     {
+      "name": "Post Set up Python",
+      "conclusion": "success"
+     },
+     {
+      "name": "Post Check out",
+      "conclusion": "success"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success"
+     }
+    ]
+   },
+   {
+    "name": "Tests (Python 3.12)",
+    "conclusion": "success",
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success"
+     },
+     {
+      "name": "Check out",
+      "conclusion": "success"
+     },
+     {
+      "name": "Set up Python",
+      "conclusion": "success"
+     },
+     {
+      "name": "Install Python packages",
+      "conclusion": "success"
+     },
+     {
+      "name": "Run the tests",
+      "conclusion": "success"
+     },
+     {
+      "name": "Post Set up Python",
+      "conclusion": "success"
+     },
+     {
+      "name": "Post Check out",
+      "conclusion": "success"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success"
+     }
+    ]
+   },
+   {
+    "name": "Tests (Python 3.13)",
+    "conclusion": "success",
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success"
+     },
+     {
+      "name": "Check out",
+      "conclusion": "success"
+     },
+     {
+      "name": "Set up Python",
+      "conclusion": "success"
+     },
+     {
+      "name": "Install Python packages",
+      "conclusion": "success"
+     },
+     {
+      "name": "Run the tests",
+      "conclusion": "success"
+     },
+     {
+      "name": "Post Set up Python",
+      "conclusion": "success"
+     },
+     {
+      "name": "Post Check out",
+      "conclusion": "success"
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success"
+     }
+    ]
+   }
+  ]
+ },
+ "/repos/tiacsys/affirmatrix/actions/runs/52257837643/artifacts": {
+  "artifacts": [
+   {
+    "name": "scenario-report"
+   }
+  ]
+ }
+}
