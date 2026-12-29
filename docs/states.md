@@ -47,7 +47,7 @@ The expected depth is `depth` of the job:
 |---|---|
 | `configure` | `passed` or `not run` |
 | `build` | `passed` or `not run`. In `twister.json` it also needs `build_s` or `run_s`. |
-| `run` | `passed`, with `run_s`. A test without a platform (not from twister) needs no `run_s`. |
+| `run` | `passed`, with `run_s`. A test without a platform needs no `run_s`, if the name of the report does not start with `twister`. |
 
 The result also has the number of tests that did not reach the depth (`not_run`). A job is `passed` if one
 test reached it and none failed, also if others did not run.

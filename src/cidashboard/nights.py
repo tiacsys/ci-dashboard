@@ -224,8 +224,9 @@ def _rows(job: Run) -> dict[tuple[str, str], Run]:
 def _reached(row: Run, depth: str, report: str) -> bool:
     """Did the test pass at the depth that the job must reach?"""
     if depth == "run":
-        # Only twister has platforms. Another tool gives no time for a fast test.
-        return row["state"] == "passed" and ("run_s" in row or "platform" not in row)
+        # Another tool than twister has no platforms, and gives no time for a fast test.
+        other = "platform" not in row and not report.startswith("twister")
+        return row["state"] == "passed" and ("run_s" in row or other)
     if row["state"] not in ("passed", "not run"):
         return False
     # A JUnit report cannot tell "built" from "configured": the depth says it.

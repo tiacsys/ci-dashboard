@@ -308,7 +308,8 @@ ENTRY = Job("x", "x.yml", "x", "x", (), "run")
         (job(tests=[row("error")]), "failed"),
         (job(tests=[RAN, row("blocked") | {"name": "b"}]), "failed"),
         # Another tool than twister: a fast test has no time.
-        (job(tests=[{"name": "a", "state": "passed"}]), "passed"),
+        (job(tests=[{"name": "a", "state": "passed"}], report="test-report-3.14"), "passed"),
+        (job(tests=[{"name": "a", "state": "passed"}]), "no-test-ran"),
         # A red job in which all tests passed.
         (job("failure", tests=[RAN], failed_step="Upload"), "failed"),
         (job("cancelled", tests=[RAN]), "failed"),
