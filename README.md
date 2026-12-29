@@ -6,6 +6,7 @@ It only reads the projects. The page is not ready yet.
 - [Personas, stories and needs](docs/personas.md)
 - [Register a project](docs/register.md)
 - [The collector and its files](docs/collector.md)
+- [Nights and states](docs/states.md)
 
 ## Work on the code
 

@@ -133,7 +133,8 @@ A program that needs one result for the pair uses this rule:
 A row shows "run" if it has `run_s`, and "built" if it has `build_s` and no `run_s`. Else it shows "configured".
 A JUnit report has no `build_s`, so it cannot tell "built" from "configured": the `depth` of the job says it.
 No row is deeper than the `depth` of its job.
-`blocked` (no result, because of another failure) and `not run` never count as passed for a job with the depth `run`.
+`blocked` (no result, because of another failure) counts as failed. `not run` never counts as passed for a job with
+the depth `run`.
 A skipped test does not count. A row in `tests` wins against the same pair in `skipped`.
 
 ### Reasons
