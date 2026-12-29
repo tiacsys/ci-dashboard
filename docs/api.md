@@ -94,7 +94,7 @@ The states and the dates of nights: [states.md](states.md).
 | `now_s`, `usual_s`, `longer` | In `times`: the value of now, the usual value, and if now is longer than usual. With fewer than 5 earlier values, `usual_s` is missing and `longer` is `false`. |
 | `count`, `before` | In `times`: how many values `now_s` and `usual_s` are made from. |
 | `prs` | `index.json`: the address of `prs.json`. |
-| `run`, `attempt`, `run_url` | The CI run of GitHub. |
+| `run`, `attempt`, `run_url` | The CI run of GitHub. On a job of `nights.json`, `run` and `attempt` give its file: `runs/<run>-<attempt>.json`. |
 | `run_file` | `latest.json`: the file of the run. |
 | `file` | The file of the history of a test. |
 | `logs_until` | Until this date GitHub keeps the logs of the run. |

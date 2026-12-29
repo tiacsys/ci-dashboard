@@ -332,6 +332,7 @@
 "nights.nights[].commit:str",
 "nights.nights[].date:str",
 "nights.nights[].duration_s:int",
+"nights.nights[].jobs.*.attempt:int",
 "nights.nights[].jobs.*.build_s:float",
 "nights.nights[].jobs.*.ci_s:int",
 "nights.nights[].jobs.*.copied:bool",

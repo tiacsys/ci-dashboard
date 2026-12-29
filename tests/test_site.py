@@ -590,6 +590,18 @@ def test_times_of_a_night(built):
     assert project["times"]["night"]["now_s"] == red["duration_s"]
 
 
+def test_attempt_of_a_job_finds_the_file_of_a_repeated_run(tmp_path):
+    runs = fixture("good")
+    again = json.loads(json.dumps(runs[0])) | {"attempt": 2}
+    store(tmp_path / "data", [*runs, again])
+    site.build([BRIDLE], tmp_path / "data", tmp_path / "site", NOW, {})
+    root = tmp_path / "site" / "api" / "v1" / "bridle"
+    [night] = read(root / "nights.json")["nights"]
+    attempts = {(job["run"], job["attempt"]) for job in night["jobs"].values()}
+    assert attempts == {(run["run"], 2 if run is runs[0] else 1) for run in runs}
+    assert all((root / "runs" / f"{run}-{attempt}.json").is_file() for run, attempt in attempts)
+
+
 def test_unknown_stop_is_left_out(tmp_path):
     runs = fixture("good")
     upstream = next(job for run in runs for job in run["jobs"] if job["job"] == "upstream")

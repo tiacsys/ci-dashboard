@@ -447,6 +447,9 @@ def _night_row(
         }
         | _duration(night)
     )
+    for job in row["jobs"].values():
+        if "run" in job:  # with it, a program finds the file of the run
+            job["attempt"] = last[job["run"]]["attempt"]
     lead = last[night.night]
     if "planned" in lead:
         delay = night.started - datetime.datetime.fromisoformat(lead["planned"])

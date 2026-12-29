@@ -158,6 +158,9 @@
         "run": {
          "type": "integer"
         },
+        "attempt": {
+         "type": "integer"
+        },
         "wait_s": {
          "type": "integer"
         },
