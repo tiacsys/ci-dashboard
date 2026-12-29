@@ -87,5 +87,77 @@
     };
   }
 
-  root.plot = { Plot, axis, COLORS, DASHES };
+  // Each bar is a job: it waits from its start, and then it runs. In seconds.
+  function drawTimeline({ bars, since }, color) {
+    const scale = calc.timeAxis(bars.map((bar) => bar.end_s));
+    const run = (bar) => bar.start_s + bar.wait_s;
+    const span = (from, to) => [from / scale.size, to / scale.size];
+    return {
+      type: "bar",
+      data: {
+        labels: bars.map((bar) => short(bar.label)),
+        datasets: [
+          { label: "waiting", data: bars.map((bar) => span(bar.start_s, run(bar))), backgroundColor: color("wait"), grouped: false },
+          { label: "running", data: bars.map((bar) => span(run(bar), bar.end_s)), grouped: false,
+            backgroundColor: bars.map((bar) => color(`series-${bar.color % COLORS}`)) },
+        ],
+      },
+      options: {
+        indexAxis: "y",
+        interaction: { axis: "y" },
+        plugins: { tooltip: { displayColors: false, callbacks: {
+          title: ([item]) => item && bars[item.dataIndex].title,
+          label: ({ dataset, datasetIndex, dataIndex }) => (
+            `${dataset.label}: ${calc.duration(bars[dataIndex][datasetIndex ? "run_s" : "wait_s"])}`),
+          footer: ([item]) => item && bars[item.dataIndex].state,
+        } } },
+        scales: { x: axis(scale, `${scale.unit} since ${since}`), y: { grid: { display: false }, ticks: { autoSkip: false } } },
+      },
+    };
+  }
+
+  // On a phone, a long name would leave no place for the bars.
+  function short(text) {
+    const most = innerWidth < 600 ? 16 : 40;
+    return text.length > most ? `${text.slice(0, most - 1)}…` : text;
+  }
+
+  // Bars that add the times of `sets`. `titles` are for the pop-up, `pick` gets a clicked bar.
+  function drawSums({ labels, titles, sets, pick, horizontal }, color, visible) {
+    const shown = sets.filter((set) => visible(set.name));
+    const sums = labels.map((_, i) => shown.reduce((sum, set) => sum + (set.values[i] || 0), 0));
+    const scale = calc.timeAxis(sums, horizontal ? 8 : 6);
+    const [names, values] = horizontal ? ["y", "x"] : ["x", "y"];
+    return {
+      type: "bar",
+      data: { labels, datasets: sets.map((set) => ({
+        label: set.name, backgroundColor: color(`series-${set.color % COLORS}`),
+        data: set.values.map((value) => (value === null ? null : value / scale.size)),
+      })) },
+      options: {
+        indexAxis: names,
+        interaction: { axis: names },
+        onClick: (event, items, chart) => {
+          const at = chart.scales[names].getValueForPixel(event[names]);
+          if (at >= 0 && at < labels.length) pick(at);
+        },
+        plugins: { tooltip: {
+          filter: (item) => item.raw !== null,
+          callbacks: {
+            title: ([item]) => item && titles[item.dataIndex],
+            label: ({ dataset, datasetIndex, dataIndex }) => ` ${dataset.label}: ${calc.duration(sets[datasetIndex].values[dataIndex])}`,
+            footer: (items) => `Total: ${calc.duration(items.reduce((sum, item) => sum + sets[item.datasetIndex].values[item.dataIndex], 0))}`,
+          },
+        } },
+        scales: {
+          [names]: { stacked: true, grid: { display: false }, ticks: { autoSkip: !horizontal, maxTicksLimit: 10, maxRotation: 0, autoSkipPadding: 14 } },
+          [values]: { stacked: true, ...axis(scale) },
+        },
+      },
+    };
+  }
+
+  const keys = (sets) => sets.map(({ name, color }) => ({ name, color: `series-${color % COLORS}` }));
+
+  root.plot = { Plot, axis, drawTimeline, drawSums, keys, COLORS, DASHES };
 })(globalThis);

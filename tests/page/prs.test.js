@@ -75,6 +75,26 @@ test("the checks of a PR, the last to end first", () => {
   assert.deepEqual(prs.checks(one).map((check) => [check.job, check.end_s]), [["b", 60], ["c", 51], ["a", 10]]);
 });
 
+test("where the time of a PR went", () => {
+  const job = (workflow, name, start_s, wait_s, run_s) => ({ workflow, job: name, start_s, wait_s, run_s, conclusion: "success" });
+  const { list } = prs.read({ prs: [
+    pr(2, 60, { jobs: [job("Docs", "build", 0, 5, 50), job("Checks", "a", 0, 1, 20), job("Checks", "b", 10, 3, 40)] }),
+    pr(1, 9, { jobs: [job("Checks", "a", 0, 1, 8)] }),
+  ] });
+  // The workflow with the longest run time has the first colour.
+  const names = prs.workflows(list);
+  assert.deepEqual(names, ["Checks", "Docs"]);
+  assert.deepEqual(prs.byWorkflow(list, names, "run_s").map((set) => [set.name, set.values]), [["Checks", [60, 8]], ["Docs", [50, null]]]);
+  assert.deepEqual(prs.byWorkflow(list, names, "wait_s").map((set) => set.values), [[3, 1], [5, null]]);
+  // A workflow with one job has its own name, one with some jobs the names of the jobs.
+  assert.deepEqual(prs.timeline(list[0], names).map((bar) => [bar.label, bar.title, bar.color, bar.end_s]), [
+    ["Docs", "Docs: build", 1, 55], ["b", "Checks: b", 0, 53], ["a", "Checks: a", 0, 21],
+  ]);
+  assert.equal(prs.timeline(list[1], names)[0].label, "a");
+  list[1].jobs[0].copied = true;
+  assert.match(prs.timeline(list[1], names)[0].state, /^success, from an earlier attempt/);
+});
+
 test("the axis of a time has round steps and a unit", () => {
   const axis = (...values) => { const a = calc.timeAxis(values); return [a.unit, Number(a.step.toPrecision(3)), Number(a.max.toPrecision(3))]; };
   assert.deepEqual(axis(3), ["seconds", 0.5, 3]);

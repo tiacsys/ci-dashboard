@@ -219,12 +219,12 @@ test("the commit is named as the cause only for the jobs that had it", () => {
 
 test("unusual values in words, and that some are not judged", () => {
   const mark = (more) => ({ value: 7200, median: 3600, low: 0, high: 4000, ...more });
-  const marked = project("a", { changes: changes({ marks: { count: 5, list: [
+  const marked = { count: 5, list: [
     mark({ metric: "start_delay_s" }),
     mark({ metric: "ci_s", job: "samples" }),
     mark({ metric: "run_s", job: "hil", name: "uart", platform: "b", value: 15.55, median: 7.2 }),
     mark({ metric: "flash_b", job: "hil", name: "uart", value: 81000, median: 80000 }),
-  ] } }) });
+  ] };
   assert.deepEqual(calc.markLines(marked), [
     "Start delay 2 h 0 min, usually about 1 h 0 min.",
     "samples: CI time 2 h 0 min, usually about 1 h 0 min.",

@@ -9,7 +9,7 @@ shows one project at a time.
 |---|---|---|
 | Overview | `./` | One row for each project: state, last 30 days, time per PR, waiting time, last night. |
 | Summary | `./?project=<name>` | The problem in one line, at most four key numbers with their usual value, and the charts. |
-| Details | `./?project=<name>&view=details` | One pull request (`&pr=<number>`), one night (`&night=<number>` or its date), and what changed since the last good night. |
+| Details | `./?project=<name>&view=details` | Where the time went: one pull request (`&pr=<number>`), the last 10, one night (`&night=<number>` or its date), and all nights. The failed tests, the unusual values and the changes of a night. The search for a test. |
 
 - An address opens the same view for everybody. `&range=90`, `365` or `all` is the time range of the
   nights, the default is 30 days. If a project, a view, a pull request, a night or a range does not exist, the
@@ -37,6 +37,14 @@ shows one project at a time.
 - If some pull requests took more than 3 times as long as nine of ten, the last bar has all of them.
 - **The nights:** a range is calendar days. A night that is missing, or a number that is not known, is a
   gap. No value is left out: a cross marks a job that stopped before its tests, or early.
+- **A time line:** a bar is grey while the job waits for a runner, then it has a colour. A workflow or a job
+  has the same colour in all charts. A job of an earlier attempt has no start, so it is not in the time
+  line of a night. The page names it.
+- **Sums:** run times of jobs side by side are added, so the sum is more than the time that a person waits.
+- Old runs do not say if a job stopped early. The charts then say from which day on it is known.
+- **History of a test:** the axis of flash and RAM does not start at 0, and the chart says so.
+- The changes since the last good night are known only for the newest night. The failed tests of a job
+  come from the file of its run.
 - The page reads `nights-30.json`, and `nights.json` only if it is necessary.
 
 ## Open it on your computer
@@ -54,7 +62,7 @@ Then open <http://127.0.0.1:8000/>.
 - The files are in `src/cidashboard/page`. There is no build step. `cidashboard site` copies them.
 - `calc.js`, `prs.js` and `nights.js` have the calculations and texts, without a DOM. `ui.js` has what
   all views share, `plot.js` the chart, `pulls.js` the pull requests, `nightviews.js` the nights,
-  `details.js` the details, `app.js` the menu, the overview and the summary.
+  `search.js` the search and history of a test, `details.js` the details, `app.js` the menu, the overview and the summary.
 - Vue and Chart.js are files in the repo, see [vendor](../src/cidashboard/page/vendor/README.md).
   The page asks no other server.
 - The Content-Security-Policy allows only files of the site. It needs no `unsafe-inline` and no

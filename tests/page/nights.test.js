@@ -107,6 +107,41 @@ test("the night and the range are in the address", () => {
   assert.equal(calc.route("?night=2026-12-20").night, "2026-12-20");
 });
 
+test("the time line of a night, and the jobs without a start", () => {
+  const one = night(1, {
+    late: { state: "passed", start_s: 60, wait_s: 30, ci_s: 10 }, first: { state: "no-test-ran", start_s: 0, wait_s: 5, ci_s: 50 },
+    copied: { state: "passed", ci_s: 7, copied: true },
+  });
+  const { bars, unknown } = nights.timeline(one, ["late", "first"]);
+  assert.deepEqual(bars.map((bar) => [bar.label, bar.end_s, bar.color, bar.state]), [
+    ["first", 55, 1, "No test ran, stopped early"], ["late", 100, 0, "Passed"],
+  ]);
+  assert.deepEqual(unknown, ["copied"]);
+  assert.deepEqual(nights.byJob([one, { night: null, jobs: {} }], "wait_s").map((set) => [set.name, set.values]), [
+    ["late", [30, null]], ["first", [5, null]],
+  ]);
+});
+
+test("the unusual values and the failed tests of a night", () => {
+  const mark = { metric: "ci_s", value: 9, median: 1 };
+  const one = night(1, { hil: { marks: [mark, null] }, apps: { marks: null } }, { marks: [{ ...mark, metric: "start_delay_s" }] });
+  assert.deepEqual(nights.marks(one).map((found) => [found.metric, found.job]), [["start_delay_s", undefined], ["ci_s", "hil"]]);
+  const row = { name: "a", platform: "b", state: "failed" };
+  const run = { jobs: [{ job: "hil", tests: [row, row, { name: "c", state: "passed" }, null] }] };
+  assert.deepEqual(nights.failedTests(run, "hil"), [row]);
+  assert.deepEqual(nights.failedTests(run, "samples"), []);
+  assert.deepEqual(nights.failedTests({}, "hil"), []);
+});
+
+test("the search, and the axis of a size", () => {
+  const tests = [{ name: "drivers.entropy", platform: "magpie" }, { name: "net" }, null];
+  assert.deepEqual(calc.search(tests, " MAGPIE").map((found) => found.name), ["drivers.entropy"]);
+  assert.equal(calc.search(null, "").length, 0);
+  // 1 % more is visible.
+  assert.deepEqual(calc.sizeAxis([80000, null, 80800]), { step: 200, min: 80000, max: 80800 });
+  assert.deepEqual(calc.sizeAxis([5]), { step: 1, min: 5, max: 6 });
+});
+
 test("an axis near the values", () => {
   assert.deepEqual(calc.nearAxis([32, null, 33], 1, true), { step: 1, min: 31, max: 34 });
   assert.deepEqual(calc.nearAxis([7200, 7920], 3600), { step: 0.05, min: 1.95, max: 2.25 });

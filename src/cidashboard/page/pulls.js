@@ -6,7 +6,7 @@
 (function (root) {
   const { h, computed } = Vue;
   const { alert, external, go, link, part, table } = ui;
-  const { Plot, axis } = plot;
+  const { Plot, axis, drawTimeline, drawSums, keys } = plot;
   const { duration } = calc;
 
   const address = (project) => calc.file(project.project, "prs.json");
@@ -147,19 +147,44 @@
     return table(`Checks of #${pr.pr}`, ["Check", "Workflow", "Start", "Waiting", "Running", "End", "Result", "Run"], prs.checks(pr).map((job) => {
       const url = calc.runUrl({ repo: project.repo, night: job.run });
       return [
-        job.job, job.workflow, duration(job.start_s), duration(job.wait_s), duration(job.run_s), duration(job.end_s),
-        job.conclusion + (job.attempt > 1 ? `, attempt ${job.attempt}` : ""),
+        job.job, job.workflow, duration(job.start_s), job.copied ? "–" : duration(job.wait_s), duration(job.run_s), duration(job.end_s),
+        job.conclusion + (job.copied ? ", from an earlier attempt" : job.attempt > 1 ? `, attempt ${job.attempt}` : ""),
         url ? external(url, ["Run", ui.of(job.job)]) : "–",
       ];
     }), "Times since the first check started");
   }
 
-  function onePart(project, pr) {
+  function onePart(project, pr, line) {
     const last = prs.checks(pr)[0];
-    return h("section", { class: "panel" }, [
-      h("h3", {}, `${duration(pr.total_s)} until all checks were done`),
-      last ? h("p", {}, `The last to end: ${last.workflow}. It waited ${duration(pr.wait_s)} for a runner and ran ${duration(pr.run_s)}.`) : null,
-      last ? checksTable(project, pr) : h("p", {}, "There is no data of its checks."),
+    const title = `${duration(pr.total_s)} until all checks were done`;
+    if (!last) return h("section", { class: "panel" }, [h("h3", {}, title), h("p", {}, "There is no data of its checks.")]);
+    return h("div", {}, [
+      h(Plot, {
+        title, data: line, draw: drawTimeline, height: 70 + 26 * line.bars.length,
+        note: `The last to end: ${last.workflow}. It waited ${duration(pr.wait_s)} for a runner and ran `
+          + `${duration(pr.run_s)}. Grey: waiting. Colour: running`,
+      }),
+      h("details", { class: "numbers" }, [h("summary", {}, "The checks as a table"), checksTable(project, pr)]),
+    ]);
+  }
+
+  const SUMS = [
+    ["run_s", "Run time, by workflow", "The sum of all jobs. They run side by side, so this is more than the time per PR"],
+    ["wait_s", "Waiting time, by workflow", "The job of a workflow that waited longest. The waits overlap, so their sum is more than the real wait"],
+  ];
+
+  function lastOnes(project, last, sums) {
+    return h("section", {}, [
+      h("h2", {}, `The last ${last.length} pull requests`),
+      h("div", { class: "grid" }, SUMS.map(([key, title, note]) => h(Plot, {
+        key, title, note, data: sums[key], draw: drawSums, series: keys(sums[key].sets), height: 300, clickable: true,
+      }))),
+      h("details", { class: "numbers" }, [
+        h("summary", {}, "The workflows as a table"),
+        table("Times of the workflows", ["Pull request", ...sums.names.flatMap((name) => [`${name}: running`, `${name}: waiting`])],
+          last.map((pr, i) => [link(to(project, pr), {}, prs.name(pr)), ...sums.names.flatMap((name) => (
+            SUMS.map(([key]) => duration(sums[key].sets.find((set) => set.name === name)?.values[i] ?? NaN))))])),
+      ]),
     ]);
   }
 
@@ -168,19 +193,38 @@
     props: ["project"],
     setup(props) {
       const found = list(props);
+      const workflows = computed(() => prs.workflows(found.value.list));
+      const chosenOne = computed(() => {
+        const { pr: wanted } = ui.route.value;
+        const all = found.value?.list || [];
+        return (wanted === null ? all[0] : all.find((pr) => String(pr.pr) === wanted)) || null;
+      });
+      // Of the chosen pull request only: another part of the address does not draw again.
+      const line = computed(() => ({ bars: prs.timeline(chosenOne.value, workflows.value), since: "the first check started" }));
+      const sums = computed(() => {
+        const { last } = found.value;
+        const base = {
+          labels: last.map((pr) => `#${pr.pr}`), titles: last.map(prs.name), horizontal: true,
+          pick: (i) => go(to(props.project, last[i])),
+        };
+        const both = Object.fromEntries(SUMS.map(([key]) => [key, { ...base, sets: prs.byWorkflow(last, workflows.value, key) }]));
+        return { ...both, names: both.run_s.sets.map((set) => set.name) };
+      });
       return () => part(() => {
         const { project } = props;
         const all = found.value?.list || [];
         const { pr: wanted } = ui.route.value;
         const notes = messages(project, found.value);
-        const missing = wanted !== null && ready(project) && !all.some((pr) => String(pr.pr) === wanted);
+        const chosen = chosenOne.value;
+        const missing = wanted !== null && ready(project) && !chosen;
         if (missing) notes.push(alert(`There is no data for the pull request “${wanted}” of this address.`, { role: "alert" }));
         if (!all.length) return empty(notes, found.value);
-        const chosen = missing ? null : all.find((pr) => String(pr.pr) === wanted) || all[0];
         const url = chosen && calc.pullUrl(project.repo, chosen.pr);
         return h("section", {}, [
           h("h2", { id: "pr", tabindex: "-1" }, "One pull request"),
           ...notes,
+          h("p", { class: "muted" }, "The newest checks whose test run passed. Newer ones that failed are not here. "
+            + "If a person repeated a run, the time counts from there."),
           h("p", { class: "pick" }, [
             h("select", {
               "aria-label": "Pull request", value: chosen ? String(chosen.pr) : "",
@@ -191,7 +235,8 @@
             ]),
             url ? external(url, ["Open on GitHub", ui.hidden(`: #${chosen.pr}`)]) : null,
           ]),
-          chosen ? onePart(project, chosen) : null,
+          chosen ? part(() => onePart(project, chosen, line.value)) : null,
+          sums.value.names.length ? part(() => lastOnes(project, found.value.last, sums.value)) : null,
         ]);
       });
     },

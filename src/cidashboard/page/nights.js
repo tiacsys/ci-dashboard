@@ -118,6 +118,48 @@
       .map(([name, job]) => [name, job.wait_s]).sort((a, b) => b[1] - a[1]);
   }
 
+  // The bars of the time line of a night, in the order in which the jobs ran, and the jobs
+  // whose start is not known.
+  function timeline(night, names) {
+    const known = ([, job]) => [job.start_s, job.ci_s].every(Number.isFinite);
+    const jobs = Object.entries(night.jobs);
+    const bars = jobs.filter(known).map(([name, job]) => {
+      const wait_s = Number.isFinite(job.wait_s) ? job.wait_s : 0;
+      return {
+        label: name, title: name, start_s: job.start_s, wait_s, run_s: job.ci_s, end_s: job.start_s + wait_s + job.ci_s,
+        color: names.indexOf(name), state: calc.state(job.state).word + (stopped(night, name) ? ", stopped early" : ""),
+      };
+    });
+    bars.sort((a, b) => a.start_s + a.wait_s - b.start_s - b.wait_s);
+    return { bars, unknown: jobs.filter((entry) => !known(entry)).map(([name]) => name) };
+  }
+
+  // For each job its value of each night, or null.
+  function byJob(list, key) {
+    return jobNames(list).map((name, color) => ({
+      name, color, values: list.map((point) => number(point.jobs[name]?.[key])),
+    })).filter((set) => set.values.some((value) => value !== null));
+  }
+
+  // The unusual values of a night and its jobs, as calc.markLines needs them.
+  function marks(night) {
+    return [["", night], ...Object.entries(night.jobs)].flatMap(([job, holder]) => (
+      listOf(holder.marks).filter((mark) => mark && typeof mark.metric === "string")
+        .map((mark) => (job ? { ...mark, job } : mark))));
+  }
+
+  const BAD = ["failed", "error", "blocked"];
+
+  // The failed tests of a job, from the file of its run. One row for each test.
+  function failedTests(run, name) {
+    const job = listOf(run?.jobs).find((found) => found?.job === name);
+    const found = new Map();
+    for (const row of listOf(job?.tests)) {
+      if (row && BAD.includes(row.state)) found.set(`${row.name}\n${row.platform || ""}`, row);
+    }
+    return [...found.values()];
+  }
+
   // How many nights have no number of tests, or "".
   function withoutTests(list, unit) {
     const nights = list.filter((point) => point.night !== null);
@@ -148,7 +190,10 @@
     };
   }
 
-  const nights = { RANGES, all, firstDay, lastDay, tooShort, points, find, times, newest, jobNames, stopped, curves, waits, withoutTests, unknownStops, row };
+  const nights = {
+    RANGES, all, firstDay, lastDay, tooShort, points, find, times, newest, jobNames, stopped, curves, waits, withoutTests, unknownStops, row,
+    timeline, byJob, marks, failedTests,
+  };
   if (typeof module === "object" && module.exports) module.exports = nights;
   else root.nights = nights;
 })(globalThis);

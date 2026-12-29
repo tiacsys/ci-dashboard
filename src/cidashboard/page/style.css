@@ -91,7 +91,9 @@ summary { cursor: pointer; }
 .range input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
 .numbers { margin: 0 0 12px; }
 .pick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 10px; }
-select { font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--muted); border-radius: 4px; padding: 4px 9px; max-width: 100%; }
+button:not(.keys button), input[type="search"], select { font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--muted); border-radius: 4px; padding: 4px 9px; max-width: 100%; }
+.panel .tests { list-style: none; padding: 0; }
+.tests button { text-align: left; overflow-wrap: anywhere; margin: 2px 0; }
 
 /* States. A state that the page does not know has the neutral colours. */
 .badge, .sign, .box { background: var(--neutral); color: var(--dark); }
@@ -155,6 +157,8 @@ caption { text-align: left; font-weight: 600; padding: 4px 0; }
   .menu p { margin: 0 8px 0 4px; white-space: nowrap; font-size: 15px; }
   .menu .group { display: none; }
   .menu a { margin: 0; padding: 7px 9px; gap: 6px; white-space: nowrap; }
+  .scroll td { min-width: 76px; }
+  .scroll[aria-label^="Jobs of"] td:nth-child(2) { min-width: 150px; }
   .project { overflow-wrap: normal; }
   main { padding: 14px 12px; }
   .tiles { grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); }

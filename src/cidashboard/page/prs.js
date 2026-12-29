@@ -99,11 +99,42 @@
       .sort((a, b) => b.end_s - a.end_s);
   }
 
+  // The workflows, the one with the longest run time of all PRs first. So each keeps its colour.
+  function workflows(list) {
+    const times = new Map();
+    for (const job of list.flatMap((pr) => pr.jobs)) times.set(job.workflow, (times.get(job.workflow) || 0) + job.run_s);
+    return [...times.keys()].sort((a, b) => times.get(b) - times.get(a));
+  }
+
+  // For each workflow a value of each PR, or null: the sum of its run times, or its longest wait.
+  function byWorkflow(list, names, key) {
+    return names.map((name, color) => ({
+      name, color,
+      values: list.map((pr) => {
+        const times = pr.jobs.filter((job) => job.workflow === name).map((job) => job[key]);
+        if (!times.length) return null;
+        return key === "run_s" ? times.reduce((a, b) => a + b, 0) : Math.max(...times);
+      }),
+    })).filter((set) => set.values.some((value) => value !== null));
+  }
+
+  // The bars of the time line of a PR. The name of the workflow is enough if it has one job.
+  function timeline(pr, names) {
+    const list = checks(pr);
+    const single = (job) => list.filter((other) => other.workflow === job.workflow).length === 1;
+    const more = new Set(list.map((job) => job.workflow)).size > 1;
+    return list.map((job) => ({
+      label: more && single(job) ? job.workflow : job.job, title: `${job.workflow}: ${job.job}`,
+      start_s: job.start_s, wait_s: job.wait_s, run_s: job.run_s, end_s: job.end_s,
+      color: names.indexOf(job.workflow), state: job.conclusion + (job.copied ? ", from an earlier attempt. Its waiting time is not known" : ""),
+    }));
+  }
+
   function name(pr) {
     return `#${pr.pr} ${pr.title}`;
   }
 
-  const prs = { read, compare, compareText, histogram, barText, checks, name };
+  const prs = { read, compare, compareText, histogram, barText, checks, workflows, byWorkflow, timeline, name };
   if (typeof module === "object" && module.exports) module.exports = prs;
   else root.prs = prs;
 })(globalThis);

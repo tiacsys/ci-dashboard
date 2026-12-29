@@ -234,8 +234,7 @@
   }
 
   // Times and sizes of the newest night that are outside the usual range.
-  function markLines(project) {
-    const { count, list } = project.changes.marks;
+  function markLines({ count, list }) {
     const lines = list.map((mark) => {
       const what = METRICS[mark.metric] || mark.metric;
       const where = mark.name ? `${testName(mark)}, ${what}` : mark.job ? `${mark.job}: ${what}` : what;
@@ -476,6 +475,22 @@
     return { step, max: Math.max(Math.ceil(most / step), 1) * step };
   }
 
+  // The axis of sizes. It does not start at 0, so that a small rise is visible.
+  function sizeAxis(values) {
+    const known = values.filter(Number.isFinite);
+    const [low, high] = [Math.min(...known), Math.max(...known)];
+    const step = Math.max(1, roundStep(Math.max(high - low, 1) / 4));
+    const min = Math.floor(low / step) * step;
+    return { step, min, max: Math.max(Math.ceil(high / step) * step, min + step) };
+  }
+
+  function search(tests, text) {
+    const wanted = text.trim().toLowerCase();
+    return (Array.isArray(tests) ? tests : []).filter((test) => (
+      test && typeof test.name === "string" && `${test.name} ${test.platform || ""}`.toLowerCase().includes(wanted)
+    ));
+  }
+
   // The axis of a chart of times: a unit that fits, from 0 on, with at most `parts` round steps.
   function timeAxis(values, parts = 8) {
     const most = largest(values);
@@ -486,7 +501,7 @@
 
   const calc = {
     text, state, stateWord, stoppedSince, day, age, freshness, rank, order, unit, several,
-    days, dayText, passedParts, problemLine, notes, goodText, compared, tiles, route, address, file, roundStep, timeUnit, timeAxis, countAxis, nearAxis, problemText, changesTitle, testLines, comparedLines, causeText, markLines, judgedText,
+    days, dayText, passedParts, problemLine, notes, goodText, compared, tiles, route, address, file, roundStep, timeUnit, timeAxis, countAxis, nearAxis, sizeAxis, search, problemText, changesTitle, testLines, comparedLines, causeText, markLines, judgedText,
     duration, logsText, githubUrl, problems, runUrl, pullUrl, OLD_AFTER_H, hours,
   };
   if (typeof module === "object" && module.exports) module.exports = calc;

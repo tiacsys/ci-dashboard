@@ -6,7 +6,7 @@
 (function (root) {
   const { h, computed, ref } = Vue;
   const { alert, external, go, link, part, table } = ui;
-  const { Plot, axis, COLORS, DASHES } = plot;
+  const { Plot, axis, drawTimeline, drawSums, keys, COLORS, DASHES } = plot;
   const { duration } = calc;
 
   const to = (project, night, at = "night") => ({
@@ -86,6 +86,11 @@
         h("span", {}, value === "all" ? "All" : `${value} days`),
       ])),
     ]);
+  }
+
+  // With the year if the range can have a day twice.
+  function dayLabels(list) {
+    return list.map(({ date }) => calc.day(date) + (Number(range()) <= 90 ? "" : ` ${date.slice(0, 4)}`));
   }
 
   // The options that all charts over the nights share.
@@ -184,7 +189,7 @@
       const open = ref(false);
       const charts = computed(() => {
         const list = found.value.points.list;
-        const labels = list.map(({ date }) => calc.day(date) + (Number(range()) <= 90 ? "" : ` ${date.slice(0, 4)}`));
+        const labels = dayLabels(list);
         const curves = nights.curves(list);
         const base = { list, labels, project: props.project };
         return {
@@ -195,7 +200,7 @@
           wait: { ...base, sets: curves.wait },
         };
       });
-      const keys = (sets) => sets.map(({ name, color }, n) => {
+      const lineKeys = (sets) => sets.map(({ name, color }, n) => {
         const i = color ?? n;
         return { name, color: `series-${i % COLORS}`, dash: i % DASHES.length };
       });
@@ -224,7 +229,7 @@
         return h("section", {}, [
           ...head,
           h("div", { class: "grid" }, plots.map(([data, draw, title, note]) => h(Plot, {
-            key: title, title, note, data, draw, series: keys(data.sets), clickable: true,
+            key: title, title, note, data, draw, series: lineKeys(data.sets), clickable: true,
           }))),
           h("details", { class: "numbers", onToggle: (event) => { open.value = event.target.open; } }, [
             h("summary", {}, `The ${plural(project)} as a table`),
@@ -247,10 +252,27 @@
     }));
   }
 
-  // One night: the one of the address, or the newest.
+  function drawnNight(line) {
+    const { bars, unknown } = line;
+    if (!bars.length) return null;
+    const last = bars.reduce((a, b) => (b.end_s > a.end_s ? b : a));
+    return h(Plot, {
+      title: `Where the time went: ${duration(last.end_s)} from the first start to the last end`,
+      note: `The last job to end: ${last.label}. Grey: waiting for a runner. Colour: running`
+        + (unknown.length ? `. No start is known of ${unknown.join(", ")}` : ""),
+      data: line, draw: drawTimeline, height: 70 + 34 * bars.length,
+    });
+  }
+
+  // One night: the one of the address, or the newest. `more` gives further parts of it.
   const Details = {
-    props: ["project"],
+    props: ["project", "more"],
     setup(props) {
+      const shownNight = computed(() => oneNight(props.project).night || null);
+      const line = computed(() => {
+        const { data } = oneNight(props.project);
+        return { ...nights.timeline(shownNight.value, nights.jobNames(nights.all(data))), since: "the first start" };
+      });
       return () => part(() => {
         const { project } = props;
         const { night: wanted } = ui.route.value;
@@ -272,31 +294,97 @@
         }
         const options = points.list.filter((point) => point.night !== null);
         if (night && !options.some((point) => point.night === night.night)) options.unshift(...sameDay);
-        const url = night && calc.runUrl({ repo: project.repo, night: night.night });
+        // Without the file of the nights, the start page still knows the newest one.
+        const current = night || (!found.data && found.error && wanted === null
+          ? { night: project.night, date: project.date, state: project.state, jobs: {} } : null);
+        const url = current && calc.runUrl({ repo: project.repo, night: current.night });
         const name = unit === "push" ? "Push" : "Night";
         return h("section", {}, [
           h("h2", { id: "night", tabindex: "-1" }, `One ${unit}`),
           ...notes,
-          options.length ? h("p", { class: "pick" }, [
-            h("select", {
+          options.length || url ? h("p", { class: "pick" }, [
+            options.length ? h("select", {
               "aria-label": name, value: night ? String(night.night) : "",
               onChange: (event) => go(to(project, event.target.value), true),
             }, [
               night ? null : h("option", { value: "", disabled: true }, `Choose a ${unit}`),
               ...options.reverse().map((point) => h("option", { value: String(point.night) },
                 `${calc.day(point.date)} ${point.date.slice(0, 4)}${more.get(point.night)}: ${calc.state(point.state).word}`)),
-            ]),
-            url ? external(url, ["Open on GitHub", ui.hidden(`: ${unit} of ${calc.day(night.date)}`)]) : null,
+            ]) : null,
+            url ? external(url, ["Open on GitHub", ui.hidden(`: ${unit} of ${calc.day(current.date)}`)]) : null,
           ]) : null,
+          night ? part(() => drawnNight(line.value)) : null,
           night ? h("section", { class: "panel" }, [
             h("h3", {}, `${name} of ${calc.day(night.date)}${more.get(night.night)}: ${calc.state(night.state).word}`),
             h("p", {}, `Commit ${calc.text(night.commit)}.${nights.unknownStops([night]) ? ` ${nights.unknownStops([night])}.` : ""}${Number.isFinite(night.start_delay_s) ? ` Start delay: ${duration(night.start_delay_s)}.` : ""}`),
             jobsTable(project, night),
+          ]) : null,
+          ...(current ? props.more(current) : []),
+        ]);
+      });
+    },
+  };
+
+  const SUMS = [["ci_s", "Run time, by job"], ["wait_s", "Waiting time, by job"]];
+
+  function sumsTable(project, list, charts) {
+    const names = nights.jobNames(list);
+    const value = (key, name, i) => charts[key].data.sets.find((set) => set.name === name)?.values[i];
+    const more = nights.times(list);
+    const label = (i) => charts[0].data.labels[i] + more[i];
+    return table(`Times of the jobs of the ${plural(project)}`, ["Date", ...names.flatMap((name) => [`${name}: running`, `${name}: waiting`])],
+      list.map((point, i) => [
+        point.night === null ? label(i) : link(to(project, point.night), {}, label(i)),
+        ...names.flatMap((name) => [0, 1].map((key) => (
+          shown(value(key, name, i), true) + (key === 0 && nights.stopped(point, name) ? ", stopped early" : "")))),
+      ]).reverse());
+  }
+
+  // All nights of the range: how long the jobs of each ran and waited.
+  const Sums = {
+    props: ["project"],
+    setup(props) {
+      const found = chosen(props);
+      const open = ref(false);
+      const sums = computed(() => {
+        const { list } = found.value.points;
+        const labels = dayLabels(list);
+        const more = nights.times(list);
+        const base = {
+          labels, titles: list.map((point, i) => `${labels[i]}${more[i]}: ${calc.state(point.state).word}`),
+          pick: (i) => list[i].night && go(to(props.project, list[i].night)),
+        };
+        return {
+          stopped: list.some((point) => nights.row(point).stopped.length), unknown: nights.unknownStops(list),
+          charts: SUMS.map(([key, title]) => ({ title, data: { ...base, sets: nights.byJob(list, key) } })),
+        };
+      });
+      return () => part(() => {
+        const { project } = props;
+        const unit = calc.unit(project);
+        const { points } = found.value;
+        const note = `The sum of all jobs${stoppedNote(points && sums.value.stopped)}. A click opens the ${unit}`
+          + (points && sums.value.unknown ? `. ${sums.value.unknown}` : "");
+        const plots = points ? sums.value.charts.filter(({ data }) => data.sets.length) : [];
+        return h("section", {}, [
+          h("div", { class: "section" }, [h("h2", {}, unit === "push" ? "Pushes to main" : "Nights"), rangeSwitch()]),
+          points && !plots.length ? nothing(project, found.value) : null,
+          h("div", { class: "grid" }, plots.map(({ title, data }) => h(Plot, {
+            key: title, title, note, data, draw: drawSums, series: keys(data.sets), clickable: true,
+          }))),
+          plots.length ? h("details", { class: "numbers", onToggle: (event) => { open.value = event.target.open; } }, [
+            h("summary", {}, `The jobs of the ${plural(project)} as a table`),
+            open.value ? part(() => sumsTable(project, points.list, sums.value.charts)) : null,
           ]) : null,
         ]);
       });
     },
   };
 
-  root.nightviews = { Summary, Details, ready };
+  // Such a job is short: a low bar does not say that the night was fast.
+  function stoppedNote(stopped) {
+    return stopped ? ", also of those that stopped early" : "";
+  }
+
+  root.nightviews = { Summary, Details, Sums, ready };
 })(globalThis);

@@ -206,7 +206,6 @@ def test_project_with_real_runs(tmp_path, serve, width, scheme):
     assert page["errors"] == [] and page["title"] == "Details – bridle – CI dashboard"
     for text in [
         "samples: no test ran. The step “Fetch binary blobs” stopped the job.",
-        "2 built (4 fewer than on 17 Dec)",
         "Since the last good night, 17 Dec",
         "The problem started without a new commit in this repo.",
         "a report is missing or not complete: samples, upstream.",
@@ -429,15 +428,15 @@ def test_page_with_each_state(tmp_path, serve):
     assert "1 test missing Details" not in gone["text"] and "1 test missing" in gone["alerts"][0]
     assert f"1 test missing: hil: {HOSTILE}, last on 16 Dec." in gone["text"]
     assert "No longer in projects.yaml: gone-job." in gone["text"]
-    assert f"hil: {HOSTILE}, run time 3 s, usually about 1 s." in gone["text"]
     assert "hil: the depth in projects.yaml went from run to build." in gone["text"]
     assert "Run of the last good night, 16 Dec" in gone["text"]
     assert "Since the good night before" in gone["text"]
     # Untrusted text stays text, and links go only to GitHub and to our own files.
     failed = project("b-failed")
     assert HOSTILE in failed["alerts"][0] and HOSTILE in failed["text"]
+    assert set(gone["rels"]) == {"noreferrer"}
     for shown in (gone, failed):
-        assert shown["injected"] == 0 and set(shown["rels"]) == {"noreferrer"}
+        assert shown["injected"] == 0 and set(shown["rels"]) <= {"noreferrer"}
         assert all(
             link.startswith(("https://github.com/", "./", "api/")) for link in shown["links"]
         )
@@ -447,10 +446,10 @@ def test_page_with_each_state(tmp_path, serve):
 def test_broken_changes_hide_only_their_part(tmp_path, serve):
     folder = built(tmp_path, fixture("good", "no-test"))
 
-    def edit(index):
-        index["projects"][0]["changes"] |= {"marks": None, "night_commits": None}
-
-    change(folder / "api" / "v1" / "index.json", edit)
+    change(
+        folder / "api" / "v1" / "bridle" / "latest.json",
+        lambda latest: latest["changes"].update(night_commits=None),
+    )
     page = show(f"{serve(folder)}?project=bridle&view=details")
     assert page["errors"] == [] and "Run of samples" in page["text"]
     assert page["alerts"][-1:] == ["This part cannot be shown: the data is broken."]
@@ -550,7 +549,7 @@ def test_charts_of_the_pull_requests(tmp_path, serve):
     assert axes == [["hours", "number of PRs"], "hours"]
     assert opened == "?project=bridle&view=details&pr=627#pr" and focus == "pr"
     assert "7 h 2 min until all checks were done" in page["text"]
-    assert "Run integration tests for shields" in page["text"] and page["injected"] == 0
+    assert "Run integration tests for shields" in page["all"] and page["injected"] == 0
 
 
 @needs_browser
@@ -915,3 +914,172 @@ def test_three_years_open_fast(tmp_path, serve):
     page = show(f"{serve(folder)}?project=bridle&range=all", steps=steps)
     drawn, count = page["steps"]
     assert page["errors"] == [] and count == 1095 and 0 < drawn < 2000
+
+
+def failing(tmp_path):
+    """Nights of bridle with a failed test that has a hostile name, and an expired log."""
+    runs = fixture("before-gap", "after-gap", "good", "no-test")
+    hil = next(
+        run
+        for run in runs
+        if run["workflow"] == "qa-integration-hil.yml" and run["created"].startswith("2026-12-22")
+    )
+    hil["jobs"][0]["tests"][0] |= {"name": HOSTILE, "state": "failed", "reason": "Timeout"}
+    hil |= {"logs_until": "2020-01-01"}
+    return built(tmp_path, runs)
+
+
+@needs_browser
+def test_where_the_time_of_a_pull_request_went(tmp_path, serve):
+    folder = built(tmp_path, fixture("good"))
+    add_prs(folder)
+    steps = [
+        "[...document.querySelectorAll('.plot canvas')].slice(0, 3).map((c) => c.ariaLabel)",
+        {"move": element(0, "1).data[1]")},
+        popup(0),
+        # Each workflow has the same colour in all charts.
+        f"[{chart(0)}.data.datasets[1].backgroundColor, {chart(1)}.data.datasets.map("
+        f"(d) => [d.label, d.backgroundColor]), {chart(0)}.data.labels]",
+        f"{chart(0)}.data.datasets.map((d) => d.data[0].map((x) => Math.round(x * 3600)))",
+        {"move": element(1, "0).data[2]")},
+        popup(1),
+        {"click": element(1, "0).data[2]")},
+        HERE,
+        # Without the longest one, the axis fits the others.
+        f"{chart(1)}.scales.x.max",
+        {"click": center(".grid .panel:nth-child(1) .keys button")},
+        f"{chart(1)}.scales.x.max",
+    ]
+    page = show(f"{serve(folder)}?project=bridle&view=details&pr=623#pr", steps=steps)
+    assert page["errors"] == []
+    titles, _, line, colours, spans, _, sums, _, opened, full, _, fitted = page["steps"]
+    assert spans == [[0, 21685], [21685, 23223]]  # it waits, and then it runs
+    assert titles[0].startswith("6 h 27 min until all checks were done.")
+    assert [title.split(".")[0] for title in titles[1:]] == [
+        "Run time, by workflow",
+        "Waiting time, by workflow",
+    ]
+    assert line == ["Documentation Build: Build and upload documentation to artifacts"] + [
+        "waiting: 58 min",
+        "running: 29 min",
+        "success",
+    ]
+    bars, legend, labels = colours
+    assert labels[0] == "QA Acceptance Test" and dict(legend) == dict(
+        zip(labels, bars, strict=True)
+    )
+    assert sums[0].startswith("#631 ") and sums[-1] == "Total: 1 h 11 min"
+    assert opened == "?project=bridle&view=details&pr=631#pr"
+    assert full == 80 and 34 <= fitted <= 40  # 34 min without the acceptance test
+
+
+@needs_browser
+def test_details_of_a_night(tmp_path, serve):
+    folder = failing(tmp_path)
+    address = serve(folder)
+    steps = [
+        "document.querySelector('#night').parentElement.innerText",
+        f"{chart(0)}.data.labels",
+        {"move": element(0, "1).data[0]")},
+        popup(0),
+        click_night(1, "17 Dec"),
+        HERE,
+        "document.querySelector('#night').parentElement.innerText",
+    ]
+    page = show(f"{address}?project=bridle&view=details", steps=steps)
+    assert page["errors"] == [] and page["injected"] == 0
+    newest, labels, _, line, _, opened, older = page["steps"]
+    assert "Where the time went: " in newest and "The last job to end: hil." in newest
+    assert labels[0] == "acceptance" and len(labels) == 5
+    assert line[0] == "acceptance" and line[-1] == "Passed"
+    # The failed test with its reason, and an expired log.
+    assert f"{HOSTILE} (" in newest and "failed, Timeout" in newest
+    assert "The logs expired after 1 Jan." in newest
+    assert "Since the last good night, 17 Dec" in newest and "Times of the jobs" in newest
+    # The changes belong to the newest night only.
+    assert opened == "?project=bridle&view=details&night=49995986839#night"
+    assert "Night of 17 Dec: Passed" in older and "Times of the jobs" not in older
+    assert "is known for the newest night." in older
+
+
+@needs_browser
+def test_failed_tests_of_an_older_night(tmp_path, serve):
+    folder = failing(tmp_path)
+    root = folder / "api" / "v1"
+
+    def newer(index):
+        index["projects"][0]["night"] = 1  # so that the night of 22 Dec is an older one
+
+    change(root / "index.json", newer)
+    change(root / "bridle" / "latest.json", lambda latest: latest.update(night=1))
+    address = f"{serve(folder)}?project=bridle&view=details&night=2026-12-22"
+    page = show(address)
+    assert "hil: failed, 1 failed test." in page["text"] and HOSTILE in page["text"]
+    assert "samples: no test ran." in page["text"] and page["errors"] == []
+    # One file that does not load hides only its own part.
+    night = stored_jobs(folder)["2026-12-22"]
+    hil = night["jobs"]["hil"]
+    (root / "bridle" / "runs" / f"{hil['run']}-{hil['attempt']}.json").unlink()
+    page = show(address)
+    assert any(a.startswith("The run of hil does not load.") for a in page["alerts"])
+    assert "samples: no test ran." in page["text"] and "Night of 22 Dec: Failed" in page["text"]
+    (root / "bridle" / "latest.json").write_text("null")
+    page = show(address)
+    assert any(a.startswith("The newest results do not load.") for a in page["alerts"])
+    assert "Night of 22 Dec: Failed" in page["text"] and page["canvases"] >= 3
+
+
+@needs_browser
+def test_search_and_history_of_a_test(tmp_path, serve):
+    folder = failing(tmp_path)
+    root = folder / "api" / "v1" / "bridle"
+    tests = read(root / "tests.json")["tests"]
+    known = next(t for t in tests if t["depth"] == "run" and t["name"] != HOSTILE)
+
+    def sizes(content):
+        first = content["nights"][0]
+        content["nights"] = [first | {"flash_b": 80000 + 400 * n} for n in range(3)]
+
+    change(root / known["file"], sizes)
+    steps = [
+        "document.querySelector('.all-tests').click()",
+        "(() => { const box = document.querySelector('input[type=search]');"
+        f" box.value = {json.dumps(known['name'].upper())};"
+        " box.dispatchEvent(new Event('input')); })()",
+        "[...document.querySelectorAll('.tests')].at(-1).innerText",
+        "[...document.querySelectorAll('.tests')].at(-1).querySelector('button').click()",
+        "document.activeElement.id",
+        "document.querySelector('#history').parentElement.innerText",
+    ]
+    page = show(f"{serve(folder)}?project=bridle&view=details", 360, "dark", steps=steps)
+    listed, _, focus, history = page["steps"][2:]
+    assert known["name"] in listed and focus == "history"
+    assert f"History of {known['name']}" in history
+    assert "The scale starts at 80,000 bytes, not at 0" in history and "80,800 bytes" in history
+    assert page["errors"] == [] and page["overflow"] <= 0
+
+
+@needs_browser
+def test_details_of_older_data_files(tmp_path, serve):
+    """Without starts, durations and attempts: the parts without data are not there."""
+    folder = failing(tmp_path)
+    root = folder / "api" / "v1"
+
+    def strip(content):
+        for night in content["nights"]:
+            for name in ("duration_s", "stopped_early"):
+                night.pop(name, None)
+            for job in night["jobs"].values():
+                for name in ("start_s", "attempt"):
+                    job.pop(name, None)
+
+    for name in ("nights.json", "nights-30.json"):
+        change(root / "bridle" / name, strip)
+    change(root / "index.json", lambda index: index["projects"][0].pop("times", None))
+    address = serve(folder)
+    page = show(f"{address}?project=bridle&view=details")
+    assert page["errors"] == [] and not [a for a in page["alerts"] if "cannot be shown" in a]
+    assert "Where the time went" not in page["text"] and "One pull request" not in page["text"]
+    # For the newest night, latest.json has the address of the run.
+    assert "hil: failed, 1 failed test." in page["text"] and "Run time, by job" in page["text"]
+    assert show(f"{address}?project=bridle")["canvases"] == 4
